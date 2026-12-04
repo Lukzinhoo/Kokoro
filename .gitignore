@@ -39,3 +39,11 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Arquivos locais e confidenciais
+.env
+.env.*
+!.env.example
+*.bak
+node_modules/
+.expo/
