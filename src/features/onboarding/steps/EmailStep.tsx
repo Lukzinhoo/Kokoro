@@ -15,6 +15,7 @@ import Svg, {
   Rect,
   Circle,
 } from 'react-native-svg';
+import { isValidEmail, normalizeEmail } from '../../../domain/contact';
 
 interface EmailStepProps {
   onContinue: (
@@ -112,13 +113,8 @@ export function EmailStep({
   const [message, setMessage] =
     useState('');
 
-  const normalizedEmail =
-    email.trim().toLowerCase();
-
-  const validEmail =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-      normalizedEmail
-    );
+  const normalizedEmail = normalizeEmail(email);
+  const validEmail = isValidEmail(email);
 
   const requirements = [
     {

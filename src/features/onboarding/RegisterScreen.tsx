@@ -40,9 +40,12 @@ import {
   type ProfileBasics,
 } from './steps/ProfileBuilderStep';
 import {
+  sendEmailCode,
   sendPhoneCode,
+  verifyEmailCode,
   verifyPhoneCode,
 } from './services/phoneVerification';
+import { isRealVerificationConfigured } from './services/contactVerification';
 import {
   PhotosStep,
   ProfileCreatedStep,
@@ -185,6 +188,7 @@ export function RegisterScreen({
     useRef<ComponentRef<typeof ScrollView>>(null);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [emailCodeSent, setEmailCodeSent] = useState(false);
   const [password, setPassword] = useState('');
   const [photos, setPhotos] = useState<LocalProfilePhoto[]>([]);
   const [profile, setProfile] = useState<ProfileBasics>({
@@ -390,6 +394,7 @@ export function RegisterScreen({
             ) : step === 3 ? (
               <VerificationStep
                 phone={phone}
+                realServiceConfigured={isRealVerificationConfigured()}
                 onChangePhone={() => {
                   setMessage('');
                   setStep(2);
@@ -403,13 +408,33 @@ export function RegisterScreen({
                   await sendPhoneCode(phone);
                 }}
               />
+            ) : step === 4 && emailCodeSent ? (
+              <VerificationStep
+                phone={email}
+                channel="email"
+                realServiceConfigured={isRealVerificationConfigured()}
+                onChangePhone={() => {
+                  setMessage('');
+                  setEmailCodeSent(false);
+                }}
+                onVerify={async (code) => {
+                  await verifyEmailCode(email, code);
+                  setMessage('');
+                  setEmailCodeSent(false);
+                  setStep(5);
+                }}
+                onResend={async () => {
+                  await sendEmailCode(email);
+                }}
+              />
             ) : step === 4 ? (
               <EmailStep
                 onContinue={async (nextEmail, nextPassword) => {
+                  await sendEmailCode(nextEmail);
                   setEmail(nextEmail);
                   setPassword(nextPassword);
                   setMessage('');
-                  setStep(5);
+                  setEmailCodeSent(true);
                 }}
               />
             ) : step === 5 ? (

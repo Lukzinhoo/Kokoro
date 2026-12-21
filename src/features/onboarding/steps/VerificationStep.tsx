@@ -14,6 +14,8 @@ import Svg, { Path } from 'react-native-svg';
 
 interface VerificationStepProps {
   phone: string;
+  channel?: 'phone' | 'email';
+  realServiceConfigured?: boolean;
   onVerify: (code: string) => Promise<void>;
   onResend: () => Promise<void>;
   onChangePhone: () => void;
@@ -34,6 +36,8 @@ function formatPhone(phone: string) {
 
 export function VerificationStep({
   phone,
+  channel = 'phone',
+  realServiceConfigured = false,
   onVerify,
   onResend,
   onChangePhone,
@@ -163,15 +167,15 @@ export function VerificationStep({
       </View>
 
       <Text style={styles.title}>
-        Confirme seu celular
+        {channel === 'email' ? 'Confirme seu e-mail' : 'Confirme seu celular'}
       </Text>
 
       <Text style={styles.description}>
-        {'Informe o c\u00f3digo de 6 d\u00edgitos para verificar seu celular.'}
+        {channel === 'email' ? 'Informe o código de 6 dígitos enviado para seu e-mail.' : 'Informe o código de 6 dígitos para verificar seu celular.'}
       </Text>
 
       <Text style={styles.phone}>
-        {formatPhone(phone)}
+        {channel === 'email' ? phone : formatPhone(phone)}
       </Text>
 
       <Pressable
@@ -183,11 +187,11 @@ export function VerificationStep({
         style={styles.changePhone}
       >
         <Text style={styles.changePhoneText}>
-          Alterar numero
+          {channel === 'email' ? 'Alterar e-mail' : 'Alterar numero'}
         </Text>
       </Pressable>
 
-      {__DEV__ && (
+      {!realServiceConfigured && (
         <View
           style={{
             padding: 12,
@@ -217,7 +221,7 @@ export function VerificationStep({
               marginTop: 5,
             }}
           >
-            Nenhum SMS real enviado.
+            {channel === 'email' ? 'Nenhum e-mail real enviado.' : 'Nenhum SMS real enviado.'}
             Use o codigo 123456.
           </Text>
         </View>

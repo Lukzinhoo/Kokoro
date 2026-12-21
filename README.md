@@ -10,8 +10,9 @@ busca real de animes na [AniList](https://anilist.co) durante o cadastro.
 
 O fluxo completo funciona **no aparelho**, sem servidor:
 
-- **Cadastro em 21 passos**: celular (verificação simulada em
-  desenvolvimento), e-mail e senha, termos, perfil, preferências de
+- **Cadastro em 21 passos**: celular brasileiro validado (DDD, 9
+  dígitos e máscara) com código de confirmação, e-mail validado com
+  código de confirmação e senha, termos, perfil, preferências de
   conexão, interesses, animes favoritos (busca real na AniList),
   gêneros, estilo de vida, **fotos**, **revisão do perfil** e tela de
   **perfil criado**.
@@ -31,10 +32,11 @@ O fluxo completo funciona **no aparelho**, sem servidor:
   guardado um hash SHA-256 com salt (expo-crypto). O login entra com a
   conta criada **neste aparelho** (uma conta local por aparelho).
 
-> ⚠️ Não há backend nesta fase: nada sai do aparelho, não existe
-> recuperação de senha por e-mail, o SMS é simulado (código `123456`,
-> apenas em desenvolvimento) e login com Google/Apple/Facebook ainda
-> não está configurado.
+> ⚠️ Sem as chaves do Supabase (abaixo), nenhum SMS/e-mail real é
+> enviado: o app roda em modo de desenvolvimento, com código de teste
+> `123456`, expiração de 5 minutos, até 5 tentativas e reenvio após
+> 60 segundos. Login com Google/Apple/Facebook ainda não está
+> configurado.
 
 ## Como rodar
 
@@ -82,6 +84,25 @@ src/
 docs/                 Documentação do projeto
 tests/                Testes automatizados
 ```
+
+## Ligar o envio real de SMS e e-mail (Supabase Auth)
+
+O código já está preparado: com as variáveis preenchidas, o app usa
+**Supabase Auth** para enviar e verificar o código por SMS e por
+e-mail; sem elas, usa o modo de desenvolvimento descrito acima.
+
+1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
+2. No painel do projeto, copie **Project URL** e a chave pública
+   **anon/publishable** (Settings → API). Nunca use a `service_role`
+   no app.
+3. Copie `.env.example` para `.env` e preencha:
+   `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+4. Em **Authentication → Providers**, ative **Email** e **Phone**.
+   Para SMS de verdade, conecte um provedor de SMS no Supabase
+   (ex.: Twilio) com as credenciais dele — o Supabase não envia SMS
+   sozinho. Para e-mail, configure o SMTP do projeto para produção.
+5. Reinicie o Expo (`npm start`) para carregar o `.env` e teste o
+   cadastro: os códigos passam a chegar no celular e no e-mail.
 
 ## Fase 2 — backend real (pendente de decisão)
 
