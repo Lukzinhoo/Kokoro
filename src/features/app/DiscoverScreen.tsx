@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -26,6 +27,7 @@ import {
 import { useKokoroStore } from '../../store/useKokoroStore';
 import { SakuraBackground } from '../../components/layout/SakuraBackground';
 import { SakuraPetals } from '../../components/animations/SakuraPetals';
+import { demoPhotoById } from './demoPhotos';
 import { DEMO_PROFILES } from './demoProfiles';
 import {
   AppHeader,
@@ -111,8 +113,20 @@ function SwipeCard({
           end={{ x: 1, y: 1 }}
           style={styles.cardHero}
         >
-          <Text style={styles.cardSymbol}>{demo.symbol}</Text>
-          <Text style={styles.cardInitial}>{demo.name.charAt(0)}</Text>
+          {demoPhotoById(demo.id) ? (
+            <Image
+              source={demoPhotoById(demo.id)}
+              style={styles.cardPhoto}
+              contentFit="cover"
+              contentPosition="top"
+              accessibilityLabel={`Retrato ilustrado de ${demo.name}`}
+            />
+          ) : (
+            <>
+              <Text style={styles.cardSymbol}>{demo.symbol}</Text>
+              <Text style={styles.cardInitial}>{demo.name.charAt(0)}</Text>
+            </>
+          )}
 
           <Animated.View
             style={[styles.stamp, styles.likeStamp, likeStampStyle]}
@@ -216,7 +230,7 @@ export function DiscoverScreen() {
         <View style={styles.container}>
           <AppHeader
             title="Descobrir"
-            subtitle="Arraste o card ou use os botões. Perfis fictícios de demonstração, ordenados pela compatibilidade com o seu perfil."
+            subtitle={`Arraste o card ou use os botões. ${queue.length} ${queue.length === 1 ? 'perfil fictício' : 'perfis fictícios'} para conhecer, ordenados pela compatibilidade com o seu perfil.`}
           />
 
           {current ? (
@@ -336,10 +350,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(25,10,45,0.82)',
   },
   cardHero: {
-    height: '38%',
-    minHeight: 170,
+    height: '42%',
+    minHeight: 190,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  cardPhoto: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   cardSymbol: {
     fontSize: 64,

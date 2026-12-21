@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import type { DemoProfile } from '../../domain/profile';
+import { demoPhotoById } from './demoPhotos';
 
 export const palette = {
   gold: '#DDB54A',
@@ -42,6 +44,21 @@ export function DemoAvatar({
   demo: DemoProfile;
   size?: number;
 }) {
+  const photo = demoPhotoById(demo.id);
+  if (photo) {
+    return (
+      <Image
+        source={photo}
+        style={[
+          styles.avatar,
+          { width: size, height: size, borderRadius: size / 2 },
+        ]}
+        contentFit="cover"
+        contentPosition="top"
+        accessibilityLabel={`Retrato ilustrado de ${demo.name}`}
+      />
+    );
+  }
   return (
     <LinearGradient
       colors={[...demo.gradient]}

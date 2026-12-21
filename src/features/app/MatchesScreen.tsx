@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,6 +14,7 @@ import { compatibilityWith } from '../../domain/compatibility';
 import { useKokoroStore } from '../../store/useKokoroStore';
 import { SakuraBackground } from '../../components/layout/SakuraBackground';
 import { SakuraPetals } from '../../components/animations/SakuraPetals';
+import { demoPhotoById } from './demoPhotos';
 import { demoProfileById } from './demoProfiles';
 import {
   AppHeader,
@@ -51,7 +53,7 @@ export function MatchesScreen() {
               title="Nenhum match ainda"
               description="Curta perfis na aba Descobrir: alguns perfis fictícios curtem de volta e viram match simulado aqui."
               actionLabel="Descobrir perfis"
-              onAction={() => router.push('/(app)')}
+              onAction={() => router.push('/(app)/discover')}
             />
           ) : (
             <FlatList
@@ -88,7 +90,17 @@ export function MatchesScreen() {
                       end={{ x: 1, y: 1 }}
                       style={styles.cardHero}
                     >
-                      <Text style={styles.cardSymbol}>{demo.symbol}</Text>
+                      {demoPhotoById(demo.id) ? (
+                        <Image
+                          source={demoPhotoById(demo.id)}
+                          style={styles.cardPhoto}
+                          contentFit="cover"
+                          contentPosition="top"
+                          accessibilityLabel={`Retrato ilustrado de ${demo.name}`}
+                        />
+                      ) : (
+                        <Text style={styles.cardSymbol}>{demo.symbol}</Text>
+                      )}
                     </LinearGradient>
 
                     <View style={styles.cardBody}>
@@ -140,9 +152,17 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardHero: {
-    height: 130,
+    height: 150,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  cardPhoto: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   cardSymbol: {
     fontSize: 54,

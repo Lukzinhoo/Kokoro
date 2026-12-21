@@ -52,7 +52,7 @@ export function ChatsScreen() {
               title="Nenhuma conversa ainda"
               description="Quando um perfil fictício curtir você de volta, a conversa simulada aparece aqui."
               actionLabel="Descobrir perfis"
-              onAction={() => router.push('/(app)')}
+              onAction={() => router.push('/(app)/discover')}
             />
           ) : (
             <FlatList
