@@ -1,4 +1,4 @@
-﻿export const colors = {
+export const colors = {
   primary: '#8B5CF6',
   primaryLight: '#C4B5FD',
   primaryDark: '#6D28D9',

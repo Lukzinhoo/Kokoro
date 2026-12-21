@@ -1,4 +1,4 @@
-﻿export const typography = {
+export const typography = {
   fontSize: {
     xs: 10,
     sm: 12,

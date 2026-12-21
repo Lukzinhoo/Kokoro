@@ -1,4 +1,4 @@
-﻿export const spacing = {
+export const spacing = {
   none: 0,
   xxs: 2,
   xs: 4,

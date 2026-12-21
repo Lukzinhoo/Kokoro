@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 
 import {
   View,

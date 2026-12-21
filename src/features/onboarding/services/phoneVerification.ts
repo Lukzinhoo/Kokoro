@@ -1,4 +1,4 @@
-﻿const TEST_CODE = '123456';
+const TEST_CODE = '123456';
 
 export async function sendPhoneCode(
   phone: string

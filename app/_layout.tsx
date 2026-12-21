@@ -1,10 +1,26 @@
-﻿import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
 
+import { readSession } from '../src/services/localAuth';
+import { useKokoroStore } from '../src/store/useKokoroStore';
+
 export default function RootLayout() {
+  const setSessionEmail = useKokoroStore(
+    (state) => state.setSessionEmail
+  );
+
+  // O SecureStore é a fonte da verdade da sessão local.
+  useEffect(() => {
+    readSession()
+      .then((email) => setSessionEmail(email))
+      .catch(() => setSessionEmail(null));
+  }, [setSessionEmail]);
+
   return (
     <GestureHandlerRootView
       style={{

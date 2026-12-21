@@ -1,5 +1,5 @@
-﻿import { Platform } from 'react-native';
-import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
+import { Directory, File, Paths } from 'expo-file-system';
 
 import * as ImagePicker from 'expo-image-picker';
 
@@ -294,4 +294,35 @@ export async function releaseLocalPhoto(
     // Uma falha na limpeza nao deve
     // interromper o cadastro.
   }
+}
+
+// ==========================================
+// PERSISTIR FOTO NO APARELHO
+// ==========================================
+
+/**
+ * Copia a foto processada (que nasce em cache temporário) para a pasta
+ * de documentos do app, para ela sobreviver ao fechar o aplicativo na
+ * Fase 1. Na web não há pasta de documentos: mantém a URI original.
+ */
+export async function persistProfilePhoto(
+  photo: LocalProfilePhoto
+): Promise<LocalProfilePhoto> {
+  if (Platform.OS === 'web') {
+    return photo;
+  }
+
+  const directory = new Directory(Paths.document, 'profile-photos');
+
+  if (!directory.exists) {
+    directory.create({ intermediates: true, idempotent: true });
+  }
+
+  const destination = new File(directory, `${photo.id}.jpg`);
+
+  if (!destination.exists) {
+    await new File(photo.uri).copy(destination);
+  }
+
+  return { ...photo, uri: destination.uri };
 }

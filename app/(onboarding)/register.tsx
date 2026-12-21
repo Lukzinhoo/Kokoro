@@ -1,4 +1,4 @@
-﻿import { useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 import { RegisterScreen } from '../../src/features/onboarding/RegisterScreen';
 
@@ -7,6 +7,7 @@ export default function RegisterRoute() {
 
   return (
     <RegisterScreen
+      onFinish={() => router.replace('/(app)')}
       onBack={() => {
         if (router.canGoBack()) {
           router.back();

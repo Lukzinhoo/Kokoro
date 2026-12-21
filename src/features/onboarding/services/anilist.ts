@@ -1,4 +1,4 @@
-﻿const API_URL = 'https://graphql.anilist.co';
+const API_URL = 'https://graphql.anilist.co';
 
 export interface Anime {
   id: number;

@@ -1,4 +1,4 @@
-﻿import { LifestyleStep } from './steps/LifestyleStep';
+import { LifestyleStep } from './steps/LifestyleStep';
 import { FavoriteGenresStep } from './steps/FavoriteGenresStep';
 import { FavoriteAnimesStep } from './steps/FavoriteAnimesStep';
 import type { Anime } from './services/anilist';
@@ -43,9 +43,20 @@ import {
   sendPhoneCode,
   verifyPhoneCode,
 } from './services/phoneVerification';
+import {
+  PhotosStep,
+  ProfileCreatedStep,
+  ReviewStep,
+  type ProfileDraft,
+} from './steps/FinalSteps';
+import type { LocalProfilePhoto } from '../../services/photoService';
+import { createLocalAccount } from '../../services/localAuth';
+import { useKokoroStore } from '../../store/useKokoroStore';
 
 interface RegisterScreenProps {
   onBack: () => void;
+  /** Chamado ao tocar em "Entrar no Kokoro" no passo final. */
+  onFinish: () => void;
 }
 
 type Method = 'phone' | 'google' | 'apple' | 'facebook';
@@ -137,7 +148,11 @@ function MethodIcon({ method }: { method: Method }) {
 
 export function RegisterScreen({
   onBack,
+  onFinish,
 }: RegisterScreenProps) {
+  const completeRegistration = useKokoroStore(
+    (state) => state.completeRegistration
+  );
   const [message, setMessage] = useState('');
   const [step, setStep] = useState(1);
 
@@ -169,6 +184,9 @@ export function RegisterScreen({
   const profileScrollRef =
     useRef<ComponentRef<typeof ScrollView>>(null);
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [photos, setPhotos] = useState<LocalProfilePhoto[]>([]);
   const [profile, setProfile] = useState<ProfileBasics>({
     firstName: '',
     birthDate: '',
@@ -178,6 +196,17 @@ export function RegisterScreen({
   });
 
   function handleBack() {
+    if (step >= 19 && step <= 21) {
+      Keyboard.dismiss();
+      setMessage('');
+      setStep(step - 1);
+      profileScrollRef.current?.scrollTo({
+        y: 0,
+        animated: false,
+      });
+      return;
+    }
+
     if (step >= 14 && step <= 18) {
       Keyboard.dismiss();
       setMessage('');
@@ -257,6 +286,23 @@ export function RegisterScreen({
     }
 
     onBack();
+  }
+
+  function buildDraft(): ProfileDraft {
+    return {
+      ...profile,
+      ...connection,
+      interests: universe.interests,
+      customInterest: universe.customInterest,
+      favoriteGenres: universe.favoriteGenres,
+      exercise: universe.exercise,
+      drinking: universe.drinking,
+      smoking: universe.smoking,
+      pets: universe.pets,
+      bio: universe.bio,
+      favoriteAnimes,
+      photos,
+    };
   }
 
   function handleMethod(method: Method) {
@@ -359,13 +405,9 @@ export function RegisterScreen({
               />
             ) : step === 4 ? (
               <EmailStep
-                onContinue={async (_email, _password) => {
-                  if (!__DEV__) {
-                    throw new Error(
-                      'A autenticacao real ainda nao foi configurada.'
-                    );
-                  }
-
+                onContinue={async (nextEmail, nextPassword) => {
+                  setEmail(nextEmail);
+                  setPassword(nextPassword);
                   setMessage('');
                   setStep(5);
                 }}
@@ -496,10 +538,56 @@ export function RegisterScreen({
                     return;
                   }
 
-                  setMessage(
-                    'Capítulo 03 concluído! Próximo capítulo: Sua identidade.'
-                  );
+                  setStep(19);
+
+                  profileScrollRef.current?.scrollTo({
+                    y: 0,
+                    animated: false,
+                  });
                 }}
+              />
+            ) : step === 19 ? (
+              <PhotosStep
+                photos={photos}
+                onChange={setPhotos}
+                onNext={() => {
+                  setMessage('');
+                  setStep(20);
+                  profileScrollRef.current?.scrollTo({
+                    y: 0,
+                    animated: false,
+                  });
+                }}
+              />
+            ) : step === 20 ? (
+              <ReviewStep
+                draft={buildDraft()}
+                email={email}
+                onConfirm={async () => {
+                  const now = new Date().toISOString();
+                  await createLocalAccount(email, phone, password);
+                  completeRegistration(
+                    {
+                      ...buildDraft(),
+                      createdAt: now,
+                      updatedAt: now,
+                    },
+                    email.trim().toLowerCase()
+                  );
+                  setPassword('');
+                  setMessage('');
+                  setStep(21);
+                  profileScrollRef.current?.scrollTo({
+                    y: 0,
+                    animated: false,
+                  });
+                }}
+              />
+            ) : step === 21 ? (
+              <ProfileCreatedStep
+                firstName={profile.firstName}
+                mainPhotoUri={photos[0]?.uri}
+                onEnter={onFinish}
               />
             ) : (
               <>

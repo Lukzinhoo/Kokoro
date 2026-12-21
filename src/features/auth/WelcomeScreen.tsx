@@ -1,4 +1,4 @@
-﻿import { useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 import {
@@ -23,11 +23,22 @@ import { SakuraPetals } from '../../components/animations/SakuraPetals';
 import { KokoroSymbol } from '../../components/branding/KokoroLogo';
 
 import { LoginForm } from './LoginForm';
+import { useKokoroStore } from '../../store/useKokoroStore';
 
 const LETTERS = ['k', 'o', 'k', 'o', 'r', 'o'];
 
 export function WelcomeScreen() {
   const router = useRouter();
+  const hydrated = useKokoroStore((state) => state.hydrated);
+  const sessionEmail = useKokoroStore((state) => state.sessionEmail);
+  const hasProfile = useKokoroStore((state) => state.profile !== null);
+
+  // Sessão local salva: entra direto na área logada.
+  useEffect(() => {
+    if (hydrated && sessionEmail && hasProfile) {
+      router.replace('/(app)');
+    }
+  }, [hydrated, sessionEmail, hasProfile, router]);
   const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
 
@@ -276,7 +287,10 @@ export function WelcomeScreen() {
 
             <Animated.View style={{ opacity: panelOpacity }}>
               {showLogin ? (
-                <LoginForm onBack={() => switchPanel(false)} />
+                <LoginForm
+                    onBack={() => switchPanel(false)}
+                    onSuccess={() => router.replace('/(app)')}
+                  />
               ) : (
                 <>
             <Text style={styles.heading}>
