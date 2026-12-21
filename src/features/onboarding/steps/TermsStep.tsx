@@ -185,7 +185,7 @@ export function TermsStep({
 
       <View style={styles.divider} />
 
-      {__DEV__ && (
+      {true && (
         <Text style={styles.testNotice}>
           MODO DE TESTE: documentos legais
           definitivos ainda em elaboracao.
@@ -213,19 +213,19 @@ export function TermsStep({
       </View>
 
       <Pressable
-        disabled={!isValid || !__DEV__}
+        disabled={!isValid}
         onPress={() => {
-          if (isValid && __DEV__) {
+          if (isValid) {
             onContinue();
           }
         }}
         accessibilityRole="button"
         accessibilityState={{
-          disabled: !isValid || !__DEV__,
+          disabled: !isValid,
         }}
         style={({ pressed }) => [
           styles.button,
-          (!isValid || !__DEV__) &&
+          !isValid &&
             styles.disabledButton,
           pressed && styles.pressed,
         ]}
@@ -233,7 +233,7 @@ export function TermsStep({
         <Text
           style={[
             styles.buttonText,
-            (!isValid || !__DEV__) &&
+            !isValid &&
               styles.disabledText,
           ]}
         >
