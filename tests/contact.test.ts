@@ -9,12 +9,12 @@ import {
 
 describe('celular brasileiro', () => {
   it('aceita DDD válido, 9 dígitos e normaliza para +55', () => {
-    assert.equal(normalizeBrazilianPhone('(81) 98401-7739'), '+5581984017739');
+    assert.equal(normalizeBrazilianPhone('(81) 98765-4321'), '+5581987654321');
     assert.equal(normalizeBrazilianPhone('+55 11 98765-4321'), '+5511987654321');
-    assert.equal(formatBrazilianPhone('81984017739'), '(81) 98401-7739');
+    assert.equal(formatBrazilianPhone('81987654321'), '(81) 98765-4321');
   });
   it('recusa DDD inválido, fixo e repetidos', () => {
-    assert.equal(isValidBrazilianPhone('(00) 98401-7739'), false);
+    assert.equal(isValidBrazilianPhone('(00) 98765-4321'), false);
     assert.equal(isValidBrazilianPhone('(81) 3401-7739'), false);
     assert.equal(isValidBrazilianPhone('(81) 99999-9999'), false);
   });
