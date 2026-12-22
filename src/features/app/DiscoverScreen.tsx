@@ -56,7 +56,8 @@ export function DiscoverScreen() {
       {paused ? (
         <EmptyState
           icon="pause"
-          title="Seu perfil está pausado"
+          face="(－ω－) zzZ"
+        title="Seu perfil está pausado"
           description="Você não aparece para ninguém novo, mas suas conversas continuam. Reative para voltar a descobrir pessoas."
           actionLabel="Reativar perfil"
           onAction={resume}

@@ -10,6 +10,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import { Icon } from '../../components/icons/Icon';
 import type { Person } from '../../data/types';
+import { sharedBetween } from '../../domain/compatibility';
+import { useAccount } from '../../store/account';
 import { refreshInbox, useInbox } from '../../store/inbox';
 import { ON_PHOTO, makeStyles } from '../../theme';
 import {
@@ -56,6 +58,10 @@ export function LikesScreen() {
   const tab = TABS.find((id) => id === params.tab) ?? 'received';
   const { loaded, error, received, sent, connections } = useInbox();
 
+  const me = useAccount((state) => state.account?.profile);
+  const sharedAnimes = (person: Person) =>
+    me ? sharedBetween(me, person).animes : [];
+
   const items: Item[] =
     tab === 'matches'
       ? connections.map(({ person, matchId }) => ({
@@ -72,7 +78,7 @@ export function LikesScreen() {
     <AppScreen maxWidth={860}>
       <TopBar />
       <View style={styles.container}>
-        <ScreenTitle title="Curtidas" />
+        <ScreenTitle title="Curtidas" kanji="好き" />
         <Segmented
           options={[
             { id: 'received', label: 'Recebidas', count: received.length },
@@ -95,6 +101,7 @@ export function LikesScreen() {
         ) : items.length === 0 ? (
           <EmptyState
             icon="heart"
+            face="(｡•́‿•̀｡)"
             title={EMPTY_TEXT[tab][0]}
             description={EMPTY_TEXT[tab][1]}
             actionLabel="Descobrir pessoas"
@@ -155,10 +162,11 @@ export function LikesScreen() {
                       color={isSuper ? '#8FB8FF' : '#FF6FA3'}
                       filled
                     />
-                    <Text style={styles.metaText}>
+                    <Text style={styles.metaText} numberOfLines={1}>
                       {isSuper
                         ? 'Supercurtida'
-                        : `${person.score}% compatível`}
+                        : (sharedAnimes(person)[0] ??
+                          `${person.score}% compatível`)}
                     </Text>
                   </View>
                 </LinearGradient>

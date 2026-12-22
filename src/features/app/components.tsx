@@ -10,6 +10,7 @@ import {
   View,
   useWindowDimensions,
   type TextInputProps,
+  type ViewProps,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
@@ -527,17 +528,27 @@ export function Group({
 
 export function ScreenTitle({
   title,
+  kanji,
   subtitle,
 }: {
   title: string;
+  /** O mesmo título em japonês, só de enfeite. */
+  kanji?: string;
   subtitle?: string;
 }) {
   const styles = useStyles();
   return (
     <View style={styles.header}>
-      <Text accessibilityRole="header" style={styles.headerTitle}>
-        {title}
-      </Text>
+      <View style={styles.headerRow}>
+        <Text accessibilityRole="header" style={styles.headerTitle}>
+          {title}
+        </Text>
+        {kanji ? (
+          <Text aria-hidden style={styles.headerKanji}>
+            {kanji}
+          </Text>
+        ) : null}
+      </View>
       {subtitle ? (
         <Text style={styles.headerSubtitle}>{subtitle}</Text>
       ) : null}
@@ -582,12 +593,15 @@ export function Segmented<T extends string>({
 
 export function EmptyState({
   icon,
+  face,
   title,
   description,
   actionLabel,
   onAction,
 }: {
   icon: IconName;
+  /** Carinha japonesa (kaomoji) no lugar do ícone. */
+  face?: string;
   title: string;
   description: string;
   actionLabel?: string;
@@ -597,9 +611,15 @@ export function EmptyState({
   const colors = useColors();
   return (
     <View style={styles.empty}>
-      <View style={styles.emptyIcon}>
-        <Icon name={icon} size={38} color={colors.accent} />
-      </View>
+      {face ? (
+        <Text aria-hidden style={styles.emptyFace}>
+          {face}
+        </Text>
+      ) : (
+        <View style={styles.emptyIcon}>
+          <Icon name={icon} size={38} color={colors.accent} />
+        </View>
+      )}
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyDescription}>{description}</Text>
       {actionLabel && onAction ? (
@@ -621,6 +641,7 @@ export function ErrorState({
   return (
     <EmptyState
       icon="help"
+      face="(╥﹏╥)"
       title="Não deu para carregar"
       description={message}
       actionLabel="Tentar de novo"
@@ -632,13 +653,15 @@ export function ErrorState({
 export function Section({
   title,
   children,
+  onLayout,
 }: {
   title: string;
   children: ReactNode;
+  onLayout?: ViewProps['onLayout'];
 }) {
   const styles = useStyles();
   return (
-    <View style={styles.section}>
+    <View style={styles.section} onLayout={onLayout}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {children}
     </View>
@@ -966,6 +989,8 @@ const useStyles = makeStyles((c) => ({
     fontWeight: '800',
     letterSpacing: -0.5,
   },
+  headerRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  headerKanji: { color: c.accent, fontSize: 16, fontWeight: '600' },
   headerSubtitle: {
     color: c.muted,
     fontSize: 14,
@@ -997,6 +1022,12 @@ const useStyles = makeStyles((c) => ({
     justifyContent: 'center',
     paddingHorizontal: 32,
     paddingVertical: 40,
+  },
+  emptyFace: {
+    color: c.accent,
+    fontSize: 34,
+    lineHeight: 48,
+    marginBottom: 16,
   },
   emptyIcon: {
     width: 84,

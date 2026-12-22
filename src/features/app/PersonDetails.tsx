@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { Icon, type IconName } from '../../components/icons/Icon';
 import type { Person } from '../../data/types';
 import { sharedBetween } from '../../domain/compatibility';
-import { GENDER_LABELS } from '../../domain/options';
+import { ARCHETYPES, GENDER_LABELS, WATCH_LABELS } from '../../domain/options';
 import {
   GENRE_LABELS,
   INTENTION_LABELS,
@@ -67,6 +67,19 @@ export function PersonDetails({ person }: { person: Person }) {
     ...person.pets.map((pet) => `Pet: ${labelOf(LIFESTYLE_LABELS, pet)}`),
   ].filter(Boolean);
 
+  const [archetype, about] = ARCHETYPES[person.archetype] ?? [];
+  const sheet: [string, string][] = [
+    ...(archetype
+      ? [['Arquétipo', `${archetype}: ${about.toLowerCase()}`] as [string, string]]
+      : []),
+    ...(person.watchMode
+      ? [['Assiste', labelOf(WATCH_LABELS, person.watchMode)] as [string, string]]
+      : []),
+    ...(person.favoriteCharacter
+      ? [['Personagem favorito', person.favoriteCharacter] as [string, string]]
+      : []),
+  ];
+
   const groups: [string, string[]][] = [
     ['Animes favoritos', person.animes],
     ['Gêneros', person.genres.map((id) => labelOf(GENRE_LABELS, id))],
@@ -88,6 +101,19 @@ export function PersonDetails({ person }: { person: Person }) {
             ),
         )}
       </View>
+      {sheet.length > 0 && (
+        <View style={styles.sheet}>
+          <Text style={styles.sheetTitle}>
+            Ficha de personagem <Text aria-hidden>設定</Text>
+          </Text>
+          {sheet.map(([name, value]) => (
+            <View key={name} style={styles.sheetRow}>
+              <Text style={styles.sheetName}>{name}</Text>
+              <Text style={styles.sheetValue}>{value}</Text>
+            </View>
+          ))}
+        </View>
+      )}
       {groups.map(
         ([title, items]) =>
           items.length > 0 && (
@@ -111,6 +137,18 @@ const useStyles = makeStyles((c) => ({
   facts: { gap: 10 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   factText: { flex: 1, color: c.text, fontSize: 15 },
+  sheet: {
+    borderWidth: 1,
+    borderColor: c.accent,
+    borderRadius: 14,
+    padding: 14,
+    gap: 10,
+    marginTop: 20,
+  },
+  sheetTitle: { color: c.accent, fontSize: 15, fontWeight: '700' },
+  sheetRow: { gap: 2 },
+  sheetName: { color: c.muted, fontSize: 13 },
+  sheetValue: { color: c.text, fontSize: 15, lineHeight: 21 },
   title: {
     color: c.text,
     fontSize: 15,

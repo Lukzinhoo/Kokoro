@@ -30,6 +30,8 @@ import { Icon, type IconName } from '../../components/icons/Icon';
 import { api } from '../../data';
 import { messageOf } from '../../data/errors';
 import type { Person, SwipeKind } from '../../data/types';
+import { ARCHETYPE_LABELS } from '../../domain/options';
+import { labelOf } from '../../domain/profile';
 import { refreshInbox } from '../../store/inbox';
 import { showError } from '../../store/toast';
 import { ON_PHOTO, makeStyles, useColors } from '../../theme';
@@ -184,11 +186,11 @@ function SwipeCard({
 
         {(
           [
-            ['CURTI', likeStyle, styles.stampLike, '#5CE0A5'],
-            ['PASSO', passStyle, styles.stampPass, '#FF7A7A'],
-            ['SUPER', superStyle, styles.stampSuper, '#8FB8FF'],
+            ['CURTI', '好き', likeStyle, styles.stampLike, '#5CE0A5'],
+            ['PASSO', '次', passStyle, styles.stampPass, '#FF7A7A'],
+            ['SUPER', '最高', superStyle, styles.stampSuper, '#8FB8FF'],
           ] as const
-        ).map(([text, visible, position, color]) => (
+        ).map(([text, kanji, visible, position, color]) => (
           <Animated.View
             key={text}
             pointerEvents="none"
@@ -200,6 +202,7 @@ function SwipeCard({
               visible,
             ]}
           >
+            <Text style={[styles.stampKanji, { color }]}>{kanji}</Text>
             <Text style={[styles.stampText, { color }]}>{text}</Text>
           </Animated.View>
         ))}
@@ -238,10 +241,24 @@ function SwipeCard({
               </Text>
             )}
             <View style={styles.summaryChips}>
-              {(shared.length > 0 ? shared : person.animes)
-                .slice(0, 3)
+              {[
+                ...(person.archetype
+                  ? [labelOf(ARCHETYPE_LABELS, person.archetype)]
+                  : []),
+                ...(shared.length > 0 ? shared : person.animes),
+              ]
+                .slice(0, 4)
                 .map((item) => (
-                  <View key={item} style={styles.glassChip}>
+                  <View
+                    key={item}
+                    style={[
+                      styles.glassChip,
+                      shared.includes(item) && styles.sharedChip,
+                    ]}
+                  >
+                    {shared.includes(item) && (
+                      <Icon name="heart" size={11} filled />
+                    )}
                     <Text style={styles.glassText} numberOfLines={1}>
                       {item}
                     </Text>
@@ -609,7 +626,8 @@ export function EmptyDeck({ onAdjust }: { onAdjust: () => void }) {
   return (
     <EmptyState
       icon="cards"
-      title="Ninguém novo por aqui"
+      face="(´･ω･`)"
+        title="Ninguém novo por aqui"
       description="Você já viu todos os perfis que combinam com suas preferências. Ajuste a idade ou a distância, ou volte mais tarde."
       actionLabel="Ajustar preferências"
       onAction={onAdjust}
@@ -671,6 +689,7 @@ const useStyles = makeStyles((c) => ({
   stampLike: { top: 80, left: 24, transform: [{ rotate: '-14deg' }] },
   stampPass: { top: 80, right: 24, transform: [{ rotate: '14deg' }] },
   stampSuper: { bottom: 220, alignSelf: 'center' },
+  stampKanji: { fontSize: 34, lineHeight: 42, fontWeight: '800' },
   stampText: { fontSize: 30, fontWeight: '800', letterSpacing: 2 },
   summary: {
     position: 'absolute',
@@ -710,7 +729,11 @@ const useStyles = makeStyles((c) => ({
     gap: 7,
     marginTop: 12,
   },
+  sharedChip: { backgroundColor: '#D6245F' },
   glassChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     maxWidth: '100%',
     backgroundColor: 'rgba(255,255,255,0.2)',
     borderRadius: 999,

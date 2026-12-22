@@ -18,6 +18,7 @@ export interface UniversePreferences {
   customInterest: string;
   favoriteAnimes: string[];
   favoriteGenres: string[];
+  archetype: string;
   exercise: string;
   drinking: string;
   smoking: string;

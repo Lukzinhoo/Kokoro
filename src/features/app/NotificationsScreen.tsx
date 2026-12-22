@@ -78,7 +78,8 @@ export function NotificationsScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="bell"
-            title="Nada novo por aqui"
+            face="(￣ω￣)"
+        title="Nada novo por aqui"
             description="Curtidas, matches e mensagens novas aparecem nesta tela."
           />
         }

@@ -1,7 +1,11 @@
 
-import { compatibilityWith, demoReplyFor } from '../domain/compatibility';
+import {
+  compatibilityWith,
+  demoReplyFor,
+  sharedBetween,
+} from '../domain/compatibility';
 import { ageFromBirthDate, type DemoProfile } from '../domain/profile';
-import { CATEGORIES } from '../domain/options';
+import { ARCHETYPES, CATEGORIES } from '../domain/options';
 import { demoPhotosById } from '../features/app/demoPhotos';
 import {
   DEMO_PROFILES,
@@ -52,6 +56,9 @@ const EMPTY_PROFILE: MyProfile = {
   interests: [],
   genres: [],
   animes: [],
+  archetype: '',
+  watchMode: '',
+  favoriteCharacter: '',
   exercise: '',
   drinking: '',
   smoking: '',
@@ -62,6 +69,8 @@ const EMPTY_PROFILE: MyProfile = {
 
 function toPerson(demo: DemoProfile): Person {
   const me = get().profile;
+  const order = DEMO_PROFILES.indexOf(demo);
+  const archetypes = Object.keys(ARCHETYPES);
   return {
     id: demo.id,
     name: demo.name,
@@ -82,6 +91,9 @@ function toPerson(demo: DemoProfile): Person {
     interests: demo.interests,
     genres: demo.favoriteGenres,
     animes: demo.favoriteAnimes,
+    archetype: archetypes[order % archetypes.length],
+    watchMode: ['sub', 'both', 'dub'][order % 3],
+    favoriteCharacter: '',
     photos: demoPhotosById(demo.id).map((source, index) => ({
       key: `${demo.id}-${index}`,
       source,
@@ -123,6 +135,9 @@ function selfAsPerson(me: MyProfile): Person {
     interests: me.interests,
     genres: me.genres,
     animes: me.animes.map((anime) => anime.title),
+    archetype: me.archetype,
+    watchMode: me.watchMode,
+    favoriteCharacter: me.favoriteCharacter,
     photos: me.photos,
     score: 0,
     superLikedYou: false,
@@ -157,8 +172,17 @@ function candidates(): DemoProfile[] {
 
 function inCategory(demo: DemoProfile, id: string): boolean {
   const category = CATEGORIES.find((item) => item.id === id);
+  const me = get().profile;
   return Boolean(
-    category?.intentions?.includes(demo.intention) ||
+    (category?.sameAnime &&
+      me &&
+      sharedBetween(me, {
+        animes: demo.favoriteAnimes,
+        genres: [],
+        interests: [],
+      }).animes.length > 0) ||
+      category?.genres?.some((item) => demo.favoriteGenres.includes(item)) ||
+      category?.intentions?.includes(demo.intention) ||
       category?.interests?.some((item) => demo.interests.includes(item)),
   );
 }
@@ -298,7 +322,8 @@ export function createDemoApi(): KokoroApi {
       await demoReady();
       const { profile, paused, settings, locationUpdatedAt } = get();
       return {
-        profile,
+        // Perfis salvos antes de um campo existir ganham o valor vazio.
+        profile: profile && { ...EMPTY_PROFILE, ...profile },
         complete: Boolean(profile?.firstName && profile.photos.length >= 2),
         paused,
         suspended: false,

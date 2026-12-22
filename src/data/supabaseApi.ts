@@ -43,6 +43,9 @@ interface CardRow {
   interests: string[];
   genres: string[];
   animes: { title: string }[];
+  archetype: string;
+  watch_mode: string;
+  favorite_character: string;
   photos: string[];
   score: number;
   super_liked_you?: boolean;
@@ -146,6 +149,9 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
       interests: row.interests,
       genres: row.genres,
       animes: row.animes.map((anime) => anime.title),
+      archetype: row.archetype,
+      watchMode: row.watch_mode,
+      favoriteCharacter: row.favorite_character,
       photos: toPhotos(row.photos),
       score: row.score,
       superLikedYou: row.super_liked_you ?? false,
@@ -298,6 +304,9 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
         interests: p.interests,
         genres: p.genres,
         animes: p.animes,
+        archetype: p.archetype,
+        watchMode: p.watch_mode,
+        favoriteCharacter: p.favorite_character,
         exercise: p.exercise,
         drinking: p.drinking,
         smoking: p.smoking,
@@ -328,7 +337,15 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
     },
 
     acceptTerms: () => rpc('accept_terms', { version: TERMS_VERSION }),
-    saveProfile: ({ firstName, birthDate, hiddenFields, showMe, ...rest }) =>
+    saveProfile: ({
+      firstName,
+      birthDate,
+      hiddenFields,
+      showMe,
+      watchMode,
+      favoriteCharacter,
+      ...rest
+    }) =>
       rpc('save_profile', {
         data: {
           ...rest,
@@ -336,6 +353,10 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
           ...(birthDate !== undefined && { birth_date: birthDate }),
           ...(hiddenFields !== undefined && { hidden_fields: hiddenFields }),
           ...(showMe !== undefined && { show_me: showMe }),
+          ...(watchMode !== undefined && { watch_mode: watchMode }),
+          ...(favoriteCharacter !== undefined && {
+            favorite_character: favoriteCharacter,
+          }),
         },
       }),
     async savePhotos(photos) {

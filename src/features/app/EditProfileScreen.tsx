@@ -1,5 +1,11 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 
@@ -8,17 +14,21 @@ import { api } from '../../data';
 import { messageOf } from '../../data/errors';
 import type { HideableField, MyProfile, Photo } from '../../data/types';
 import {
+  ARCHETYPES,
+  ARCHETYPE_OPTIONS,
   GENDER_LABELS,
   HIDEABLE_LABELS,
   INTENTION_OPTIONS,
   INTEREST_OPTIONS,
   LANGUAGES,
+  WATCH_LABELS,
 } from '../../domain/options';
 import {
   GENRE_LABELS,
   LIFESTYLE_LABELS,
   ORIENTATION_LABELS,
 } from '../../domain/profile';
+import type { EditPart } from '../../domain/quests';
 import {
   MAX_PHOTOS,
   MIN_PHOTOS,
@@ -155,21 +165,34 @@ function PhotoGrid({
   );
 }
 
-export function EditProfileScreen() {
+export function EditProfileScreen({ part }: { part?: string }) {
   const profile = useAccount((state) => state.account?.profile);
   if (!profile) {
     return <AppScreen>{null}</AppScreen>;
   }
-  return <Editor key={profile.id} saved={profile} />;
+  return <Editor key={profile.id} saved={profile} part={part} />;
 }
 
-function Editor({ saved }: { saved: MyProfile }) {
+function Editor({ saved, part }: { saved: MyProfile; part?: string }) {
   const styles = useStyles();
   const router = useRouter();
   const [draft, setDraft] = useState(saved);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [nameError, setNameError] = useState('');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const arrived = useRef(false);
+
+  /** Ao vir de uma missão, abre direto na parte certa. */
+  const anchor = (id: EditPart) => (event: LayoutChangeEvent) => {
+    if (id === part && !arrived.current) {
+      arrived.current = true;
+      scroll.current?.scrollTo({
+        y: Math.max(0, event.nativeEvent.layout.y - 12),
+        animated: false,
+      });
+    }
+  };
 
   const patch = (changes: Partial<MyProfile>) =>
     setDraft((current) => ({ ...current, ...changes }));
@@ -208,7 +231,14 @@ function Editor({ saved }: { saved: MyProfile }) {
   }
 
   const single = (
-    field: 'gender' | 'orientation' | 'exercise' | 'drinking' | 'smoking',
+    field:
+      | 'gender'
+      | 'orientation'
+      | 'exercise'
+      | 'drinking'
+      | 'smoking'
+      | 'archetype'
+      | 'watchMode',
     choices: { id: string; label: string }[],
     optional = true,
   ) => (
@@ -226,11 +256,15 @@ function Editor({ saved }: { saved: MyProfile }) {
       <View style={styles.flex}>
         <BackHeader title="Editar perfil" />
         <ScrollView
+          ref={scroll}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.container}
         >
-          <Section title="Fotos">
+          <Section
+            onLayout={anchor('fotos')}
+            title="Fotos"
+          >
             <PhotoGrid
               photos={draft.photos}
               onChange={(photos) => patch({ photos })}
@@ -241,7 +275,10 @@ function Editor({ saved }: { saved: MyProfile }) {
             </Text>
           </Section>
 
-          <Section title="Sobre você">
+          <Section
+            onLayout={anchor('sobre')}
+            title="Sobre você"
+          >
             <Field
               label="Nome"
               value={draft.firstName}
@@ -278,6 +315,22 @@ function Editor({ saved }: { saved: MyProfile }) {
             />
           </Section>
 
+          <Section onLayout={anchor('ficha')} title="Ficha de personagem">
+            <Text style={styles.label}>Seu arquétipo</Text>
+            {single('archetype', ARCHETYPE_OPTIONS)}
+            {draft.archetype in ARCHETYPES && (
+              <Text style={styles.hint}>{ARCHETYPES[draft.archetype][1]}.</Text>
+            )}
+            <Text style={styles.label}>Como você assiste</Text>
+            {single('watchMode', options(WATCH_LABELS))}
+            <View style={styles.gap} />
+            <Field
+              label="Personagem favorito (opcional)"
+              value={draft.favoriteCharacter}
+              onChangeText={(favoriteCharacter) => patch({ favoriteCharacter })}
+              maxLength={40}
+            />
+          </Section>
           <Section title="O que você procura">
             <ChoiceChips
               options={INTENTION_OPTIONS}
@@ -285,13 +338,19 @@ function Editor({ saved }: { saved: MyProfile }) {
               onChange={([intention]) => patch({ intention })}
             />
           </Section>
-          <Section title="Gênero">
+          <Section
+            onLayout={anchor('genero')}
+            title="Gênero"
+          >
             {single('gender', options(GENDER_LABELS), false)}
           </Section>
           <Section title="Orientação (opcional)">
             {single('orientation', options(ORIENTATION_LABELS))}
           </Section>
-          <Section title="Idiomas">
+          <Section
+            onLayout={anchor('idiomas')}
+            title="Idiomas"
+          >
             <ChoiceChips
               options={LANGUAGES.map((name) => ({ id: name, label: name }))}
               selected={draft.languages}
@@ -300,7 +359,10 @@ function Editor({ saved }: { saved: MyProfile }) {
               onChange={(languages) => patch({ languages })}
             />
           </Section>
-          <Section title={`Interesses (${draft.interests.length}/12)`}>
+          <Section
+            onLayout={anchor('interesses')}
+            title={`Interesses (${draft.interests.length}/12)`}
+          >
             <ChoiceChips
               options={[
                 ...INTEREST_OPTIONS,
@@ -317,7 +379,10 @@ function Editor({ saved }: { saved: MyProfile }) {
               onChange={(interests) => patch({ interests })}
             />
           </Section>
-          <Section title={`Animes favoritos (${draft.animes.length}/12)`}>
+          <Section
+            onLayout={anchor('animes')}
+            title={`Animes favoritos (${draft.animes.length}/12)`}
+          >
             <AnimePicker
               selected={draft.animes}
               onChange={(animes) => patch({ animes })}
@@ -416,6 +481,7 @@ function Editor({ saved }: { saved: MyProfile }) {
 }
 
 const useStyles = makeStyles((c) => ({
+  gap: { height: 18 },
   flex: { flex: 1 },
   dim: { opacity: 0.6 },
   container: { paddingHorizontal: 16, paddingBottom: 28 },

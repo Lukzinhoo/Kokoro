@@ -43,6 +43,9 @@ export interface Person {
   interests: string[];
   genres: string[];
   animes: string[];
+  archetype: string;
+  watchMode: string;
+  favoriteCharacter: string;
   photos: Photo[];
   score: number;
   superLikedYou: boolean;
@@ -65,6 +68,9 @@ export interface MyProfile {
   interests: string[];
   genres: string[];
   animes: Anime[];
+  archetype: string;
+  watchMode: string;
+  favoriteCharacter: string;
   exercise: string;
   drinking: string;
   smoking: string;

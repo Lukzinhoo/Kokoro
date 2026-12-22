@@ -1,5 +1,13 @@
 # Changelog
 
+## Visual otaku
+
+- Explorar por universo de anime (shounen, romance, isekai, mecha...) e
+  “Mesmos animes que você”.
+- Ficha de personagem: arquétipo, legendado ou dublado e personagem favorito.
+- Rank e missões do perfil, que abrem a parte certa da edição.
+- Match com linhas de mangá, carimbos em japonês e gostos em comum no cartão.
+
 ## Banco local
 
 - `npm run local`: app completo no computador, com Postgres embutido,

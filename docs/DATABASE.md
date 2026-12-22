@@ -23,6 +23,9 @@ Com 5 mil perfis compatíveis, `discover` e `explore` responderam em cerca de
 0,1 a 0,15 s no ambiente de teste. A pontuação considera as 300 pessoas mais
 ativas entre as que combinam.
 
+Com as 20 categorias do Explorar (migração `20261222000400_otaku.sql`), a mesma
+medição deu 0,8 s em `explore` e menos de 0,1 s em `discover`.
+
 ## Demonstração
 
 Sem servidor, tudo fica no aparelho: credenciais no SecureStore e o resto em

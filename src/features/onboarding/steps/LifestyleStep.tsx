@@ -1,15 +1,21 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { ARCHETYPES, ARCHETYPE_OPTIONS } from '../../../domain/options';
 import type { UniversePreferences } from './UniverseBuilderStep';
 import { ContinueButton, StepHeader } from './ui';
 
 const BIO_MAX = 500;
 
 const QUESTIONS: {
-  field: 'exercise' | 'drinking' | 'smoking' | 'pets';
+  field: 'archetype' | 'exercise' | 'drinking' | 'smoking' | 'pets';
   title: string;
   options: [value: string, label: string][];
 }[] = [
+  {
+    field: 'archetype',
+    title: 'Que personagem você seria?',
+    options: ARCHETYPE_OPTIONS.map(({ id, label }) => [id, label]),
+  },
   {
     field: 'exercise',
     title: 'Você pratica atividade física?',
@@ -88,7 +94,7 @@ export function LifestyleStep({ universe, onChange, onNext }: StepProps) {
     <View>
       <StepHeader
         chapter="第三章 • CAPÍTULO 03"
-        title="Seu dia a dia"
+        title="Seu jeito de ser"
         description="Responda só o que quiser. Dá para mudar depois."
       />
       {QUESTIONS.map(({ field, title, options }) => (
@@ -122,6 +128,11 @@ export function LifestyleStep({ universe, onChange, onNext }: StepProps) {
               );
             })}
           </View>
+          {field === 'archetype' && universe.archetype in ARCHETYPES && (
+            <Text accessibilityLiveRegion="polite" style={styles.about}>
+              {ARCHETYPES[universe.archetype][1]}.
+            </Text>
+          )}
         </View>
       ))}
       <ContinueButton
@@ -175,6 +186,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 10,
   },
+  about: { color: '#FFC2D6', fontSize: 14, lineHeight: 20, marginTop: 10 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   option: {
     minHeight: 44,

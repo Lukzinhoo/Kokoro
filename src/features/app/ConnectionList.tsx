@@ -56,6 +56,7 @@ export function ConnectionList() {
     return (
       <EmptyState
         icon="chat"
+        face="(・ω・)ノ"
         title="Nenhuma conversa ainda"
         description="Quando alguém curtir você de volta, vocês podem conversar por aqui."
         actionLabel="Descobrir pessoas"

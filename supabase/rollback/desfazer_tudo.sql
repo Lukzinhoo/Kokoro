@@ -31,5 +31,6 @@ begin
 end $$;
 drop schema if exists private cascade;
 delete from supabase_migrations.schema_migrations
-  where version in ('20261222000100', '20261222000200', '20261222000300');
+  where version in ('20261222000100', '20261222000200', '20261222000300',
+    '20261222000400');
 commit;

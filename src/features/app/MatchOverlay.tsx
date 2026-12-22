@@ -10,6 +10,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { SpeedLines } from '../../components/animations/SpeedLines';
 import { Icon } from '../../components/icons/Icon';
 import type { Person, Photo } from '../../data/types';
 import { useAccount } from '../../store/account';
@@ -71,6 +72,10 @@ export function MatchOverlay({
             colors={['#C22C78', '#5E2590', '#121017']}
             style={StyleSheet.absoluteFill}
           />
+          <SpeedLines />
+          <Text aria-hidden style={styles.kanji}>
+            運命の出会い
+          </Text>
           <Text accessibilityRole="header" style={styles.title}>
             É um match!
           </Text>
@@ -141,6 +146,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 28,
+  },
+  kanji: {
+    color: '#FFD9E6',
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: 6,
+    marginBottom: 4,
   },
   title: {
     color: '#FFFFFF',

@@ -104,10 +104,27 @@ try {
   await page.getByLabel('Voltar').last().click();
 
   await page.goto(`${URL}/explore`);
-  await page.getByLabel(/^Jogos, \d+ pessoas/).click();
+  await page.getByLabel(/^Games e RPG, \d+ pessoas/).click();
   await page.waitForURL('**/explore/games');
   await page.getByLabel(/^Curtir /).waitFor();
   check(true, 'explorar por categoria');
+  await page.goto(`${URL}/explore`);
+  await page.getByRole('button', { name: /^Mesmos animes que você, [1-9]/ }).click();
+  await page.waitForURL('**/explore/same_anime');
+  await page.getByLabel(/^Curtir /).waitFor();
+  check(true, 'explorar por animes em comum');
+  await page.goto(`${URL}/profile`);
+  await page.getByText(/Rank (Aprendiz|Aventureiro)/).waitFor();
+  await page.getByText('Legendado ou dublado? Escolha um lado').click();
+  await page.waitForURL('**/edit-profile?parte=ficha');
+  await page.getByRole('checkbox', { name: 'Legendado' }).click();
+  await page.getByLabel('Personagem favorito (opcional)').fill('Capitã Lua');
+  await page.getByText('Salvar', { exact: true }).click();
+  await page.waitForURL('**/profile');
+  if (await page.getByText('Legendado ou dublado? Escolha um lado').count()) throw new Error('missão não foi concluída');
+  await page.goto(`${URL}/person/me`);
+  await page.getByText('Capitã Lua').waitFor();
+  check(true, 'missão abre a parte certa e a ficha aparece no perfil');
 
   await page.goto(`${URL}/matches`);
   await page.waitForURL('**/likes?tab=matches');

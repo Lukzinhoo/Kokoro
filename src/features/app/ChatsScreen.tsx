@@ -12,7 +12,8 @@ export function ChatsScreen() {
       <AppScreen>
         <EmptyState
           icon="chat"
-          title="Suas conversas"
+          face="(・ω・)ノ"
+        title="Suas conversas"
           description="Escolha alguém na lista ao lado para conversar."
           actionLabel="Descobrir pessoas"
           onAction={() => router.push('/discover')}

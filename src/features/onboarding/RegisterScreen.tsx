@@ -88,7 +88,13 @@ function startFrom(draft: RegistrationAnswers | null) {
   const { status, email, account } = useAccount.getState();
   const hasAccount = status === 'onboarding';
   const saved = account?.profile ?? null;
-  const answers: RegistrationAnswers = draft ?? {
+  const answers: RegistrationAnswers = draft
+    ? {
+        ...draft,
+        // Rascunhos de antes desta pergunta não têm o campo.
+        universe: { ...draft.universe, archetype: draft.universe.archetype ?? '' },
+      }
+    : {
     // Perfil salvo mas sem fotos suficientes: falta só essa parte.
     step: !hasAccount ? 'email' : saved ? 'photos' : 'terms',
     profile: {
@@ -110,6 +116,7 @@ function startFrom(draft: RegistrationAnswers | null) {
       customInterest: '',
       favoriteAnimes: [],
       favoriteGenres: saved?.genres ?? [],
+      archetype: saved?.archetype ?? '',
       exercise: saved?.exercise ?? '',
       drinking: saved?.drinking ?? '',
       smoking: saved?.smoking ?? '',
@@ -238,7 +245,8 @@ export function RegisterScreen({
       ],
       genres: universe.favoriteGenres,
       animes,
-      exercise: universe.exercise,
+      archetype: universe.archetype,
+    exercise: universe.exercise,
       drinking: universe.drinking,
       smoking: universe.smoking,
       pets: universe.pets,
@@ -258,6 +266,7 @@ export function RegisterScreen({
     interests: universe.interests,
     customInterest: universe.customInterest,
     favoriteGenres: universe.favoriteGenres,
+    archetype: universe.archetype,
     exercise: universe.exercise,
     drinking: universe.drinking,
     smoking: universe.smoking,

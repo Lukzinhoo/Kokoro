@@ -131,7 +131,7 @@ export async function register(page, url, person, readCode) {
   await step(7);
   await next(page);
   await step(8);
-  for (const item of ['Às vezes', 'Não bebo', 'Não fumo', 'Gato']) await text(page, item);
+  for (const item of ['Tsundere', 'Às vezes', 'Não bebo', 'Não fumo', 'Gato']) await text(page, item);
   await next(page);
   await step(9);
   await page.getByLabel('Sobre mim').fill(`Oi, sou ${person.name} e amo anime.`);

@@ -171,6 +171,42 @@ describe('descoberta', () => {
     assert.ok(ids(await call(ana, 'discover', { category: 'food' })).includes(bia.id));
     assert.ok(!ids(await call(ana, 'discover', { category: 'games' })).includes(bia.id));
   });
+
+  it('explora por universo de anime e por animes em comum', async () => {
+    // Título único: `discover` traz só as 12 pessoas mais compatíveis.
+    const animes = [{ id: 9, title: `Raro ${randomUUID()}` }];
+    const ana = await person('Ana', { animes });
+    const fa = await person('Fã', { animes, genres: ['isekai'] });
+    const outra = await person('Outra', {
+      genres: ['mecha'], animes: [{ id: 2, title: 'Outro' }],
+    });
+    const same = ids(await call(ana, 'discover', { category: 'same_anime' }));
+    assert.ok(same.includes(fa.id) && !same.includes(outra.id));
+    const isekai = ids(await call(ana, 'discover', { category: 'isekai' }));
+    assert.ok(isekai.includes(fa.id) && !isekai.includes(outra.id));
+    const counts = await call(ana, 'explore');
+    assert.ok(counts.same_anime >= 1 && counts.mecha >= 1);
+    // Sem animes no perfil, ninguém aparece como "mesmo gosto".
+    const vazia = await person('Vazia', { animes: [] });
+    assert.equal((await call(vazia, 'explore')).same_anime, 0);
+  });
+
+  it('ficha de personagem aparece para os outros e valida os valores', async () => {
+    const ana = await person('Ana');
+    const bia = await person('Bia', {
+      archetype: 'tsundere', watch_mode: 'dub', favorite_character: ' Frieren ',
+    });
+    await call(ana, 'swipe', { target: bia.id, kind: 'like' });
+    const card = await call(ana, 'get_profile', { target: bia.id });
+    assert.equal(card.archetype, 'tsundere');
+    assert.equal(card.watch_mode, 'dub');
+    assert.equal(card.favorite_character, 'Frieren');
+    // Salvar outra parte do perfil não apaga a ficha.
+    await call(bia, 'save_profile', { data: { bio: 'Oi' } });
+    assert.equal((await call(bia, 'my_account')).profile.archetype, 'tsundere');
+    await assert.rejects(call(bia, 'save_profile', { data: { watch_mode: 'x' } }));
+    await assert.rejects(call(bia, 'save_profile', { data: { favorite_character: 'x'.repeat(41) } }));
+  });
 });
 
 describe('curtidas e matches', () => {
