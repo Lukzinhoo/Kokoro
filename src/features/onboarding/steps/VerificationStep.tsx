@@ -101,7 +101,7 @@ export function VerificationStep({
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Nao foi possivel verificar o codigo.'
+          : 'Não foi possível verificar o código.'
       );
     } finally {
       busy.current = false;
@@ -132,7 +132,7 @@ export function VerificationStep({
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Nao foi possivel reenviar o codigo.'
+          : 'Não foi possível reenviar o código.'
       );
     } finally {
       busy.current = false;
@@ -187,7 +187,7 @@ export function VerificationStep({
         style={styles.changePhone}
       >
         <Text style={styles.changePhoneText}>
-          {channel === 'email' ? 'Alterar e-mail' : 'Alterar numero'}
+          {channel === 'email' ? 'Alterar e-mail' : 'Alterar número'}
         </Text>
       </Pressable>
 
@@ -222,7 +222,7 @@ export function VerificationStep({
             }}
           >
             {channel === 'email' ? 'Nenhum e-mail real enviado.' : 'Nenhum SMS real enviado.'}
-            Use o codigo 123456.
+            Use o código 123456.
           </Text>
         </View>
       )}
@@ -269,7 +269,7 @@ export function VerificationStep({
           keyboardType="number-pad"
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
-          accessibilityLabel="Codigo de verificacao"
+          accessibilityLabel="Código de verificação"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onSubmitEditing={handleVerify}
@@ -296,7 +296,7 @@ export function VerificationStep({
           <Text style={styles.resendText}>
             {resending
               ? 'Reenviando...'
-              : 'Reenviar codigo'}
+              : 'Reenviar código'}
           </Text>
         </Pressable>
       )}
@@ -329,7 +329,7 @@ export function VerificationStep({
         >
           {loading
             ? 'Verificando...'
-            : 'Confirmar codigo'}
+            : 'Confirmar código'}
         </Text>
       </Pressable>
     </View>

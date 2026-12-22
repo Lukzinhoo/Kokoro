@@ -145,6 +145,8 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
+    // Sem isso, um match sozinho na linha ocupa a largura toda.
+    maxWidth: '49%',
     borderWidth: 1,
     borderColor: palette.border,
     backgroundColor: palette.card,

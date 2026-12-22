@@ -89,7 +89,7 @@ export function PhoneStep({
           placeholderTextColor="#BDA6C9"
           keyboardType="phone-pad"
           autoComplete="tel-national"
-          accessibilityLabel="Numero de celular"
+          accessibilityLabel="Número de celular"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           returnKeyType="done"

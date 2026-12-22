@@ -1,5 +1,14 @@
 # Changelog
 
+## Melhorias visuais e de uso na web
+
+- Títulos legíveis sobre o fundo; fundo em WebP (2 MB → 113 KB).
+- Computador: abas centralizadas, cards de match com tamanho certo,
+  setas ← → em Descobrir e Enter para enviar no chat.
+- Textos do cadastro com acentuação corrigida; logins ainda não
+  disponíveis aparecem como “em breve”.
+- Página não encontrada em português; ícone, idioma e descrição do site.
+
 ## Correções da versão web e publicação no Vercel
 
 - Build: retratos de demonstração ausentes não quebram mais o app.

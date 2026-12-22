@@ -386,7 +386,7 @@ export function RegisterScreen({
                     setMessage(
                       error instanceof Error
                         ? error.message
-                        : 'Nao foi possivel enviar o codigo.'
+                        : 'Não foi possível enviar o código.'
                     );
                   }
                 }}
@@ -638,11 +638,14 @@ export function RegisterScreen({
 
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityState={{ disabled: method.id !== 'phone' }}
+                  disabled={method.id !== 'phone'}
                   onPress={() => handleMethod(method.id)}
                   style={({ pressed }) => [
                     styles.methodButton,
-                    method.id === 'phone' &&
-                      styles.primaryButton,
+                    method.id === 'phone'
+                      ? styles.primaryButton
+                      : styles.methodSoon,
                     pressed && styles.pressed,
                   ]}
                 >
@@ -657,7 +660,9 @@ export function RegisterScreen({
                         styles.primaryText,
                     ]}
                   >
-                    {method.label}
+                    {method.id === 'phone'
+                      ? method.label
+                      : `${method.label.replace('Continuar com ', '')} (em breve)`}
                   </Text>
                 </Pressable>
               </View>
@@ -696,6 +701,10 @@ const serif = Platform.select({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+  },
+
+  methodSoon: {
+    opacity: 0.55,
   },
 
   container: {

@@ -17,13 +17,13 @@ interface TermsStepProps {
 const RULES = [
   {
     icon: 'user',
-    title: 'Seja voce mesmo',
+    title: 'Seja você mesmo',
     description:
-      'Utilize informacoes verdadeiras e fotos suas.',
+      'Utilize informações verdadeiras e fotos suas.',
   },
   {
     icon: 'heart',
-    title: 'Respeite as diferencas',
+    title: 'Respeite as diferenças',
     description:
       'Trate todas as pessoas com respeito, independentemente de suas escolhas.',
   },
@@ -35,9 +35,9 @@ const RULES = [
   },
   {
     icon: 'ban',
-    title: 'Nao pratique assedio',
+    title: 'Não pratique assédio',
     description:
-      'Nao toleramos ameacas, discriminacao, violencia ou abuso.',
+      'Não toleramos ameaças, discriminação, violência ou abuso.',
   },
   {
     icon: 'flag',
@@ -157,7 +157,7 @@ export function TermsStep({
       </Text>
 
       <Text style={styles.description}>
-        Toda conexao comeca com respeito.
+        Toda conexão começa com respeito.
       </Text>
 
       <View style={styles.rules}>
@@ -188,7 +188,7 @@ export function TermsStep({
       {true && (
         <Text style={styles.testNotice}>
           MODO DE TESTE: documentos legais
-          definitivos ainda em elaboracao.
+          definitivos ainda em elaboração.
         </Text>
       )}
 
@@ -202,7 +202,7 @@ export function TermsStep({
         <Acceptance
           checked={privacy}
           onChange={() => setPrivacy(!privacy)}
-          label="Li a Politica de Privacidade."
+          label="Li a Política de Privacidade."
         />
 
         <Acceptance
@@ -242,7 +242,7 @@ export function TermsStep({
       </Pressable>
 
       <Text style={styles.footer}>
-        Seu universo. Sua historia. Sua conexao.
+        Seu universo. Sua história. Sua conexão.
       </Text>
     </View>
   );

@@ -1,5 +1,5 @@
 import { Redirect, Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Text, useWindowDimensions } from 'react-native';
 
 import { useKokoroStore } from '../../src/store/useKokoroStore';
 
@@ -23,6 +23,7 @@ function TabIcon({
 }
 
 export default function AppLayout() {
+  const { width } = useWindowDimensions();
   const hydrated = useKokoroStore((state) => state.hydrated);
   const sessionEmail = useKokoroStore((state) => state.sessionEmail);
   const hasProfile = useKokoroStore((state) => state.profile !== null);
@@ -39,6 +40,8 @@ export default function AppLayout() {
           backgroundColor: '#1B1029',
           borderTopColor: 'rgba(234,162,200,0.35)',
           height: 76,
+          // Em telas largas, mantém as abas juntas no centro.
+          paddingHorizontal: Math.max(0, (width - 640) / 2),
           paddingTop: 8,
           paddingBottom: 10,
         },

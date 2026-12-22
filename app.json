@@ -30,6 +30,14 @@
         "projectId": "668e5b38-6c92-4730-a201-f64d84abdb5e"
       }
     },
-    "owner": "zyro01s-team"
+    "owner": "zyro01s-team",
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "lang": "pt-BR",
+      "name": "Kokoro — conexões para fãs de anime",
+      "shortName": "Kokoro",
+      "description": "Encontre alguém que compartilha o mesmo universo que você. Relacionamentos para fãs de anime, para maiores de 18 anos.",
+      "themeColor": "#1B1029"
+    }
   }
 }

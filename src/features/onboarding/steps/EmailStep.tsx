@@ -118,15 +118,15 @@ export function EmailStep({
 
   const requirements = [
     {
-      label: 'Minimo de 8 caracteres',
+      label: 'Mínimo de 8 caracteres',
       valid: password.length >= 8,
     },
     {
-      label: 'Uma letra maiuscula',
+      label: 'Uma letra maiúscula',
       valid: /[A-Z]/.test(password),
     },
     {
-      label: 'Um numero',
+      label: 'Um número',
       valid: /[0-9]/.test(password),
     },
     {
@@ -166,7 +166,7 @@ export function EmailStep({
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Nao foi possivel continuar.'
+          : 'Não foi possível continuar.'
       );
     } finally {
       setLoading(false);
@@ -222,7 +222,7 @@ export function EmailStep({
 
       {email.length > 0 && !validEmail && (
         <Text style={styles.error}>
-          Informe um e-mail valido.
+          Informe um e-mail válido.
         </Text>
       )}
 
@@ -305,8 +305,8 @@ export function EmailStep({
           accessibilityRole="button"
           accessibilityLabel={
             showConfirm
-              ? 'Ocultar confirmacao'
-              : 'Mostrar confirmacao'
+              ? 'Ocultar confirmação'
+              : 'Mostrar confirmação'
           }
           hitSlop={10}
         >

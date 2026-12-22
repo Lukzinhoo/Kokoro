@@ -194,6 +194,21 @@ export function ChatScreen({ matchId }: { matchId: string }) {
                 placeholderTextColor={palette.muted}
                 accessibilityLabel="Escrever mensagem"
                 multiline
+                // No computador: Enter envia, Shift+Enter quebra a linha.
+                onKeyPress={(event) => {
+                  if (Platform.OS !== 'web') {
+                    return;
+                  }
+                  const key = event.nativeEvent as unknown as KeyboardEvent;
+                  if (
+                    key.key === 'Enter' &&
+                    !key.shiftKey &&
+                    !key.isComposing
+                  ) {
+                    event.preventDefault();
+                    handleSend();
+                  }
+                }}
                 maxLength={500}
                 style={styles.input}
               />

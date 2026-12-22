@@ -1,6 +1,13 @@
-import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useIsFocused, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -185,6 +192,8 @@ function SwipeCard({
 
 export function DiscoverScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isFocused = useIsFocused();
   const profile = useKokoroStore((state) => state.profile);
   const likes = useKokoroStore((state) => state.likes);
   const passes = useKokoroStore((state) => state.passes);
@@ -223,6 +232,33 @@ export function DiscoverScreen() {
     }
   }
 
+  // Atalhos no computador: ← passa e → curte.
+  const decideRef = useRef(decide);
+  useEffect(() => {
+    decideRef.current = decide;
+  });
+
+  const keysEnabled =
+    Platform.OS === 'web' && isFocused && matchDemo === null;
+
+  useEffect(() => {
+    if (!keysEnabled) {
+      return;
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        decideRef.current(true);
+      } else if (event.key === 'ArrowLeft') {
+        decideRef.current(false);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [keysEnabled]);
+
   return (
     <SakuraBackground>
       <SakuraPetals />
@@ -230,7 +266,7 @@ export function DiscoverScreen() {
         <View style={styles.container}>
           <AppHeader
             title="Descobrir"
-            subtitle={`Arraste o card ou use os botões. ${queue.length} ${queue.length === 1 ? 'perfil fictício' : 'perfis fictícios'} para conhecer, ordenados pela compatibilidade com o seu perfil.`}
+            subtitle={`${queue.length} ${queue.length === 1 ? 'perfil fictício' : 'perfis fictícios'} por ordem de compatibilidade. Arraste o card${Platform.OS === 'web' && width >= 768 ? ', use os botões ou as setas ← →' : ' ou use os botões'}.`}
           />
 
           {current ? (
@@ -351,7 +387,7 @@ const styles = StyleSheet.create({
   },
   cardHero: {
     height: '42%',
-    minHeight: 190,
+    minHeight: 150,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

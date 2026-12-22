@@ -13,7 +13,7 @@ export function SakuraBackground({
   return (
     <View style={styles.container}>
       <Image
-        source={require('../../../assets/images/backgrounds/sakura-wine.png')}
+        source={require('../../../assets/images/backgrounds/sakura-wine.webp')}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         contentPosition="center"
@@ -21,11 +21,12 @@ export function SakuraBackground({
 
       <LinearGradient
         colors={[
-          'rgba(46, 16, 101, 0.02)',
-          'rgba(46, 16, 101, 0.15)',
+          // Escurece o topo para os títulos não se perderem nas flores.
+          'rgba(18, 11, 32, 0.78)',
+          'rgba(28, 13, 58, 0.5)',
           'rgba(18, 11, 32, 0.85)',
         ]}
-        locations={[0, 0.5, 1]}
+        locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
       />
 
