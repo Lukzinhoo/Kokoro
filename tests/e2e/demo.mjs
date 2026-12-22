@@ -113,6 +113,7 @@ try {
   await page.getByText('É um match!').waitFor();
   check(true, 'curtir de volta vira match');
   await page.getByText('Continuar descobrindo').click();
+  await page.waitForURL('**/likes*');
 
   await page.goto(`${URL}/edit-profile`);
   await page.getByLabel('Profissão (opcional)').fill('Ilustradora');

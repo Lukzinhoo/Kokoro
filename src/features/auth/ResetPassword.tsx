@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api } from '../../data';
 import { messageOf } from '../../data/errors';
 import { isValidEmail } from '../../domain/contact';
+import { isLocalServer } from '../../services/supabase';
 import { showToast } from '../../store/toast';
 
 /** Recuperação de senha por código enviado ao e-mail. */
@@ -44,7 +45,7 @@ export function ResetPassword({
         await api.requestPasswordReset(target);
         setSent(true);
         // Não revela se o e-mail tem conta.
-        setMessage('Se houver uma conta com este e-mail, a mensagem chega em instantes. Digite o código ou toque no link que veio nela.');
+        setMessage(isLocalServer ? 'Teste local: nenhum e-mail é enviado. Use o código 123456.' : 'Se houver uma conta com este e-mail, a mensagem chega em instantes. Digite o código ou toque no link que veio nela.');
       }
     } catch (error) {
       setMessage(messageOf(error));

@@ -20,3 +20,6 @@ telas → src/store → src/data (KokoroApi) ┬ supabaseApi → funções no Po
 - **Mensagens:** o id nasce no aparelho, então reenviar não duplica.
 - **Computador** (1000 px ou mais): barra lateral com conversas no lugar das
   abas.
+- **Servidor local** (`scripts/local`): PGlite com as mesmas migrações e um
+  servidor pequeno que fala o protocolo do supabase-js. O app é o mesmo do
+  modo servidor.

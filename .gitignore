@@ -7,6 +7,10 @@ node_modules/
 .expo/
 dist/
 dist-live/
+dist-local/
+
+# Banco e fotos dos testes locais
+.kokoro-local/
 web-build/
 expo-env.d.ts
 

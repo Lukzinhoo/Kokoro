@@ -1,4 +1,3 @@
-import * as Crypto from 'expo-crypto';
 
 import { compatibilityWith, demoReplyFor } from '../domain/compatibility';
 import { ageFromBirthDate, type DemoProfile } from '../domain/profile';
@@ -20,6 +19,7 @@ import {
   loginLocal,
   readSession,
 } from '../services/localAuth';
+import { newId } from '../services/id';
 import {
   demoReady,
   resetDemoStore,
@@ -380,7 +380,7 @@ export function createDemoApi(): KokoroApi {
       if (isMatch) {
         changeThread(id, () => [
           {
-            id: Crypto.randomUUID(),
+            id: newId(),
             from: 'demo',
             text: `Oi! Aqui é ${demo.name} 🌸 (perfil fictício, conversa simulada)`,
             sentAt: now(),
@@ -516,7 +516,7 @@ export function createDemoApi(): KokoroApi {
         changeThread(matchId, (thread) => [
           ...thread,
           {
-            id: Crypto.randomUUID(),
+            id: newId(),
             from: 'demo',
             text: demoReplyFor(
               matchId,

@@ -6,7 +6,6 @@
  * fictícios por engano (KOKORO_DEMO=1 libera a demonstração). Fora dele,
  * sem banco, gera a demonstração.
  */
-import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 
 import { migrate } from './migrate.mjs';

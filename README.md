@@ -6,25 +6,52 @@ tema sakura, em português e exclusivo para maiores de 18 anos.
 Construído com **Expo / React Native + TypeScript** (Expo Router), com
 busca real de animes na [AniList](https://anilist.co) durante o cadastro.
 
-## Dois modos
+## Três modos
 
-| | Demonstração | Servidor |
-| --- | --- | --- |
-| Quando | sem banco ligado | com o banco ligado |
-| Pessoas | 36 perfis fictícios, sempre rotulados | só contas reais |
-| Dados | neste aparelho ou navegador | Postgres, com regras de acesso |
-| Confirmação | código `123456` | por e-mail |
+| | Demonstração | Local | Servidor |
+| --- | --- | --- | --- |
+| Quando | `npm run web` | `npm run local` | com o banco ligado |
+| Pessoas | 36 perfis fictícios, sempre rotulados | contas que você criar | só contas reais |
+| Dados | neste aparelho ou navegador | Postgres embutido, na pasta do projeto | Postgres, com regras de acesso |
+| Confirmação | código `123456` | código `123456` | por e-mail |
 
 As telas são as mesmas: as duas implementações seguem a interface de
 `src/data/types.ts`.
 
-## Como rodar
+## Testar com banco próprio, no seu computador
 
-Precisa de Node.js 22+.
+Precisa só do [Node.js 22+](https://nodejs.org). O banco vem junto, sem criar
+conta em nenhum serviço:
 
 ```bash
 npm install
-npm run web        # ou: npm start, npm run android, npm run ios
+npm run local
+```
+
+Abra `http://localhost:4190`. Crie duas contas, uma em janela normal e outra
+em janela anônima, para testar match e conversa em tempo real. O código de
+confirmação é sempre `123456` e nenhum e-mail é enviado.
+
+| Opção | Para quê |
+| --- | --- |
+| `npm run local -- --rede` | Abrir também em celulares do mesmo Wi-Fi |
+| `npm run local -- --moderador=email` | Dar acesso à moderação a uma conta já criada |
+| `npm run local -- --porta=5000` | Usar outra porta |
+| `npm run local -- --sem-build` | Iniciar mais rápido, sem gerar o app de novo |
+
+Contas, conversas e fotos ficam na pasta `.kokoro-local`, que não vai para o
+GitHub. Para recomeçar do zero, pare o servidor e apague essa pasta.
+
+É só para testes: com o código fixo, não use `--rede` em redes públicas. O
+Vercel não guarda arquivos entre acessos, então este banco não funciona no
+site publicado. Para isso, ligue o Supabase: as tabelas e regras são as
+mesmas (`supabase/migrations`).
+
+## Outras formas de rodar
+
+```bash
+npm run web        # demonstração com perfis fictícios
+npm start          # Expo, para abrir no celular
 ```
 
 ## Ligar o servidor (Supabase pelo Vercel)
@@ -77,11 +104,12 @@ npm run lint
 npm test                 # regras puras
 npm run test:backend     # banco e permissões, contra um Supabase local
 npm run test:e2e         # app inteiro no navegador, modo demonstração
+npm run test:e2e:local   # duas contas no banco embutido
 npm run test:e2e:live    # duas pessoas reais, contra um Supabase local
 npm run test:e2e:links   # confirmação e nova senha por link
 ```
 
-Os três últimos usam o pacote `playwright`. As variáveis de cada um estão
+Os quatro últimos usam o pacote `playwright`. As variáveis de cada um estão
 no começo dos arquivos em `tests/`.
 
 ## Estrutura
@@ -100,7 +128,7 @@ src/
 supabase/
   migrations/         Banco: tabelas, funções, permissões
   rollback/           Desfaz tudo (apaga dados; nunca roda sozinho)
-scripts/              Gerador dos retratos fictícios
+scripts/              Build, servidor local e gerador dos retratos fictícios
 tests/                Unitários, integração e ponta a ponta
 ```
 

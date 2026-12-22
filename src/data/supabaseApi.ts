@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
 
 import { TERMS_VERSION } from '../domain/legal';
+import { newId } from '../services/id';
 import { AppError, toAppError } from './errors';
 import {
   DEFAULT_SETTINGS,
@@ -345,7 +345,7 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
           if (photo.key.startsWith(`${id}/`)) {
             return photo.key;
           }
-          const path = `${id}/${Crypto.randomUUID()}.jpg`;
+          const path = `${id}/${newId()}.jpg`;
           await upload('photos', path, (photo.source as { uri: string }).uri);
           return path;
         }),
@@ -508,7 +508,7 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
 
     watchInbox(onChange) {
       const channel = db
-        .channel(`inbox:${Crypto.randomUUID()}`)
+        .channel(`inbox:${newId()}`)
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'notifications' },
@@ -526,7 +526,7 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
       let lastTyping = 0;
       const filter = `match_id=eq.${matchId}`;
       const changes = db
-        .channel(`thread:${matchId}:${Crypto.randomUUID()}`)
+        .channel(`thread:${matchId}:${newId()}`)
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'messages', filter },

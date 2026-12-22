@@ -51,6 +51,7 @@ import {
 } from './steps/FinalSteps';
 import type { LocalProfilePhoto } from '../../services/photoService';
 import { api } from '../../data';
+import { isLocalServer } from '../../services/supabase';
 import { messageOf } from '../../data/errors';
 import type { MyProfile } from '../../data/types';
 import { refreshAccount, useAccount } from '../../store/account';
@@ -321,7 +322,7 @@ export function RegisterScreen({
               <VerificationStep
                 phone={email}
                 channel="email"
-                realServiceConfigured={api.mode === 'live'}
+                realServiceConfigured={api.mode === 'live' && !isLocalServer}
                 onChangePhone={() => {
                   setMessage('');
                   setEmailCodeSent(false);
@@ -331,7 +332,7 @@ export function RegisterScreen({
                   startProfile();
                 }}
                 onLinkOpened={
-                  api.mode === 'live'
+                  api.mode === 'live' && !isLocalServer
                     ? async () => {
                         await api.signIn(email, password.current);
                         startProfile();

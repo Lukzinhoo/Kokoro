@@ -10,7 +10,6 @@ import {
   View,
 } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
-import * as Crypto from 'expo-crypto';
 import { Image } from 'expo-image';
 
 import { Icon } from '../../components/icons/Icon';
@@ -27,6 +26,7 @@ import {
   persistProfilePhoto,
   selectProfilePhoto,
 } from '../../services/photoService';
+import { newId } from '../../services/id';
 import { useAccount } from '../../store/account';
 import { refreshInbox, useInbox } from '../../store/inbox';
 import { showError, showToast } from '../../store/toast';
@@ -273,7 +273,7 @@ export function ChatScreen({ matchId }: { matchId: string }) {
 
   function send(text: string, imageUri?: string) {
     const outgoing: OutgoingMessage = {
-      id: Crypto.randomUUID(),
+      id: newId(),
       text: text.trim(),
       imageUri,
       replyTo: replyTo?.id,

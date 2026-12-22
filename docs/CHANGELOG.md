@@ -1,5 +1,10 @@
 # Changelog
 
+## Banco local
+
+- `npm run local`: app completo no computador, com Postgres embutido,
+  login, fotos e tempo real, sem depender de serviço externo.
+
 ## Plataforma completa
 
 - Servidor no Supabase: contas, perfis, curtidas, matches, mensagens,
