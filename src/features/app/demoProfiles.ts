@@ -535,3 +535,12 @@ export const DEMO_PROFILES: DemoProfile[] = [
 export function demoProfileById(id: string): DemoProfile | undefined {
   return DEMO_PROFILES.find((profile) => profile.id === id);
 }
+
+/** Usado pelo filtro "Quero conhecer" da demonstração. */
+export const DEMO_WOMEN: ReadonlySet<string> = new Set(
+  [
+    'yuki', 'aoi', 'hina', 'mei', 'luna', 'mika', 'clarinha', 'bia', 'yuna',
+    'sakura', 'nina', 'ayumi', 'marina', 'gabi', 'livia', 'dandara', 'julia',
+    'alice',
+  ].map((name) => `demo-${name}`),
+);

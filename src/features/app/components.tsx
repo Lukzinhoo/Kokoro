@@ -1,30 +1,39 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  Animated,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+  type TextInputProps,
+} from 'react-native';
+import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import type { DemoProfile } from '../../domain/profile';
 import { KokoroSymbol } from '../../components/branding/KokoroLogo';
 import { Icon, type IconName } from '../../components/icons/Icon';
-import { demoPhotosById } from './demoPhotos';
+import type { Person, Photo } from '../../data/types';
+import { newNotices, useInbox } from '../../store/inbox';
+import {
+  BRAND_GRADIENT,
+  ON_PHOTO,
+  makeStyles,
+  useColors,
+} from '../../theme';
 
-/** Cores da área logada: fundo neutro, um só destaque. */
-export const palette = {
-  background: '#121017',
-  surface: '#1D1A25',
-  surfaceHigh: '#2A2634',
-  border: '#332E3F',
-  text: '#FFFFFF',
-  textSoft: '#D6D1DE',
-  muted: '#9D96AB',
-  accent: '#FF6FA3',
-  accentStrong: '#E02B6B',
-  gold: '#E8C25A',
-  danger: '#FF7A7A',
-} as const;
+/** A partir daqui o app usa barra lateral em vez de abas. */
+export const DESKTOP_WIDTH = 1000;
 
-export const BRAND_GRADIENT = ['#F0437F', '#B03BD0'] as const;
+export function useIsDesktop(): boolean {
+  return useWindowDimensions().width >= DESKTOP_WIDTH;
+}
 
 /** Fundo e largura padrão das telas da área logada. */
 export function AppScreen({
@@ -36,6 +45,7 @@ export function AppScreen({
   maxWidth?: number;
   edges?: Edge[];
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.screen}>
       <SafeAreaView style={styles.flex} edges={edges}>
@@ -45,18 +55,131 @@ export function AppScreen({
   );
 }
 
-/** Barra superior com a marca. */
+/** Barra superior do celular. No computador, a barra lateral a substitui. */
 export function TopBar() {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  const pending = useInbox(newNotices);
+
+  if (useIsDesktop()) {
+    return <View style={styles.topSpace} />;
+  }
   return (
-    <View style={styles.topBar} accessible accessibilityLabel="Kokoro">
-      <KokoroSymbol size={38} />
-      <Text style={styles.wordmark}>kokoro</Text>
+    <View style={styles.topBar}>
+      <View style={styles.topSide} />
+      <View style={styles.brand} accessible accessibilityLabel="Kokoro">
+        <KokoroSymbol size={38} />
+        <Text style={styles.wordmark}>kokoro</Text>
+      </View>
+      <View style={styles.topSide}>
+        <IconButton
+          icon="bell"
+          label={
+            pending > 0 ? `Notificações, ${pending} novas` : 'Notificações'
+          }
+          color={colors.textSoft}
+          badge={pending}
+          onPress={() => router.push('/notifications')}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Cabeçalho das telas abertas por cima das abas. */
+export function BackHeader({
+  title,
+  right,
+}: {
+  title: string;
+  right?: ReactNode;
+}) {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  return (
+    <View style={styles.backHeader}>
+      <IconButton
+        icon="back"
+        label="Voltar"
+        color={colors.accent}
+        onPress={() =>
+          router.canGoBack() ? router.back() : router.replace('/discover')
+        }
+      />
+      <Text
+        accessibilityRole="header"
+        style={styles.backTitle}
+        numberOfLines={1}
+      >
+        {title}
+      </Text>
+      <View style={styles.topSide}>{right}</View>
+    </View>
+  );
+}
+
+export function IconButton({
+  icon,
+  label,
+  color,
+  size = 24,
+  badge = 0,
+  disabled = false,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  color?: string;
+  size?: number;
+  badge?: number;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      hitSlop={4}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.iconButton,
+        disabled && styles.disabled,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Icon name={icon} size={size} color={color ?? colors.text} />
+      <Badge count={badge} floating />
+    </Pressable>
+  );
+}
+
+export function Badge({
+  count,
+  floating = false,
+}: {
+  count: number;
+  floating?: boolean;
+}) {
+  const styles = useStyles();
+  if (count === 0) {
+    return null;
+  }
+  return (
+    <View style={[styles.count, floating && styles.countFloating]}>
+      <Text style={styles.countText}>{count > 99 ? '99+' : count}</Text>
     </View>
   );
 }
 
 /** Selo que deixa claro que o perfil é fictício (demonstração). */
 export function DemoBadge({ compact = false }: { compact?: boolean }) {
+  const styles = useStyles();
   return (
     <View style={styles.badge}>
       <Text style={styles.badgeText}>
@@ -66,44 +189,49 @@ export function DemoBadge({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Retrato do perfil fictício ocupando todo o espaço do pai. */
-export function DemoPhoto({ demo }: { demo: DemoProfile }) {
-  const [photo] = demoPhotosById(demo.id);
-  if (photo) {
+/** Foto principal da pessoa ocupando todo o espaço do pai. */
+export function PersonPhoto({ person }: { person: Person }) {
+  const styles = useStyles();
+  const photo = person.photos[0];
+  if (!photo) {
     return (
-      <Image
-        source={photo}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        contentPosition="top"
-        // Na web, arrastar move o card, e não a imagem.
-        draggable={false}
-        accessibilityLabel={`Retrato ilustrado de ${demo.name}`}
-      />
+      <LinearGradient
+        colors={[...BRAND_GRADIENT]}
+        style={[StyleSheet.absoluteFill, styles.center]}
+      >
+        <Text style={styles.photoInitial}>{person.name.charAt(0)}</Text>
+      </LinearGradient>
     );
   }
   return (
-    <LinearGradient
-      colors={[...demo.gradient]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[StyleSheet.absoluteFill, styles.photoFallback]}
-    >
-      <Text style={styles.photoInitial}>{demo.name.charAt(0)}</Text>
-    </LinearGradient>
+    <Image
+      source={photo.source}
+      recyclingKey={photo.key}
+      style={StyleSheet.absoluteFill}
+      contentFit="cover"
+      contentPosition="top"
+      transition={150}
+      // Na web, arrastar move o card, e não a imagem.
+      draggable={false}
+      accessibilityLabel={`Foto de ${person.name}`}
+    />
   );
 }
 
 /** Avatar redondo; `ring` destaca matches ainda sem conversa. */
-export function DemoAvatar({
-  demo,
+export function Avatar({
+  source,
+  name,
   size = 56,
   ring = false,
 }: {
-  demo: DemoProfile;
+  source: Photo['source'] | null | undefined;
+  name: string;
   size?: number;
   ring?: boolean;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   const avatar = (
     <View
       style={[
@@ -111,13 +239,24 @@ export function DemoAvatar({
         { width: size, height: size, borderRadius: size / 2 },
       ]}
     >
-      {/* Aproxima o rosto: o retrato inteiro fica pequeno demais aqui. */}
-      <View style={styles.avatarZoom}>
-        <DemoPhoto demo={demo} />
-      </View>
+      {source ? (
+        <Image
+          source={source}
+          // As ilustrações mostram o busto inteiro: aproxima o rosto.
+          style={
+            typeof source === 'number'
+              ? styles.avatarZoom
+              : StyleSheet.absoluteFill
+          }
+          contentFit="cover"
+          contentPosition="top"
+          accessibilityLabel={`Foto de ${name}`}
+        />
+      ) : (
+        <Icon name="user" size={size * 0.5} color={colors.muted} />
+      )}
     </View>
   );
-
   if (!ring) {
     return avatar;
   }
@@ -133,26 +272,50 @@ export function DemoAvatar({
   );
 }
 
-export function GradientButton({
+export function Button({
   label,
   onPress,
+  variant = 'primary',
+  icon,
+  busy = false,
+  disabled = false,
 }: {
   label: string;
   onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'danger' | 'plain';
+  icon?: IconName;
+  busy?: boolean;
+  disabled?: boolean;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const color = {
+    primary: '#FFFFFF',
+    secondary: colors.text,
+    danger: '#FFFFFF',
+    plain: colors.accent,
+  }[variant];
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || busy, busy }}
+      disabled={disabled || busy}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.button,
+        styles[`${variant}Button`],
+        disabled && styles.disabled,
+        pressed && styles.pressed,
+      ]}
     >
-      <LinearGradient
-        colors={[...BRAND_GRADIENT]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <Text style={styles.buttonText}>{label}</Text>
+      {busy ? (
+        <ActivityIndicator color={color} />
+      ) : (
+        <>
+          {icon && <Icon name={icon} size={19} color={color} />}
+          <Text style={[styles.buttonText, { color }]}>{label}</Text>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -164,10 +327,7 @@ export function Chips({
   items: string[];
   highlighted?: string[];
 }) {
-  if (items.length === 0) {
-    return null;
-  }
-
+  const styles = useStyles();
   return (
     <View style={styles.chips}>
       {items.map((item) => (
@@ -185,6 +345,181 @@ export function Chips({
   );
 }
 
+/** Escolha única (`multiple` falso) ou múltipla em pílulas. */
+export function ChoiceChips({
+  options,
+  selected,
+  onChange,
+  multiple = false,
+  max = Infinity,
+}: {
+  options: { id: string; label: string }[];
+  selected: string[];
+  onChange: (selected: string[]) => void;
+  multiple?: boolean;
+  max?: number;
+}) {
+  const styles = useStyles();
+  return (
+    <View style={styles.chips}>
+      {options.map(({ id, label }) => {
+        const active = selected.includes(id);
+        const blocked = multiple && !active && selected.length >= max;
+        return (
+          <Pressable
+            key={id}
+            accessibilityRole={multiple ? 'checkbox' : 'radio'}
+            accessibilityState={{ checked: active, disabled: blocked }}
+            disabled={blocked}
+            onPress={() =>
+              onChange(
+                active
+                  ? multiple
+                    ? selected.filter((item) => item !== id)
+                    : selected
+                  : multiple
+                    ? [...selected, id]
+                    : [id],
+              )
+            }
+            style={({ pressed }) => [
+              styles.choice,
+              active && styles.choiceActive,
+              blocked && styles.disabled,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={[styles.chipText, active && styles.onAccent]}>
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Field({
+  label,
+  error,
+  hint,
+  ...input
+}: TextInputProps & { label: string; error?: string; hint?: string }) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        placeholderTextColor={colors.muted}
+        {...input}
+        style={[
+          styles.input,
+          input.multiline && styles.inputTall,
+          Boolean(error) && { borderColor: colors.danger },
+        ]}
+      />
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.fieldError}>
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text style={styles.fieldHint}>{hint}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+export function SwitchRow({
+  label,
+  description,
+  value,
+  onChange,
+}: {
+  label: string;
+  description?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const styles = useStyles();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    >
+      <View style={styles.rowBody}>
+        <Text style={styles.rowLabel}>{label}</Text>
+        {description && <Text style={styles.rowText}>{description}</Text>}
+      </View>
+      <View style={[styles.track, value && styles.trackOn]}>
+        <View style={[styles.thumb, value && styles.thumbOn]} />
+      </View>
+    </Pressable>
+  );
+}
+
+export function LinkRow({
+  icon,
+  label,
+  value,
+  danger = false,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  value?: string;
+  danger?: boolean;
+  onPress: () => void;
+}) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    >
+      <Icon
+        name={icon}
+        size={21}
+        color={danger ? colors.danger : colors.textSoft}
+      />
+      <Text
+        style={[
+          styles.rowLabel,
+          styles.rowBody,
+          danger && { color: colors.danger },
+        ]}
+      >
+        {label}
+      </Text>
+      {value && <Text style={styles.rowText}>{value}</Text>}
+      {!danger && <Icon name="chevron" size={17} color={colors.muted} />}
+    </Pressable>
+  );
+}
+
+/** Grupo de linhas com fundo próprio. */
+export function Group({
+  title,
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) {
+  const styles = useStyles();
+  return (
+    <View style={styles.groupWrap}>
+      {title && <Text style={styles.groupTitle}>{title}</Text>}
+      <View style={styles.group}>{children}</View>
+    </View>
+  );
+}
+
 export function ScreenTitle({
   title,
   subtitle,
@@ -192,6 +527,7 @@ export function ScreenTitle({
   title: string;
   subtitle?: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.header}>
       <Text accessibilityRole="header" style={styles.headerTitle}>
@@ -200,6 +536,41 @@ export function ScreenTitle({
       {subtitle ? (
         <Text style={styles.headerSubtitle}>{subtitle}</Text>
       ) : null}
+    </View>
+  );
+}
+
+export function Segmented<T extends string>({
+  options,
+  selected,
+  onChange,
+}: {
+  options: { id: T; label: string; count?: number }[];
+  selected: T;
+  onChange: (id: T) => void;
+}) {
+  const styles = useStyles();
+  return (
+    <View style={styles.segmented} accessibilityRole="tablist">
+      {options.map(({ id, label, count = 0 }) => (
+        <Pressable
+          key={id}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: id === selected }}
+          onPress={() => onChange(id)}
+          style={[styles.segment, id === selected && styles.segmentActive]}
+        >
+          <Text
+            style={[
+              styles.segmentText,
+              id === selected && styles.segmentTextActive,
+            ]}
+          >
+            {label}
+          </Text>
+          <Badge count={count} />
+        </Pressable>
+      ))}
     </View>
   );
 }
@@ -217,19 +588,39 @@ export function EmptyState({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Icon name={icon} size={40} color={palette.accent} />
+        <Icon name={icon} size={38} color={colors.accent} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyDescription}>{description}</Text>
       {actionLabel && onAction ? (
         <View style={styles.emptyAction}>
-          <GradientButton label={actionLabel} onPress={onAction} />
+          <Button label={actionLabel} onPress={onAction} />
         </View>
       ) : null}
     </View>
+  );
+}
+
+export function ErrorState({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <EmptyState
+      icon="help"
+      title="Não deu para carregar"
+      description={message}
+      actionLabel="Tentar de novo"
+      onAction={onRetry}
+    />
   );
 }
 
@@ -240,6 +631,7 @@ export function Section({
   title: string;
   children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -248,164 +640,418 @@ export function Section({
   );
 }
 
-const styles = StyleSheet.create({
+/** Bloco pulsante enquanto o conteúdo carrega. */
+export function Skeleton({
+  height,
+  width = '100%',
+  radius = 14,
+}: {
+  height: number | `${number}%`;
+  width?: number | `${number}%`;
+  radius?: number;
+}) {
+  const colors = useColors();
+  const reducedMotion = useReducedMotion();
+  const opacity = useRef(new Animated.Value(0.55)).current;
+
+  useEffect(() => {
+    if (reducedMotion) {
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence(
+        [1, 0.55].map((toValue) =>
+          Animated.timing(opacity, {
+            toValue,
+            duration: 700,
+            useNativeDriver: true,
+          }),
+        ),
+      ),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [opacity, reducedMotion]);
+
+  return (
+    <Animated.View
+      accessibilityLabel="Carregando"
+      style={{
+        height,
+        width,
+        opacity,
+        borderRadius: radius,
+        backgroundColor: colors.surfaceHigh,
+      }}
+    />
+  );
+}
+
+/** Janela sobreposta: de baixo no celular, centralizada no computador. */
+export function Dialog({
+  visible,
+  title,
+  onClose,
+  children,
+}: {
+  visible: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const styles = useStyles();
+  const colors = useColors();
+  const wide = useWindowDimensions().width >= 600;
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <View style={[styles.backdrop, wide && styles.backdropWide]}>
+        <Pressable
+          accessibilityLabel="Fechar janela"
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+        />
+        <SafeAreaView
+          edges={['bottom']}
+          style={[styles.dialog, wide && styles.dialogWide]}
+        >
+          <View style={styles.dialogHeader}>
+            <Text accessibilityRole="header" style={styles.dialogTitle}>
+              {title}
+            </Text>
+            <IconButton
+              icon="close"
+              label="Fechar"
+              size={20}
+              color={colors.muted}
+              onPress={onClose}
+            />
+          </View>
+          {children}
+        </SafeAreaView>
+      </View>
+    </Modal>
+  );
+}
+
+/** Confirmação de algo que não dá para desfazer. */
+export function ConfirmDialog({
+  visible,
+  title,
+  text,
+  confirmLabel,
+  busy = false,
+  onConfirm,
+  onClose,
+}: {
+  visible: boolean;
+  title: string;
+  text: string;
+  confirmLabel: string;
+  busy?: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const styles = useStyles();
+  return (
+    <Dialog visible={visible} title={title} onClose={onClose}>
+      <Text style={styles.dialogText}>{text}</Text>
+      <View style={styles.dialogActions}>
+        <Button
+          label={confirmLabel}
+          variant="danger"
+          busy={busy}
+          onPress={onConfirm}
+        />
+        <Button label="Cancelar" variant="secondary" onPress={onClose} />
+      </View>
+    </Dialog>
+  );
+}
+
+const useStyles = makeStyles((c) => ({
   flex: { flex: 1 },
-  screen: {
-    flex: 1,
-    backgroundColor: palette.background,
-  },
-  column: {
-    flex: 1,
-    width: '100%',
-    alignSelf: 'center',
-  },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  disabled: { opacity: 0.4 },
+  pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  onAccent: { color: '#FFFFFF' },
+  screen: { flex: 1, backgroundColor: c.background },
+  column: { flex: 1, width: '100%', alignSelf: 'center' },
+  topSpace: { height: 20 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
     height: 56,
+    paddingHorizontal: 8,
   },
+  topSide: { minWidth: 44, alignItems: 'flex-end' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   wordmark: {
-    color: palette.text,
+    color: c.text,
     fontSize: 25,
     fontWeight: '800',
     letterSpacing: -1,
   },
+  backHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 56,
+    paddingHorizontal: 6,
+  },
+  backTitle: {
+    flex: 1,
+    color: c.text,
+    fontSize: 18,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  iconButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  count: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.accentStrong,
+  },
+  countFloating: { position: 'absolute', top: 2, right: 2 },
+  countText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(18,16,23,0.62)',
+    backgroundColor: ON_PHOTO.glass,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  badgeText: {
-    color: palette.text,
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  photoFallback: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  photoInitial: {
-    color: 'rgba(255,255,255,0.9)',
-    fontSize: 72,
-    fontWeight: '800',
-  },
+  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
+  photoInitial: { color: '#FFFFFF', fontSize: 72, fontWeight: '800' },
   avatar: {
     overflow: 'hidden',
-    backgroundColor: palette.surfaceHigh,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.surfaceHigh,
   },
   avatarZoom: {
     position: 'absolute',
     left: '-30%',
     top: '-32%',
     width: '160%',
-    height: '213%',
+    height: '195%',
   },
   ringGap: {
     padding: 2.5,
     borderRadius: 999,
-    backgroundColor: palette.background,
+    backgroundColor: c.background,
   },
   button: {
-    minHeight: 54,
-    borderRadius: 27,
-    overflow: 'hidden',
+    minHeight: 50,
+    borderRadius: 25,
+    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 28,
+    paddingHorizontal: 24,
   },
-  buttonText: {
-    color: palette.text,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
+  primaryButton: { backgroundColor: c.accentStrong },
+  secondaryButton: { backgroundColor: c.surfaceHigh },
+  dangerButton: { backgroundColor: '#C4262E' },
+  plainButton: { minHeight: 44 },
+  buttonText: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    backgroundColor: palette.surfaceHigh,
+    backgroundColor: c.surfaceHigh,
     borderWidth: 1,
     borderColor: 'transparent',
     borderRadius: 999,
     paddingHorizontal: 13,
     paddingVertical: 7,
   },
-  chipActive: {
-    borderColor: palette.accent,
+  chipActive: { borderColor: c.accent },
+  chipText: { color: c.text, fontSize: 14, fontWeight: '500' },
+  choice: {
+    minHeight: 40,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: c.border,
+    borderRadius: 999,
+    paddingHorizontal: 15,
   },
-  chipText: {
-    color: palette.text,
-    fontSize: 13,
-    fontWeight: '500',
+  choiceActive: {
+    backgroundColor: c.accentStrong,
+    borderColor: c.accentStrong,
   },
-  header: {
-    paddingTop: 6,
-    paddingBottom: 18,
+  field: { marginBottom: 16 },
+  fieldLabel: {
+    color: c.textSoft,
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 7,
   },
+  fieldError: { color: c.danger, fontSize: 13, marginTop: 6 },
+  fieldHint: { color: c.muted, fontSize: 13, marginTop: 6 },
+  input: {
+    minHeight: 50,
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.background,
+    borderRadius: 12,
+    color: c.text,
+    fontSize: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  inputTall: { minHeight: 104, textAlignVertical: 'top' },
+  groupWrap: { marginTop: 18 },
+  groupTitle: {
+    color: c.muted,
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 4,
+    marginBottom: 8,
+  },
+  group: {
+    backgroundColor: c.surface,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    minHeight: 56,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  rowPressed: { backgroundColor: c.surfaceHigh },
+  rowBody: { flex: 1 },
+  rowLabel: { color: c.text, fontSize: 16, fontWeight: '500' },
+  rowText: { color: c.muted, fontSize: 13, lineHeight: 18, marginTop: 2 },
+  track: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    padding: 3,
+    backgroundColor: c.muted,
+  },
+  trackOn: { backgroundColor: c.accentStrong },
+  thumb: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#FFFFFF',
+  },
+  thumbOn: { transform: [{ translateX: 20 }] },
+  header: { paddingTop: 6, paddingBottom: 16 },
   headerTitle: {
-    color: palette.text,
+    color: c.text,
     fontSize: 28,
     fontWeight: '800',
     letterSpacing: -0.5,
   },
   headerSubtitle: {
-    color: palette.muted,
+    color: c.muted,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
   },
+  segmented: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: c.border,
+    marginBottom: 14,
+  },
+  segment: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: 'row',
+    gap: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+  },
+  segmentActive: { borderBottomColor: c.accent },
+  segmentText: { color: c.muted, fontSize: 15, fontWeight: '600' },
+  segmentTextActive: { color: c.text },
   empty: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
-    paddingVertical: 48,
+    paddingVertical: 40,
   },
   emptyIcon: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: palette.surface,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
   },
   emptyTitle: {
-    color: palette.text,
+    color: c.text,
     fontSize: 22,
     fontWeight: '700',
     textAlign: 'center',
   },
   emptyDescription: {
-    color: palette.muted,
+    color: c.muted,
     fontSize: 15,
     lineHeight: 22,
     textAlign: 'center',
     maxWidth: 380,
     marginTop: 8,
   },
-  emptyAction: {
-    marginTop: 24,
-  },
-  pressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.98 }],
-  },
+  emptyAction: { marginTop: 22 },
   section: {
-    backgroundColor: palette.surface,
-    borderRadius: 18,
-    padding: 18,
+    backgroundColor: c.surface,
+    borderRadius: 16,
+    padding: 16,
     marginTop: 12,
   },
   sectionTitle: {
-    color: palette.text,
+    color: c.text,
     fontSize: 16,
     fontWeight: '700',
     marginBottom: 12,
   },
-});
+  backdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    backgroundColor: 'rgba(8,6,12,0.7)',
+  },
+  backdropWide: { justifyContent: 'center' },
+  dialog: {
+    width: '100%',
+    maxWidth: 520,
+    maxHeight: '88%',
+    backgroundColor: c.surface,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+  },
+  dialogWide: { borderRadius: 20 },
+  dialogHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 60,
+  },
+  dialogTitle: { flex: 1, color: c.text, fontSize: 19, fontWeight: '700' },
+  dialogText: { color: c.textSoft, fontSize: 15, lineHeight: 22 },
+  dialogActions: { gap: 10, marginTop: 20 },
+}));

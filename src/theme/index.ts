@@ -1,6 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useMemo } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import {
+  StyleSheet,
+  useColorScheme,
+  type ImageStyle,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { create } from 'zustand';
 
 const dark = {
@@ -85,26 +90,20 @@ export function useColors(): Colors {
   return useScheme() === 'light' ? light : dark;
 }
 
+type Styles = Record<string, ViewStyle | TextStyle | ImageStyle>;
+
 /** Estilos que dependem do tema, criados uma vez para cada um. */
-export function makeStyles<T extends StyleSheet.NamedStyles<T>>(
-  factory: (colors: Colors) => T & StyleSheet.NamedStyles<T>,
+export function makeStyles<T extends Styles>(
+  factory: (colors: Colors) => T,
 ): () => T {
+  const cache = new Map<Colors, T>();
   return function useStyles() {
     const colors = useColors();
-    return useMemo(() => cached(factory, colors), [colors]);
+    let styles = cache.get(colors);
+    if (!styles) {
+      styles = StyleSheet.create(factory(colors)) as T;
+      cache.set(colors, styles);
+    }
+    return styles;
   };
-}
-
-const cache = new WeakMap<object, Map<Colors, unknown>>();
-
-function cached<T extends StyleSheet.NamedStyles<T>>(
-  factory: (colors: Colors) => T & StyleSheet.NamedStyles<T>,
-  colors: Colors,
-): T {
-  const byTheme = cache.get(factory) ?? new Map<Colors, unknown>();
-  cache.set(factory, byTheme);
-  if (!byTheme.has(colors)) {
-    byTheme.set(colors, StyleSheet.create(factory(colors)));
-  }
-  return byTheme.get(colors) as T;
 }

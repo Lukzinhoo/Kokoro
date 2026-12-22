@@ -68,6 +68,21 @@ export function compatibilityWith(
   };
 }
 
+/** O que duas pessoas têm em comum, já com os nomes de exibição. */
+export function sharedBetween(
+  me: { animes: { title: string }[]; genres: string[]; interests: string[] },
+  other: { animes: string[]; genres: string[]; interests: string[] },
+): { animes: string[]; genres: string[]; interests: string[] } {
+  const titles = new Set(me.animes.map((a) => normalizeTitle(a.title)));
+  return {
+    animes: other.animes.filter((title) =>
+      titles.has(normalizeTitle(title)),
+    ),
+    genres: sharedValues(me.genres, other.genres),
+    interests: sharedValues(me.interests, other.interests),
+  };
+}
+
 /** Ordena os perfis de demonstração do mais compatível para o menos. */
 export function sortByCompatibility(
   profile: Pick<

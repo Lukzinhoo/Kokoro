@@ -1,5 +1,8 @@
+/**
+ * Código simulado da demonstração local: nada é enviado. Com o servidor
+ * ligado, quem envia e confere os códigos é o Supabase (data/supabaseApi).
+ */
 import { isValidEmail, normalizeBrazilianPhone, normalizeEmail } from '../../../domain/contact';
-import { getSupabase, isSupabaseConfigured } from '../../../services/supabase';
 
 export const DEV_CODE = '123456';
 export const CODE_TTL_MS = 5 * 60 * 1000;
@@ -31,22 +34,8 @@ function assertDestination(channel: ContactChannel, destination: string): string
   return email;
 }
 
-export function isRealVerificationConfigured(): boolean {
-  return isSupabaseConfigured;
-}
-
 export async function sendContactCode(channel: ContactChannel, destination: string): Promise<void> {
   const target = assertDestination(channel, destination);
-  const supabase = getSupabase();
-
-  if (supabase) {
-    const { error } = channel === 'phone'
-      ? await supabase.auth.signInWithOtp({ phone: target })
-      : await supabase.auth.signInWithOtp({ email: target, options: { shouldCreateUser: true } });
-    if (error) throw new Error(error.message);
-    return;
-  }
-
   const now = Date.now();
   const existing = devSessions.get(key(channel, target));
   if (existing && now - existing.lastSentAt < RESEND_COOLDOWN_MS) {
@@ -68,15 +57,6 @@ export async function verifyContactCode(
   const target = assertDestination(channel, destination);
   const cleanCode = code.replace(/\D/g, '');
   if (cleanCode.length !== 6) throw new Error('Informe o código de 6 dígitos.');
-
-  const supabase = getSupabase();
-  if (supabase) {
-    const { error } = channel === 'phone'
-      ? await supabase.auth.verifyOtp({ phone: target, token: cleanCode, type: 'sms' })
-      : await supabase.auth.verifyOtp({ email: target, token: cleanCode, type: 'email' });
-    if (error) throw new Error(error.message);
-    return;
-  }
 
   const session = devSessions.get(key(channel, target));
   if (!session) throw new Error('Solicite um novo código para continuar.');
