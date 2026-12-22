@@ -111,7 +111,7 @@ function Acceptance({
     <Pressable
       onPress={onChange}
       accessibilityRole="checkbox"
-      accessibilityState={{ checked }}
+      aria-checked={checked}
       accessibilityLabel={label}
       style={styles.acceptance}
     >
@@ -235,9 +235,7 @@ export function TermsStep({
           }
         }}
         accessibilityRole="button"
-        accessibilityState={{
-          disabled: !isValid,
-        }}
+        aria-disabled={!isValid}
         style={({ pressed }) => [
           styles.button,
           !isValid &&

@@ -104,7 +104,7 @@ export function ResetPassword({
       )}
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: busy }}
+        aria-disabled={busy}
         disabled={busy}
         onPress={submit}
         style={({ pressed }) => [

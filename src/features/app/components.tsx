@@ -146,7 +146,7 @@ export function IconButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       disabled={disabled}
       hitSlop={4}
       onPress={onPress}
@@ -302,7 +302,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: disabled || busy, busy }}
+      aria-disabled={disabled || busy} aria-busy={busy}
       disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [
@@ -373,7 +373,7 @@ export function ChoiceChips({
           <Pressable
             key={id}
             accessibilityRole={multiple ? 'checkbox' : 'radio'}
-            accessibilityState={{ checked: active, disabled: blocked }}
+            aria-checked={active} aria-disabled={blocked}
             disabled={blocked}
             onPress={() =>
               onChange(
@@ -451,7 +451,7 @@ export function SwitchRow({
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
       onPress={() => onChange(!value)}
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
     >
@@ -560,7 +560,7 @@ export function Segmented<T extends string>({
         <Pressable
           key={id}
           accessibilityRole="tab"
-          accessibilityState={{ selected: id === selected }}
+          aria-selected={id === selected}
           onPress={() => onChange(id)}
           style={[styles.segment, id === selected && styles.segmentActive]}
         >

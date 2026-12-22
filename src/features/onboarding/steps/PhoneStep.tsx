@@ -142,7 +142,7 @@ export function PhoneStep({
         disabled={!isValid}
         onPress={handleContinue}
         accessibilityRole="button"
-        accessibilityState={{ disabled: !isValid }}
+        aria-disabled={!isValid}
         style={({ pressed }) => [
           styles.button,
           !isValid && styles.disabled,

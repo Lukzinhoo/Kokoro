@@ -194,10 +194,7 @@ export function UniverseBuilderStep({
                 toggleInterest(item.id)
               }
               accessibilityRole="checkbox"
-              accessibilityState={{
-                checked: selected,
-                disabled,
-              }}
+              aria-checked={selected} aria-disabled={disabled}
               style={({ pressed }) => [
                 styles.chip,
                 selected && styles.selectedChip,
@@ -272,9 +269,7 @@ export function UniverseBuilderStep({
         disabled={!canContinue}
         onPress={handleContinue}
         accessibilityRole="button"
-        accessibilityState={{
-          disabled: !canContinue,
-        }}
+        aria-disabled={!canContinue}
         style={({ pressed }) => [
           styles.button,
           !canContinue &&

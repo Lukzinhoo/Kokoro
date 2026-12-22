@@ -560,9 +560,7 @@ export function ProfileBuilderStep({
                       handleGender(item.value)
                     }
                     accessibilityRole="radio"
-                    accessibilityState={{
-                      checked: selected,
-                    }}
+                    aria-checked={selected}
                     style={({ pressed }) => [
                       styles.option,
                       pressed && styles.pressed,
@@ -598,9 +596,7 @@ export function ProfileBuilderStep({
                 })
               }
               accessibilityRole="checkbox"
-              accessibilityState={{
-                checked: profile.showGender,
-              }}
+              aria-checked={profile.showGender}
               style={styles.visibility}
             >
               <View
@@ -633,9 +629,7 @@ export function ProfileBuilderStep({
         disabled={!canContinue}
         onPress={handleContinue}
         accessibilityRole="button"
-        accessibilityState={{
-          disabled: !canContinue,
-        }}
+        aria-disabled={!canContinue}
         style={({ pressed }) => [
           styles.button,
           !canContinue &&

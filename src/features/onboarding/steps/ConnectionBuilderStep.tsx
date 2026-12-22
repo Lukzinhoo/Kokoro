@@ -220,9 +220,7 @@ function SelectionList<T extends string>({
               onSelect(option.value)
             }
             accessibilityRole="radio"
-            accessibilityState={{
-              checked: selected,
-            }}
+            aria-checked={selected}
             style={({ pressed }) => [
               styles.option,
               pressed && styles.pressed,
@@ -363,9 +361,7 @@ export function ConnectionBuilderStep({
         disabled={!canContinue}
         onPress={handleContinue}
         accessibilityRole="button"
-        accessibilityState={{
-          disabled: !canContinue,
-        }}
+        aria-disabled={!canContinue}
         style={({ pressed }) => [
           styles.button,
           !canContinue &&

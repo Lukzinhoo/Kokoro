@@ -60,7 +60,7 @@ function ContinueButton({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(disabled || busy) }}
+      aria-disabled={Boolean(disabled || busy)}
       disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => [

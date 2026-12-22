@@ -588,7 +588,7 @@ export function ChatScreen({ matchId }: { matchId: string }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Enviar mensagem"
-            accessibilityState={{ disabled: draft.trim() === '' }}
+            aria-disabled={draft.trim() === ''}
             disabled={draft.trim() === ''}
             onPress={submit}
             style={({ pressed }) => [

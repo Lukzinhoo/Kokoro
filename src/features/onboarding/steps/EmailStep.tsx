@@ -376,9 +376,7 @@ export function EmailStep({
         disabled={!isValid || loading}
         onPress={handleContinue}
         accessibilityRole="button"
-        accessibilityState={{
-          disabled: !isValid || loading,
-        }}
+        aria-disabled={!isValid || loading}
         style={({ pressed }) => [
           styles.button,
           (!isValid || loading) &&

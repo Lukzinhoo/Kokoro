@@ -133,10 +133,7 @@ export function FavoriteGenresStep({
                 toggleGenre(item.id)
               }
               accessibilityRole="checkbox"
-              accessibilityState={{
-                checked: selected,
-                disabled,
-              }}
+              aria-checked={selected} aria-disabled={disabled}
               style={({ pressed }) => [
                 styles.chip,
                 selected && styles.selectedChip,

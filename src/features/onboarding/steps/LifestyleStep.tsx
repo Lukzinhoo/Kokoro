@@ -444,9 +444,7 @@ export function LifestyleStep({
                       ? 'checkbox'
                       : 'radio'
                   }
-                  accessibilityState={{
-                    checked: selected,
-                  }}
+                  aria-checked={selected}
                   style={({ pressed }) => [
                     styles.option,
                     selected &&
@@ -479,9 +477,7 @@ export function LifestyleStep({
           disabled={!hasAnswer}
           onPress={handleContinue}
           accessibilityRole="button"
-          accessibilityState={{
-            disabled: !hasAnswer,
-          }}
+          aria-disabled={!hasAnswer}
           style={({ pressed }) => [
             styles.button,
             !hasAnswer &&

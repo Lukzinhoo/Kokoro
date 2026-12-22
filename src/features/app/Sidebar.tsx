@@ -71,7 +71,7 @@ export function Sidebar() {
             <Pressable
               key={href}
               accessibilityRole="link"
-              accessibilityState={{ selected: active }}
+              {...(active && { 'aria-current': 'page' })}
               onPress={() => router.navigate(href as '/discover')}
               style={({ hovered }) => [
                 styles.link,

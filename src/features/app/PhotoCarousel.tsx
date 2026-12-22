@@ -127,7 +127,7 @@ export function PhotoCarousel({
                 accessibilityLabel={
                   step < 0 ? 'Foto anterior' : 'Próxima foto'
                 }
-                accessibilityState={{ disabled }}
+                aria-disabled={disabled}
                 onPressIn={(event) => {
                   pressX.current = event.nativeEvent.pageX;
                 }}

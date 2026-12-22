@@ -210,7 +210,7 @@ export function LoginForm({ onBack }: LoginFormProps) {
           onPress={handleLogin}
           disabled={busy}
           accessibilityRole="button"
-          accessibilityState={{ disabled: busy }}
+          aria-disabled={busy}
           style={({ pressed }) => [
             styles.loginButton,
             busy && styles.loginDisabled,

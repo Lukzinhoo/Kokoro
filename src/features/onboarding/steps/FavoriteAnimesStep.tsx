@@ -353,10 +353,7 @@ export function FavoriteAnimesStep({
                 disabled={disabled}
                 onPress={() => toggleAnime(anime)}
                 accessibilityRole="checkbox"
-                accessibilityState={{
-                  checked: selected,
-                  disabled,
-                }}
+                aria-checked={selected} aria-disabled={disabled}
                 style={({ pressed }) => [
                   styles.animeRow,
                   selected && styles.selectedRow,
