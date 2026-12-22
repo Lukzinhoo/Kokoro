@@ -18,6 +18,16 @@ busca real de animes na [AniList](https://anilist.co) durante o cadastro.
 As telas são as mesmas: as duas implementações seguem a interface de
 `src/data/types.ts`.
 
+## Testar com banco próprio, sem instalar nada
+
+[![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Lukzinhoo/Kokoro?quickstart=1)
+
+O GitHub abre o projeto no navegador, instala, inicia e mostra o Kokoro em
+outra aba, com o banco que vem no código. Só quem criou o ambiente acessa.
+Ele pausa sozinho quando fica sem uso e, ao reabrir, os dados continuam lá.
+Para guardar de vez, não conte com ele: ambientes parados por muito tempo são
+apagados pelo GitHub.
+
 ## Testar com banco próprio, no seu computador
 
 Precisa só do [Node.js 22+](https://nodejs.org). O banco vem junto, sem criar

@@ -1,0 +1,14 @@
+{
+  // Kokoro com o banco do próprio código, no navegador (GitHub Codespaces).
+  "name": "Kokoro",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm ci --no-audit --no-fund",
+  "postAttachCommand": "npm run local",
+  "forwardPorts": [4190],
+  "portsAttributes": {
+    "4190": {
+      "label": "Kokoro",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}
