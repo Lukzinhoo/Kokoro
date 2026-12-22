@@ -123,6 +123,7 @@ export function ConnectionList() {
                   name={person.name}
                   size={68}
                   ring
+                  frame={person.frame}
                 />
                 <Text style={styles.freshName} numberOfLines={1}>
                   {person.name}
@@ -149,6 +150,7 @@ export function ConnectionList() {
             source={person.photos[0]?.source}
             name={person.name}
             size={56}
+            frame={person.frame}
           />
           <View style={styles.rowBody}>
             <View style={styles.rowTop}>

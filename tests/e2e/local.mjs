@@ -127,6 +127,17 @@ try {
   await leo.goto(`${URL}/admin`);
   await leo.getByText('Fotos a revisar').waitFor();
   check(true, 'área de moderação');
+  await leo.goto(`${URL}/plans`);
+  await leo.getByText('Experimentar Sensei').click();
+  await leo.getByText('Usar destaque agora').click();
+  await leo.getByText(/^Próximo destaque:/).waitFor();
+  await leo.goto(`${URL}/style`);
+  await leo.getByRole('radio', { name: 'Sakura' }).click();
+  await leo.getByText('Salvar estilo').click();
+  await leo.waitForURL('**/profile');
+  await leo.reload();
+  await leo.getByText('Sensei', { exact: true }).first().waitFor();
+  check(true, 'plano, destaque e estilo no banco embutido');
 
   await ana.goto(`${URL}/settings`);
   await ana.getByText('Sair', { exact: true }).click();

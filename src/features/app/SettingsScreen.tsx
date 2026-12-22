@@ -12,7 +12,12 @@ import {
   type ShowMe,
 } from '../../data/types';
 import { LEGAL } from '../../domain/legal';
-import { INTENTION_OPTIONS, INTEREST_OPTIONS } from '../../domain/options';
+import {
+  ARCHETYPE_OPTIONS,
+  INTENTION_OPTIONS,
+  INTEREST_OPTIONS,
+} from '../../domain/options';
+import { planOf } from '../../domain/plans';
 import { SEARCH_LABELS } from '../../domain/profile';
 import { dayLabel } from '../../domain/time';
 import { refreshAccount, useAccount } from '../../store/account';
@@ -130,6 +135,19 @@ export function SettingsScreen() {
           icon="download"
           label="Meus dados e exclusão"
           onPress={open('data')}
+        />
+      </Group>
+      <Group title="Planos">
+        <LinkRow
+          icon="star"
+          label="Meu plano"
+          value={planOf(account?.membership.plan ?? 'free').name}
+          onPress={() => router.push('/plans')}
+        />
+        <LinkRow
+          icon="image"
+          label="Estilo do perfil"
+          onPress={() => router.push('/style')}
         />
       </Group>
       <Group title="Descoberta">
@@ -252,6 +270,7 @@ function Discovery() {
   const saved = useSettings();
   const [draft, setDraft] = useState(saved);
   const [busy, setBusy] = useState(false);
+  const plan = useAccount((state) => state.account?.membership.plan) ?? 'free';
   const patch = (changes: Partial<Settings>) =>
     setDraft((current) => ({ ...current, ...changes }));
 
@@ -259,6 +278,7 @@ function Discovery() {
     setBusy(true);
     const { showMe, minAge, maxAge, maxDistanceKm, intentions, interests } =
       draft;
+    const { archetypes, watchMode } = draft;
     try {
       await api.saveSettings({
         showMe,
@@ -267,6 +287,7 @@ function Discovery() {
         maxDistanceKm,
         intentions,
         interests,
+        ...(plan !== 'free' && { archetypes, watchMode }),
       });
       await refreshAccount();
       showToast('Preferências salvas.');
@@ -341,11 +362,54 @@ function Discovery() {
           onChange={(interests) => patch({ interests })}
         />
       </Section>
+      <Section title="Filtros otaku">
+        {plan === 'free' ? (
+          <>
+            <Text style={styles.text}>
+              Filtre por arquétipo de personagem e por quem vê legendado ou
+              dublado. Faz parte dos planos Senpai e Sensei.
+            </Text>
+            <View style={styles.save}>
+              <Button
+                label="Ver planos"
+                icon="star"
+                variant="secondary"
+                onPress={() => router.push('/plans')}
+              />
+            </View>
+          </>
+        ) : (
+          <>
+            <Text style={styles.filter}>Arquétipos (vazio mostra todos)</Text>
+            <ChoiceChips
+              options={ARCHETYPE_OPTIONS}
+              selected={draft.archetypes}
+              multiple
+              onChange={(archetypes) => patch({ archetypes })}
+            />
+            <Text style={styles.filter}>Como assiste</Text>
+            <ChoiceChips
+              options={[
+                { id: '', label: 'Qualquer jeito' },
+                { id: 'sub', label: 'Legendado' },
+                { id: 'dub', label: 'Dublado' },
+              ]}
+              selected={[draft.watchMode]}
+              onChange={([watchMode]) => patch({ watchMode })}
+            />
+            <Text style={styles.hint}>
+              Quem respondeu “Tanto faz” aparece nos dois. Quem não preencheu
+              a ficha não aparece com estes filtros ligados.
+            </Text>
+          </>
+        )}
+      </Section>
       <Section title="Como escolhemos quem aparece">
         <Text style={styles.text}>
           Mostramos só quem combina com as suas preferências e em cujas
           preferências você também se encaixa. Quem supercurtiu você vem
-          primeiro; depois, quem tem mais animes, gêneros e interesses em
+          primeiro; depois, quem está com o destaque do plano Sensei, sempre
+          com o aviso “Em destaque”; em seguida, quem tem mais animes, gêneros e interesses em
           comum; por fim, quem usou o app há menos tempo.
         </Text>
       </Section>
@@ -790,6 +854,13 @@ const useStyles = makeStyles((c) => ({
   save: { marginTop: 20 },
   stack: { gap: 10, marginTop: 16 },
   text: { color: c.textSoft, fontSize: 15, lineHeight: 22 },
+  filter: {
+    color: c.textSoft,
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 14,
+    marginBottom: 10,
+  },
   hint: { color: c.muted, fontSize: 13, lineHeight: 19, marginTop: 12 },
   warning: { color: c.danger, fontSize: 14, lineHeight: 20, marginTop: 12 },
   stepper: { flexDirection: 'row', alignItems: 'center', minHeight: 52 },

@@ -15,6 +15,7 @@ import {
   type NotificationType,
   type Person,
   type Photo,
+  type PlanId,
   type Reaction,
   type Settings,
 } from './types';
@@ -46,6 +47,10 @@ interface CardRow {
   archetype: string;
   watch_mode: string;
   favorite_character: string;
+  frame: string;
+  theme: string;
+  badge: boolean;
+  boosted: boolean;
   photos: string[];
   score: number;
   super_liked_you?: boolean;
@@ -152,6 +157,10 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
       archetype: row.archetype,
       watchMode: row.watch_mode,
       favoriteCharacter: row.favorite_character,
+      frame: row.frame,
+      theme: row.theme,
+      badge: row.badge,
+      boosted: row.boosted,
       photos: toPhotos(row.photos),
       score: row.score,
       superLikedYou: row.super_liked_you ?? false,
@@ -285,6 +294,15 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
         settings: Record<string, unknown> | null;
         location: { updated_at: string } | null;
         staff: string | null;
+        membership: {
+          plan: PlanId;
+          frame: string;
+          theme: string;
+          show_badge: boolean;
+          boosted_until: string | null;
+          next_boost_at: string | null;
+          trial_open: boolean;
+        };
       }>('my_account');
       await sign('photos', row.photos.map((photo) => photo.path));
       const p = row.profile as Record<string, never> | null;
@@ -327,10 +345,21 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
               maxDistanceKm: s.max_distance_km,
               intentions: s.intentions,
               interests: s.interests,
+              archetypes: s.archetypes,
+              watchMode: s.watch_mode,
               readReceipts: s.read_receipts,
               notify: s.notify as Settings['notify'],
             }
           : DEFAULT_SETTINGS,
+        membership: {
+          plan: row.membership.plan,
+          frame: row.membership.frame,
+          theme: row.membership.theme,
+          showBadge: row.membership.show_badge,
+          boostedUntil: row.membership.boosted_until,
+          nextBoostAt: row.membership.next_boost_at,
+          trialOpen: row.membership.trial_open,
+        },
         locationUpdatedAt: row.location?.updated_at ?? null,
         staff: row.staff !== null,
       };
@@ -392,6 +421,10 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
           }),
           ...(patch.intentions && { intentions: patch.intentions }),
           ...(patch.interests && { interests: patch.interests }),
+          ...(patch.archetypes && { archetypes: patch.archetypes }),
+          ...(patch.watchMode !== undefined && {
+            watch_mode: patch.watchMode,
+          }),
           ...(patch.readReceipts !== undefined && {
             read_receipts: patch.readReceipts,
           }),
@@ -406,6 +439,11 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
         lng: Math.round(longitude * 100) / 100,
       }),
     clearLocation: () => rpc('clear_location'),
+
+    choosePlan: (plan) => rpc('choose_plan', { plan }),
+    saveStyle: ({ frame, theme, showBadge }) =>
+      rpc('save_style', { frame, theme, show_badge: showBadge }),
+    boost: () => rpc('boost_profile'),
 
     discover: async (category, exclude) =>
       people(await rpc('discover', { category, exclude })),

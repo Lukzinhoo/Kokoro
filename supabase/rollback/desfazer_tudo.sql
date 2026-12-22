@@ -26,11 +26,12 @@ begin
       'send_message','delete_message','react','mark_read','block_user',
       'unblock_user','blocked_users','report_user','my_notifications',
       'read_notifications','admin_overview','admin_queue','admin_set_status',
-      'admin_resolve','admin_review_photo','is_my_match','can_view_photo')
+      'admin_resolve','admin_review_photo','choose_plan','save_style',
+      'boost_profile','is_my_match','can_view_photo')
   loop execute 'drop function ' || f.sig; end loop;
 end $$;
 drop schema if exists private cascade;
 delete from supabase_migrations.schema_migrations
   where version in ('20261222000100', '20261222000200', '20261222000300',
-    '20261222000400');
+    '20261222000400', '20261222000500');
 commit;

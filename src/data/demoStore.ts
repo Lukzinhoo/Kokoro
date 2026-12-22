@@ -5,6 +5,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { UserProfile } from '../domain/profile';
 import {
   DEFAULT_SETTINGS,
+  NO_MEMBERSHIP,
+  type Membership,
   type MyProfile,
   type NotificationType,
   type Reaction,
@@ -42,6 +44,7 @@ export interface DemoState {
   blocked: string[];
   notices: DemoNotice[];
   settings: Settings;
+  membership: Membership;
   paused: boolean;
   locationUpdatedAt: string | null;
 }
@@ -55,6 +58,7 @@ const EMPTY: DemoState = {
   blocked: [],
   notices: [],
   settings: DEFAULT_SETTINGS,
+  membership: NO_MEMBERSHIP,
   paused: false,
   locationUpdatedAt: null,
 };

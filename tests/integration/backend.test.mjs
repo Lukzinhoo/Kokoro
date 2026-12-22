@@ -209,6 +209,86 @@ describe('descoberta', () => {
   });
 });
 
+describe('planos', () => {
+  it('sem plano, nada extra é aceito nem aparece', async () => {
+    const ana = await person('Ana');
+    const { membership } = await call(ana, 'my_account');
+    assert.equal(membership.plan, 'free');
+    assert.equal(membership.trial_open, true);
+    await refuses(call(ana, 'save_style', { frame: 'neon', theme: '', show_badge: true }), /plan_required/);
+    await refuses(call(ana, 'boost_profile'), /plan_required/);
+    await refuses(call(ana, 'save_settings', { data: { archetypes: ['tsundere'] } }), /plan_required/);
+    await refuses(call(ana, 'save_settings', { data: { watch_mode: 'dub' } }), /plan_required/);
+    await refuses(call(ana, 'choose_plan', { plan: 'vip' }), /not_available/);
+    // Preferências comuns continuam livres.
+    await call(ana, 'save_settings', { data: { max_age: 50, archetypes: [], watch_mode: '' } });
+    assert.ok((await ana.db.schema('private').from('memberships').select()).error);
+  });
+
+  it('estilo aparece para os outros só com plano ativo', async () => {
+    const ana = await person('Ana');
+    const bia = await person('Bia');
+    await call(ana, 'swipe', { target: bia.id, kind: 'like' });
+    const seen = () => call(ana, 'get_profile', { target: bia.id });
+    await call(bia, 'choose_plan', { plan: 'senpai' });
+    await call(bia, 'save_style', { frame: 'neon', theme: 'mar', show_badge: true });
+    let card = await seen();
+    assert.deepEqual([card.frame, card.theme, card.badge], ['neon', 'mar', false]);
+    await refuses(call(bia, 'boost_profile'), /plan_required/);
+    await assert.rejects(call(bia, 'save_style', { frame: '<x>', theme: '', show_badge: true }));
+    await call(bia, 'choose_plan', { plan: 'sensei' });
+    assert.equal((await seen()).badge, true);
+    await call(bia, 'choose_plan', { plan: 'free' });
+    card = await seen();
+    assert.deepEqual([card.frame, card.theme, card.badge], ['', '', false]);
+    // A escolha fica guardada para quando voltar.
+    assert.equal((await call(bia, 'my_account')).membership.frame, 'neon');
+  });
+
+  it('filtros valem com plano e param sem ele', async () => {
+    const animes = [{ id: 9, title: `Raro ${randomUUID()}` }];
+    const ana = await person('Ana', { animes });
+    const tsun = await person('Tsun', { animes, archetype: 'tsundere', watch_mode: 'both' });
+    const genki = await person('Genki', { animes, archetype: 'genki', watch_mode: 'sub' });
+    const seen = async () => ids(await call(ana, 'discover', { category: 'same_anime' }));
+    await call(ana, 'choose_plan', { plan: 'senpai' });
+    await call(ana, 'save_settings', { data: { archetypes: ['tsundere'] } });
+    assert.deepEqual(await seen(), [tsun.id]);
+    await call(ana, 'save_settings', { data: { archetypes: [], watch_mode: 'dub' } });
+    assert.deepEqual(await seen(), [tsun.id]);
+    await call(ana, 'save_settings', { data: { watch_mode: 'sub' } });
+    assert.deepEqual((await seen()).sort(), [tsun.id, genki.id].sort());
+    await call(ana, 'save_settings', { data: { watch_mode: 'dub' } });
+    await call(ana, 'choose_plan', { plan: 'free' });
+    assert.equal((await seen()).length, 2);
+  });
+
+  it('destaque passa na frente, uma vez por semana, mesmo trocando de plano', async () => {
+    const title = `Raro ${randomUUID()}`;
+    const animes = [{ id: 9, title }];
+    const ana = await person('Ana', { animes });
+    const melhor = await person('Melhor', { animes });
+    const bia = await person('Bia', {
+      genres: ['mecha'], interests: ['food'],
+      animes: [...animes, { id: 2, title: 'A' }, { id: 3, title: 'B' }],
+    });
+    const seen = async () => call(ana, 'discover', { category: 'same_anime' });
+    assert.equal((await seen())[0].id, melhor.id);
+    await call(bia, 'choose_plan', { plan: 'sensei' });
+    await call(bia, 'set_paused', { paused: true });
+    await refuses(call(bia, 'boost_profile'), /profile_paused/);
+    await call(bia, 'set_paused', { paused: false });
+    const tries = await Promise.allSettled([1, 2, 3].map(() => call(bia, 'boost_profile')));
+    assert.equal(tries.filter((item) => item.status === 'fulfilled').length, 1);
+    const [first, second] = await seen();
+    assert.deepEqual([first.id, first.boosted, second.boosted], [bia.id, true, false]);
+    await call(bia, 'choose_plan', { plan: 'free' });
+    assert.equal((await seen())[0].id, melhor.id);
+    await call(bia, 'choose_plan', { plan: 'sensei' });
+    await refuses(call(bia, 'boost_profile'), /boost_used/);
+  });
+});
+
 describe('curtidas e matches', () => {
   it('curtidas simultâneas criam um único match', async () => {
     const ana = await person('Ana');

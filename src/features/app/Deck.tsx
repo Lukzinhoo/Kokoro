@@ -40,6 +40,8 @@ import { PersonDetails, placeOf, useShared } from './PersonDetails';
 import { PersonMenu } from './PersonMenu';
 import { PhotoCarousel } from './PhotoCarousel';
 import {
+  BoostBadge,
+  CardFrame,
   DemoBadge,
   EmptyState,
   ErrorState,
@@ -47,6 +49,7 @@ import {
   PersonPhoto,
   Skeleton,
   useIsDesktop,
+  PlanBadge,
 } from './components';
 
 const SWIPE_X = 110;
@@ -143,9 +146,7 @@ function SwipeCard({
     <View style={styles.nameRow}>
       <Text style={[styles.name, { color }]} numberOfLines={1}>
         {person.name}
-        {person.age !== null && (
-          <Text style={styles.age}> {person.age}</Text>
-        )}
+        {person.age !== null && <Text style={styles.age}> {person.age}</Text>}
       </Text>
       <IconButton
         icon={details ? 'down' : 'info'}
@@ -159,114 +160,113 @@ function SwipeCard({
   return (
     <GestureDetector gesture={pan} touchAction="none">
       <Animated.View style={[styles.card, cardStyle]}>
-        {person.photos.length > 0 ? (
-          <PhotoCarousel
-            photos={person.photos.map((photo) => photo.source)}
-            label={person.name}
-          />
-        ) : (
-          <PersonPhoto person={person} />
-        )}
+        <CardFrame frame={person.frame} radius={18}>
+          {person.photos.length > 0 ? (
+            <PhotoCarousel
+              photos={person.photos.map((photo) => photo.source)}
+              label={person.name}
+            />
+          ) : (
+            <PersonPhoto person={person} />
+          )}
 
-        <View style={styles.cardTop} pointerEvents="box-none">
-          <View style={styles.badges} pointerEvents="none">
-            {person.fictional && <DemoBadge />}
-            {person.superLikedYou && (
-              <View style={styles.superBadge}>
-                <Icon name="star" size={13} filled />
-                <Text style={styles.superBadgeText}>Supercurtiu você</Text>
-              </View>
-            )}
-          </View>
-          <View style={styles.score} pointerEvents="none">
-            <Icon name="heart" size={13} filled />
-            <Text style={styles.scoreText}>{person.score}%</Text>
-          </View>
-        </View>
-
-        {(
-          [
-            ['CURTI', '好き', likeStyle, styles.stampLike, '#5CE0A5'],
-            ['PASSO', '次', passStyle, styles.stampPass, '#FF7A7A'],
-            ['SUPER', '最高', superStyle, styles.stampSuper, '#8FB8FF'],
-          ] as const
-        ).map(([text, kanji, visible, position, color]) => (
-          <Animated.View
-            key={text}
-            pointerEvents="none"
-            aria-hidden
-            style={[
-              styles.stamp,
-              position,
-              { borderColor: color },
-              visible,
-            ]}
-          >
-            <Text style={[styles.stampKanji, { color }]}>{kanji}</Text>
-            <Text style={[styles.stampText, { color }]}>{text}</Text>
-          </Animated.View>
-        ))}
-
-        {details ? (
-          <View style={styles.sheet}>
-            {heading(colors.text)}
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.sheetBody}
-            >
-              <PersonDetails person={person} />
-              <View style={styles.menuRow}>
-                <Text style={styles.menuText}>Algo errado neste perfil?</Text>
-                <PersonMenu person={person} onGone={onGone} />
-              </View>
-            </ScrollView>
-          </View>
-        ) : (
-          <LinearGradient
-            colors={[...ON_PHOTO.scrim]}
-            locations={[0, 0.38, 1]}
-            style={styles.summary}
-            pointerEvents="box-none"
-          >
-            {heading(ON_PHOTO.text)}
-            {place !== '' && (
-              <View style={styles.placeRow}>
-                <Icon name="pin" size={16} color={ON_PHOTO.soft} />
-                <Text style={styles.place}>{place}</Text>
-              </View>
-            )}
-            {person.bio !== '' && (
-              <Text style={styles.summaryBio} numberOfLines={2}>
-                {person.bio}
-              </Text>
-            )}
-            <View style={styles.summaryChips}>
-              {[
-                ...(person.archetype
-                  ? [labelOf(ARCHETYPE_LABELS, person.archetype)]
-                  : []),
-                ...(shared.length > 0 ? shared : person.animes),
-              ]
-                .slice(0, 4)
-                .map((item) => (
-                  <View
-                    key={item}
-                    style={[
-                      styles.glassChip,
-                      shared.includes(item) && styles.sharedChip,
-                    ]}
-                  >
-                    {shared.includes(item) && (
-                      <Icon name="heart" size={11} filled />
-                    )}
-                    <Text style={styles.glassText} numberOfLines={1}>
-                      {item}
-                    </Text>
-                  </View>
-                ))}
+          <View style={styles.cardTop} pointerEvents="box-none">
+            <View style={styles.badges} pointerEvents="none">
+              {person.fictional && <DemoBadge />}
+              {person.boosted && <BoostBadge />}
+              {person.badge && <PlanBadge />}
+              {person.superLikedYou && (
+                <View style={styles.superBadge}>
+                  <Icon name="star" size={13} filled />
+                  <Text style={styles.superBadgeText}>Supercurtiu você</Text>
+                </View>
+              )}
             </View>
-          </LinearGradient>
-        )}
+            <View style={styles.score} pointerEvents="none">
+              <Icon name="heart" size={13} filled />
+              <Text style={styles.scoreText}>{person.score}%</Text>
+            </View>
+          </View>
+
+          {(
+            [
+              ['CURTI', '好き', likeStyle, styles.stampLike, '#5CE0A5'],
+              ['PASSO', '次', passStyle, styles.stampPass, '#FF7A7A'],
+              ['SUPER', '最高', superStyle, styles.stampSuper, '#8FB8FF'],
+            ] as const
+          ).map(([text, kanji, visible, position, color]) => (
+            <Animated.View
+              key={text}
+              pointerEvents="none"
+              aria-hidden
+              style={[styles.stamp, position, { borderColor: color }, visible]}
+            >
+              <Text style={[styles.stampKanji, { color }]}>{kanji}</Text>
+              <Text style={[styles.stampText, { color }]}>{text}</Text>
+            </Animated.View>
+          ))}
+
+          {details ? (
+            <View style={styles.sheet}>
+              {heading(colors.text)}
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.sheetBody}
+              >
+                <PersonDetails person={person} />
+                <View style={styles.menuRow}>
+                  <Text style={styles.menuText}>Algo errado neste perfil?</Text>
+                  <PersonMenu person={person} onGone={onGone} />
+                </View>
+              </ScrollView>
+            </View>
+          ) : (
+            <LinearGradient
+              colors={[...ON_PHOTO.scrim]}
+              locations={[0, 0.38, 1]}
+              style={styles.summary}
+              pointerEvents="box-none"
+            >
+              {heading(ON_PHOTO.text)}
+              {place !== '' && (
+                <View style={styles.placeRow}>
+                  <Icon name="pin" size={16} color={ON_PHOTO.soft} />
+                  <Text style={styles.place}>{place}</Text>
+                </View>
+              )}
+              {person.bio !== '' && (
+                <Text style={styles.summaryBio} numberOfLines={2}>
+                  {person.bio}
+                </Text>
+              )}
+              <View style={styles.summaryChips}>
+                {[
+                  ...(person.archetype
+                    ? [labelOf(ARCHETYPE_LABELS, person.archetype)]
+                    : []),
+                  ...(shared.length > 0 ? shared : person.animes),
+                ]
+                  .slice(0, 4)
+                  .map((item) => (
+                    <View
+                      key={item}
+                      style={[
+                        styles.glassChip,
+                        shared.includes(item) && styles.sharedChip,
+                      ]}
+                    >
+                      {shared.includes(item) && (
+                        <Icon name="heart" size={11} filled />
+                      )}
+                      <Text style={styles.glassText} numberOfLines={1}>
+                        {item}
+                      </Text>
+                    </View>
+                  ))}
+              </View>
+            </LinearGradient>
+          )}
+        </CardFrame>
       </Animated.View>
     </GestureDetector>
   );
@@ -581,7 +581,7 @@ export function Deck({
           </View>
           {isDesktop && Platform.OS === 'web' && (
             <Text style={styles.keys}>
-              ← passar   ↑ supercurtir   → curtir   ⌫ desfazer
+              ← passar ↑ supercurtir → curtir ⌫ desfazer
             </Text>
           )}
         </View>
@@ -603,9 +603,7 @@ export function Deck({
               style={styles.undoLast}
             >
               <Icon name="undo" size={18} color={colors.gold} />
-              <Text style={styles.undoText}>
-                Voltar para {undoable.name}
-              </Text>
+              <Text style={styles.undoText}>Voltar para {undoable.name}</Text>
             </Pressable>
           )}
         </View>
@@ -614,10 +612,7 @@ export function Deck({
           <Skeleton height="100%" radius={18} />
         </View>
       )}
-      <MatchOverlay
-        match={match}
-        onClose={() => setMatch(null)}
-      />
+      <MatchOverlay match={match} onClose={() => setMatch(null)} />
     </>
   );
 }
@@ -627,7 +622,7 @@ export function EmptyDeck({ onAdjust }: { onAdjust: () => void }) {
     <EmptyState
       icon="cards"
       face="(´･ω･`)"
-        title="Ninguém novo por aqui"
+      title="Ninguém novo por aqui"
       description="Você já viu todos os perfis que combinam com suas preferências. Ajuste a idade ou a distância, ou volte mais tarde."
       actionLabel="Ajustar preferências"
       onAction={onAdjust}

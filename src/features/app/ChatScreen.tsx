@@ -435,6 +435,7 @@ export function ChatScreen({ matchId }: { matchId: string }) {
                   source={person.photos[0]?.source}
                   name={person.name}
                   size={42}
+                  frame={person.frame}
                 />
                 <View style={styles.flex}>
                   <Text style={styles.headerName} numberOfLines={1}>

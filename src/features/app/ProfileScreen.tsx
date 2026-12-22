@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Icon } from '../../components/icons/Icon';
 import { api } from '../../data';
 import { ageFromBirthDate } from '../../domain/profile';
+import { planOf } from '../../domain/plans';
 import { questsOf } from '../../domain/quests';
 import { useAccount } from '../../store/account';
 import { makeStyles, useColors } from '../../theme';
@@ -14,6 +15,7 @@ import {
   Button,
   Group,
   LinkRow,
+  PlanBadge,
   Section,
   TopBar,
 } from './components';
@@ -28,6 +30,7 @@ export function ProfileScreen() {
     return <AppScreen>{null}</AppScreen>;
   }
   const age = ageFromBirthDate(profile.birthDate);
+  const { membership } = account;
   const { percent, rank, pending } = questsOf(profile);
 
   return (
@@ -43,6 +46,7 @@ export function ProfileScreen() {
             name={profile.firstName}
             size={136}
             ring
+            frame={membership.plan === 'free' ? '' : membership.frame}
           />
           <Text accessibilityRole="header" style={styles.name}>
             {profile.firstName}
@@ -52,6 +56,11 @@ export function ProfileScreen() {
             <Text aria-hidden>{rank.kanji} </Text>
             Rank {rank.name}
           </Text>
+          {membership.plan === 'sensei' && membership.showBadge && (
+            <View style={styles.badge}>
+              <PlanBadge />
+            </View>
+          )}
           {account.paused && (
             <Text style={styles.paused}>Perfil pausado</Text>
           )}
@@ -124,6 +133,17 @@ export function ProfileScreen() {
 
         <Group>
           <LinkRow
+            icon="star"
+            label="Planos"
+            value={planOf(membership.plan).name}
+            onPress={() => router.push('/plans')}
+          />
+          <LinkRow
+            icon="image"
+            label="Estilo do perfil"
+            onPress={() => router.push('/style')}
+          />
+          <LinkRow
             icon="settings"
             label="Configurações"
             onPress={() => router.push('/settings')}
@@ -177,6 +197,7 @@ const useStyles = makeStyles((c) => ({
   },
   fill: { height: '100%', backgroundColor: c.accentStrong },
   rank: { color: c.gold, fontSize: 15, fontWeight: '700', marginTop: 4 },
+  badge: { marginTop: 8 },
   pressed: { opacity: 0.7 },
   quest: {
     flexDirection: 'row',

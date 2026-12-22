@@ -8,6 +8,7 @@ login. Os erros chegam como códigos, traduzidos em `src/data/errors.ts`.
   `export_my_data`, `delete_account`
 - **Descoberta:** `discover`, `explore`, `get_profile`, `swipe`,
   `undo_swipe`, `reset_passes`, `likes`
+- **Planos:** `choose_plan`, `save_style`, `boost_profile`
 - **Conversas:** `connections`, `messages_page`, `send_message`,
   `delete_message`, `react`, `mark_read`, `unmatch`
 - **Segurança:** `block_user`, `unblock_user`, `blocked_users`, `report_user`

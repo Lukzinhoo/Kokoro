@@ -13,9 +13,22 @@ Definido em `supabase/migrations`, para Postgres 15 ou mais novo.
 | `matches` | Um por par (`user_a < user_b`, único) |
 | `messages`, `message_reactions`, `match_reads` | Conversa |
 | `blocks`, `reports`, `notifications` | Segurança e avisos |
+| `private.memberships`, `private.plan_config` | Plano, estilo e destaque; fase de testes |
 | `private.staff`, `private.audit_log`, `private.rate_events` | Equipe, registro e limites |
 
 O esquema `private` não é exposto pela API.
+
+## Planos
+
+`private.plan_of` diz o plano de cada pessoa e o servidor confere cada
+benefício. Enquanto `trial_open` for verdadeiro, qualquer pessoa pode
+experimentar os planos sem pagar. Para encerrar essa fase:
+
+```sql
+update private.plan_config set trial_open = false;
+-- Devolve ao grátis quem estava só experimentando:
+update private.memberships set plan = 'free';
+```
 
 ## Desempenho
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## Planos (sem cobrança)
+
+- Tela de planos: Otaku, Senpai e Sensei, com preço “em breve” e opção de
+  experimentar sem pagar.
+- Molduras, temas da página do perfil e emblema Sensei.
+- Filtros por arquétipo e por legendado ou dublado.
+- Destaque semanal de 24 horas, sempre identificado no cartão.
+
 ## Visual otaku
 
 - Explorar por universo de anime (shounen, romance, isekai, mecha...) e

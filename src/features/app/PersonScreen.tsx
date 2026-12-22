@@ -16,9 +16,12 @@ import { PhotoCarousel } from './PhotoCarousel';
 import {
   AppScreen,
   BackHeader,
+  BoostBadge,
   Button,
+  CardFrame,
   DemoBadge,
   ErrorState,
+  PlanBadge,
   Skeleton,
 } from './components';
 
@@ -69,9 +72,7 @@ export function PersonScreen({ id }: { id: string }) {
       if (matchId) {
         setMatch({ person, matchId });
       } else {
-        showToast(
-          kind === 'pass' ? 'Curtida dispensada.' : 'Curtida enviada.',
-        );
+        showToast(kind === 'pass' ? 'Curtida dispensada.' : 'Curtida enviada.');
         leave();
       }
     } catch (cause) {
@@ -121,11 +122,13 @@ export function PersonScreen({ id }: { id: string }) {
           contentContainerStyle={styles.body}
         >
           <View style={styles.gallery}>
-            <PhotoCarousel
-              photos={person.photos.map((photo) => photo.source)}
-              label={person.name}
-              swipeable
-            />
+            <CardFrame frame={person.frame} radius={18}>
+              <PhotoCarousel
+                photos={person.photos.map((photo) => photo.source)}
+                label={person.name}
+                swipeable
+              />
+            </CardFrame>
             {person.fictional && (
               <View style={styles.badge} pointerEvents="none">
                 <DemoBadge />
@@ -138,6 +141,12 @@ export function PersonScreen({ id }: { id: string }) {
               <Text style={styles.age}> {person.age}</Text>
             )}
           </Text>
+          {(person.badge || person.boosted) && (
+            <View style={styles.badges}>
+              {person.badge && <PlanBadge />}
+              {person.boosted && <BoostBadge />}
+            </View>
+          )}
           <PersonDetails person={person} />
         </ScrollView>
       )}
@@ -200,6 +209,7 @@ const useStyles = makeStyles((c) => ({
     overflow: 'hidden',
     backgroundColor: c.surfaceHigh,
   },
+  badges: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   badge: { position: 'absolute', top: 22, left: 12 },
   name: {
     color: c.text,

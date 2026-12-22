@@ -1,9 +1,11 @@
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { Icon, type IconName } from '../../components/icons/Icon';
 import type { Person } from '../../data/types';
 import { sharedBetween } from '../../domain/compatibility';
 import { ARCHETYPES, GENDER_LABELS, WATCH_LABELS } from '../../domain/options';
+import { PROFILE_THEMES } from '../../domain/plans';
 import {
   GENRE_LABELS,
   INTENTION_LABELS,
@@ -13,7 +15,7 @@ import {
   labelOf,
 } from '../../domain/profile';
 import { useAccount } from '../../store/account';
-import { makeStyles, useColors } from '../../theme';
+import { ON_PHOTO, makeStyles, useColors } from '../../theme';
 import { Chips } from './components';
 
 export function placeOf(person: Person): string {
@@ -61,7 +63,8 @@ export function PersonDetails({ person }: { person: Person }) {
     ['chat', person.languages.join(', ')],
   ];
   const lifestyle = [
-    person.exercise && `Exercício: ${labelOf(LIFESTYLE_LABELS, person.exercise)}`,
+    person.exercise &&
+      `Exercício: ${labelOf(LIFESTYLE_LABELS, person.exercise)}`,
     person.drinking && `Bebida: ${labelOf(LIFESTYLE_LABELS, person.drinking)}`,
     person.smoking && `Fumo: ${labelOf(LIFESTYLE_LABELS, person.smoking)}`,
     ...person.pets.map((pet) => `Pet: ${labelOf(LIFESTYLE_LABELS, pet)}`),
@@ -70,10 +73,20 @@ export function PersonDetails({ person }: { person: Person }) {
   const [archetype, about] = ARCHETYPES[person.archetype] ?? [];
   const sheet: [string, string][] = [
     ...(archetype
-      ? [['Arquétipo', `${archetype}: ${about.toLowerCase()}`] as [string, string]]
+      ? [
+          ['Arquétipo', `${archetype}: ${about.toLowerCase()}`] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     ...(person.watchMode
-      ? [['Assiste', labelOf(WATCH_LABELS, person.watchMode)] as [string, string]]
+      ? [
+          ['Assiste', labelOf(WATCH_LABELS, person.watchMode)] as [
+            string,
+            string,
+          ],
+        ]
       : []),
     ...(person.favoriteCharacter
       ? [['Personagem favorito', person.favoriteCharacter] as [string, string]]
@@ -87,33 +100,58 @@ export function PersonDetails({ person }: { person: Person }) {
     ['Estilo de vida', lifestyle],
   ];
 
+  const theme = PROFILE_THEMES[person.theme];
+  const white = theme && { color: ON_PHOTO.text };
+  const soft = theme && { color: ON_PHOTO.soft };
+
   return (
     <View>
-      {person.bio !== '' && <Text style={styles.bio}>{person.bio}</Text>}
-      <View style={styles.facts}>
-        {facts.map(
-          ([icon, text], index) =>
-            text && (
-              <View key={index} style={styles.fact}>
-                <Icon name={icon} size={18} color={colors.muted} />
-                <Text style={styles.factText}>{text}</Text>
+      <View style={theme && styles.themed}>
+        {theme && (
+          <>
+            <LinearGradient
+              colors={theme.colors}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <Text aria-hidden style={styles.themeKanji}>
+              {theme.kanji}
+            </Text>
+          </>
+        )}
+        {person.bio !== '' && (
+          <Text style={[styles.bio, white]}>{person.bio}</Text>
+        )}
+        <View style={styles.facts}>
+          {facts.map(
+            ([icon, text], index) =>
+              text && (
+                <View key={index} style={styles.fact}>
+                  <Icon
+                    name={icon}
+                    size={18}
+                    color={theme ? ON_PHOTO.soft : colors.muted}
+                  />
+                  <Text style={[styles.factText, white]}>{text}</Text>
+                </View>
+              ),
+          )}
+        </View>
+        {sheet.length > 0 && (
+          <View style={[styles.sheet, theme && styles.themedSheet]}>
+            <Text style={[styles.sheetTitle, white]}>
+              Ficha de personagem <Text aria-hidden>設定</Text>
+            </Text>
+            {sheet.map(([name, value]) => (
+              <View key={name} style={styles.sheetRow}>
+                <Text style={[styles.sheetName, soft]}>{name}</Text>
+                <Text style={[styles.sheetValue, white]}>{value}</Text>
               </View>
-            ),
+            ))}
+          </View>
         )}
       </View>
-      {sheet.length > 0 && (
-        <View style={styles.sheet}>
-          <Text style={styles.sheetTitle}>
-            Ficha de personagem <Text aria-hidden>設定</Text>
-          </Text>
-          {sheet.map(([name, value]) => (
-            <View key={name} style={styles.sheetRow}>
-              <Text style={styles.sheetName}>{name}</Text>
-              <Text style={styles.sheetValue}>{value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
       {groups.map(
         ([title, items]) =>
           items.length > 0 && (
@@ -134,6 +172,20 @@ export function PersonDetails({ person }: { person: Person }) {
 
 const useStyles = makeStyles((c) => ({
   bio: { color: c.textSoft, fontSize: 16, lineHeight: 23, marginBottom: 14 },
+  themed: { borderRadius: 18, overflow: 'hidden', padding: 16 },
+  themeKanji: {
+    position: 'absolute',
+    right: 4,
+    top: -14,
+    color: 'rgba(255,255,255,0.12)',
+    fontSize: 130,
+    lineHeight: 170,
+    fontWeight: '800',
+  },
+  themedSheet: {
+    borderColor: 'rgba(255,255,255,0.35)',
+    backgroundColor: 'rgba(0,0,0,0.22)',
+  },
   facts: { gap: 10 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   factText: { flex: 1, color: c.text, fontSize: 15 },

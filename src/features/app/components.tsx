@@ -19,6 +19,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { KokoroSymbol } from '../../components/branding/KokoroLogo';
+import { FRAMES } from '../../domain/plans';
 import { Icon, type IconName } from '../../components/icons/Icon';
 import type { Person, Photo } from '../../data/types';
 import { newNotices, useInbox } from '../../store/inbox';
@@ -184,6 +185,64 @@ export function Badge({
 }
 
 /** Selo que deixa claro que o perfil é fictício (demonstração). */
+/** Moldura do plano em volta do cartão. Sem moldura, não muda nada. */
+export function CardFrame({
+  frame,
+  radius,
+  children,
+}: {
+  frame: string;
+  radius: number;
+  children: ReactNode;
+}) {
+  const style = FRAMES[frame];
+  return (
+    <>
+      {style && (
+        <LinearGradient
+          colors={style.colors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
+      <View
+        style={{
+          flex: 1,
+          margin: style ? 5 : 0,
+          borderRadius: style ? radius - 4 : 0,
+          overflow: 'hidden',
+        }}
+      >
+        {children}
+      </View>
+    </>
+  );
+}
+
+/** Emblema do plano Sensei. Não é verificação de identidade. */
+export function PlanBadge() {
+  const styles = useStyles();
+  return (
+    <View style={styles.planBadge}>
+      <Text aria-hidden style={styles.planBadgeText}>
+        先生
+      </Text>
+      <Text style={styles.planBadgeText}>Sensei</Text>
+    </View>
+  );
+}
+
+export function BoostBadge() {
+  const styles = useStyles();
+  return (
+    <View style={[styles.planBadge, styles.boostBadge]}>
+      <Icon name="star" size={12} color="#FFE27A" filled />
+      <Text style={[styles.planBadgeText, styles.boostText]}>Em destaque</Text>
+    </View>
+  );
+}
+
 export function DemoBadge({ compact = false }: { compact?: boolean }) {
   const styles = useStyles();
   return (
@@ -230,11 +289,14 @@ export function Avatar({
   name,
   size = 56,
   ring = false,
+  frame = '',
 }: {
   source: Photo['source'] | null | undefined;
   name: string;
   size?: number;
   ring?: boolean;
+  /** Moldura do plano da pessoa; entra no lugar do anel. */
+  frame?: string;
 }) {
   const styles = useStyles();
   const colors = useColors();
@@ -263,15 +325,16 @@ export function Avatar({
       )}
     </View>
   );
-  if (!ring) {
+  const style = FRAMES[frame];
+  if (!ring && !style) {
     return avatar;
   }
   return (
     <LinearGradient
-      colors={[...BRAND_GRADIENT]}
+      colors={style?.colors ?? BRAND_GRADIENT}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={{ padding: 2.5, borderRadius: size }}
+      style={{ padding: style && size > 80 ? 5 : 2.5, borderRadius: size }}
     >
       <View style={styles.ringGap}>{avatar}</View>
     </LinearGradient>
@@ -803,6 +866,19 @@ export function ConfirmDialog({
 }
 
 const useStyles = makeStyles((c) => ({
+  planBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    backgroundColor: '#FFD75E',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  planBadgeText: { color: '#3A2800', fontSize: 12, fontWeight: '800' },
+  boostBadge: { backgroundColor: 'rgba(18,16,23,0.78)' },
+  boostText: { color: '#FFE27A' },
   flex: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   disabled: { opacity: 0.4 },

@@ -6,6 +6,7 @@ import {
 } from '../domain/compatibility';
 import { ageFromBirthDate, type DemoProfile } from '../domain/profile';
 import { ARCHETYPES, CATEGORIES } from '../domain/options';
+import { isBoosted, nextBoost } from '../domain/plans';
 import { demoPhotosById } from '../features/app/demoPhotos';
 import {
   DEMO_PROFILES,
@@ -31,15 +32,26 @@ import {
   type DemoState,
 } from './demoStore';
 import { AppError } from './errors';
-import type { KokoroApi, MyProfile, Person } from './types';
+import {
+  DEFAULT_SETTINGS,
+  type KokoroApi,
+  type MyProfile,
+  type Person,
+  type Settings,
+} from './types';
 
 const REPLY_MS = 1400;
+const HOUR_MS = 60 * 60 * 1000;
 
 const get = () => useDemoStore.getState();
 const set = (patch: Partial<DemoState>): void => {
   useDemoStore.setState(patch);
 };
 const now = () => new Date().toISOString();
+const later = (hours: number) =>
+  new Date(Date.now() + hours * HOUR_MS).toISOString();
+/** Preferências salvas antes de um filtro existir ganham o valor padrão. */
+const settingsNow = (): Settings => ({ ...DEFAULT_SETTINGS, ...get().settings });
 
 const EMPTY_PROFILE: MyProfile = {
   id: 'me',
@@ -67,10 +79,18 @@ const EMPTY_PROFILE: MyProfile = {
   photos: [],
 };
 
-function toPerson(demo: DemoProfile): Person {
-  const me = get().profile;
+/** Ficha fixa de cada perfil fictício. */
+function traitsOf(demo: DemoProfile) {
   const order = DEMO_PROFILES.indexOf(demo);
   const archetypes = Object.keys(ARCHETYPES);
+  return {
+    archetype: archetypes[order % archetypes.length],
+    watchMode: ['sub', 'both', 'dub'][order % 3],
+  };
+}
+
+function toPerson(demo: DemoProfile): Person {
+  const me = get().profile;
   return {
     id: demo.id,
     name: demo.name,
@@ -91,9 +111,12 @@ function toPerson(demo: DemoProfile): Person {
     interests: demo.interests,
     genres: demo.favoriteGenres,
     animes: demo.favoriteAnimes,
-    archetype: archetypes[order % archetypes.length],
-    watchMode: ['sub', 'both', 'dub'][order % 3],
+    ...traitsOf(demo),
     favoriteCharacter: '',
+    frame: '',
+    theme: '',
+    badge: false,
+    boosted: false,
     photos: demoPhotosById(demo.id).map((source, index) => ({
       key: `${demo.id}-${index}`,
       source,
@@ -115,6 +138,8 @@ function selfAsPerson(me: MyProfile): Person {
   const shown = <T>(field: MyProfile['hiddenFields'][number], value: T) =>
     me.hiddenFields.includes(field) ? null : value || null;
   const lifestyle = !me.hiddenFields.includes('lifestyle');
+  const { membership } = get();
+  const active = membership.plan !== 'free';
   return {
     id: me.id,
     name: me.firstName,
@@ -138,6 +163,10 @@ function selfAsPerson(me: MyProfile): Person {
     archetype: me.archetype,
     watchMode: me.watchMode,
     favoriteCharacter: me.favoriteCharacter,
+    frame: active ? membership.frame : '',
+    theme: active ? membership.theme : '',
+    badge: membership.plan === 'sensei' && membership.showBadge,
+    boosted: membership.plan === 'sensei' && isBoosted(membership),
     photos: me.photos,
     score: 0,
     superLikedYou: false,
@@ -154,7 +183,9 @@ function find(id: string): DemoProfile {
 }
 
 function candidates(): DemoProfile[] {
-  const { swipes, blocked, settings } = get();
+  const { swipes, blocked, membership } = get();
+  const settings = settingsNow();
+  const filters = membership.plan !== 'free';
   const seen = new Set([...swipes.map((swipe) => swipe.id), ...blocked]);
   return DEMO_PROFILES.filter(
     (demo) =>
@@ -166,7 +197,13 @@ function candidates(): DemoProfile[] {
       (settings.intentions.length === 0 ||
         settings.intentions.includes(demo.intention)) &&
       (settings.interests.length === 0 ||
-        demo.interests.some((id) => settings.interests.includes(id))),
+        demo.interests.some((id) => settings.interests.includes(id))) &&
+      (!filters ||
+        settings.archetypes.length === 0 ||
+        settings.archetypes.includes(traitsOf(demo).archetype)) &&
+      (!filters ||
+        settings.watchMode === '' ||
+        [settings.watchMode, 'both'].includes(traitsOf(demo).watchMode)),
   );
 }
 
@@ -320,14 +357,15 @@ export function createDemoApi(): KokoroApi {
 
     async account() {
       await demoReady();
-      const { profile, paused, settings, locationUpdatedAt } = get();
+      const { profile, paused, membership, locationUpdatedAt } = get();
       return {
         // Perfis salvos antes de um campo existir ganham o valor vazio.
         profile: profile && { ...EMPTY_PROFILE, ...profile },
         complete: Boolean(profile?.firstName && profile.photos.length >= 2),
         paused,
         suspended: false,
-        settings,
+        settings: settingsNow(),
+        membership,
         locationUpdatedAt,
         staff: false,
       };
@@ -352,12 +390,47 @@ export function createDemoApi(): KokoroApi {
       set({ profile: { ...profile, photos } });
     },
     async saveSettings(patch) {
-      set({ settings: { ...get().settings, ...patch } });
+      if (
+        get().membership.plan === 'free' &&
+        (patch.archetypes?.length || patch.watchMode)
+      ) {
+        throw new AppError('plan_required');
+      }
+      set({ settings: { ...settingsNow(), ...patch } });
     },
     setPaused: async (paused) => set({ paused }),
     // A demonstração não usa a posição para nada, então nem a guarda.
     setLocation: async () => set({ locationUpdatedAt: now() }),
     clearLocation: async () => set({ locationUpdatedAt: null }),
+
+    choosePlan: async (plan) =>
+      set({ membership: { ...get().membership, plan } }),
+    async saveStyle(style) {
+      const { membership } = get();
+      if (membership.plan === 'free') {
+        throw new AppError('plan_required');
+      }
+      set({ membership: { ...membership, ...style } });
+    },
+    async boost() {
+      const { membership, paused } = get();
+      if (membership.plan !== 'sensei') {
+        throw new AppError('plan_required');
+      }
+      if (paused) {
+        throw new AppError('profile_paused');
+      }
+      if (nextBoost(membership)) {
+        throw new AppError('boost_used');
+      }
+      set({
+        membership: {
+          ...membership,
+          boostedUntil: later(24),
+          nextBoostAt: later(24 * 7),
+        },
+      });
+    },
 
     async discover(category, exclude) {
       return candidates()

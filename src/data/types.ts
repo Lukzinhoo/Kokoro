@@ -16,6 +16,33 @@ export type HideableField =
   | 'languages'
   | 'lifestyle';
 
+export type PlanId = 'free' | 'senpai' | 'sensei';
+
+/** Visual que os planos liberam. Ids em src/domain/plans.ts. */
+export interface ProfileStyle {
+  frame: string;
+  theme: string;
+  showBadge: boolean;
+}
+
+export interface Membership extends ProfileStyle {
+  plan: PlanId;
+  boostedUntil: string | null;
+  nextBoostAt: string | null;
+  /** Dá para experimentar os planos sem pagar. */
+  trialOpen: boolean;
+}
+
+export const NO_MEMBERSHIP: Membership = {
+  plan: 'free',
+  frame: '',
+  theme: '',
+  showBadge: true,
+  boostedUntil: null,
+  nextBoostAt: null,
+  trialOpen: true,
+};
+
 export interface Photo {
   /** Identificador estável: caminho no servidor ou id local. */
   key: string;
@@ -46,6 +73,12 @@ export interface Person {
   archetype: string;
   watchMode: string;
   favoriteCharacter: string;
+  /** Vazios quando a pessoa não tem plano ativo. */
+  frame: string;
+  theme: string;
+  badge: boolean;
+  /** Em destaque agora: aparece antes, com aviso no cartão. */
+  boosted: boolean;
   photos: Photo[];
   score: number;
   superLikedYou: boolean;
@@ -86,6 +119,9 @@ export interface Settings {
   maxDistanceKm: number;
   intentions: string[];
   interests: string[];
+  /** Filtros dos planos; sem plano ativo não valem. */
+  archetypes: string[];
+  watchMode: string;
   readReceipts: boolean;
   notify: Record<NotificationType, boolean>;
 }
@@ -97,6 +133,8 @@ export const DEFAULT_SETTINGS: Settings = {
   maxDistanceKm: 100,
   intentions: [],
   interests: [],
+  archetypes: [],
+  watchMode: '',
   readReceipts: true,
   notify: {
     like: true,
@@ -114,6 +152,7 @@ export interface Account {
   paused: boolean;
   suspended: boolean;
   settings: Settings;
+  membership: Membership;
   locationUpdatedAt: string | null;
   staff: boolean;
 }
@@ -237,6 +276,12 @@ export interface KokoroApi {
   setPaused(paused: boolean): Promise<void>;
   setLocation(latitude: number, longitude: number): Promise<void>;
   clearLocation(): Promise<void>;
+
+  /** Troca de plano sem cobrança (fase de testes). */
+  choosePlan(plan: PlanId): Promise<void>;
+  saveStyle(style: ProfileStyle): Promise<void>;
+  /** Destaca meu perfil por 24 horas, uma vez por semana. */
+  boost(): Promise<void>;
 
   discover(category: string | null, exclude: string[]): Promise<Person[]>;
   explore(): Promise<Record<string, number>>;
