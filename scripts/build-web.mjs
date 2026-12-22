@@ -2,7 +2,9 @@
  * Build do Vercel: liga o app ao Supabase criado pelo Vercel Marketplace,
  * instala ou atualiza o banco e gera a versão web.
  *
- * Sem banco conectado, gera a demonstração.
+ * No Vercel o banco é obrigatório, para o site nunca ir ao ar com perfis
+ * fictícios por engano (KOKORO_DEMO=1 libera a demonstração). Fora dele,
+ * sem banco, gera a demonstração.
  */
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
@@ -44,6 +46,18 @@ function isSecret(value) {
   }
 }
 
+if (process.env.VERCEL && process.env.KOKORO_DEMO !== '1') {
+  const missing = [
+    !url && 'a URL do Supabase',
+    !key && 'a chave pública',
+    !database && 'o endereço do banco (POSTGRES_URL_NON_POOLING)',
+  ].filter(Boolean);
+  if (missing.length > 0) {
+    stop(
+      `faltou ${missing.join(', ')}. Ligue o banco ao projeto em Storage, para Production e Preview.`,
+    );
+  }
+}
 if (Boolean(url) !== Boolean(key)) {
   stop('falta a URL ou a chave pública do Supabase.');
 }
