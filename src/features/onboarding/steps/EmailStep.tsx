@@ -482,8 +482,8 @@ const styles = StyleSheet.create({
   },
 
   validIndicator: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: '#D6245F',
+    borderColor: '#FF6FA3',
   },
 
   requirementText: {

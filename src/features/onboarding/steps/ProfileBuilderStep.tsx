@@ -808,8 +808,8 @@ const styles = StyleSheet.create({
   },
 
   checked: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: '#D6245F',
+    borderColor: '#FF6FA3',
   },
 
   visibilityText: {
