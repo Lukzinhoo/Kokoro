@@ -32,6 +32,8 @@ import {
 } from '../../domain/profile';
 import { useKokoroStore } from '../../store/useKokoroStore';
 import { Icon, type IconName } from '../../components/icons/Icon';
+import { PhotoCarousel } from './PhotoCarousel';
+import { demoPhotosById } from './demoPhotos';
 import { DEMO_PROFILES } from './demoProfiles';
 import {
   AppScreen,
@@ -141,6 +143,7 @@ function SwipeCard({
   }));
 
   const shared = sharedLabelsOf(compatibility);
+  const photos = demoPhotosById(demo.id);
 
   const title = (
     <View style={styles.nameRow}>
@@ -175,9 +178,13 @@ function SwipeCard({
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, cardStyle]}>
-        <DemoPhoto demo={demo} />
+        {photos.length > 0 ? (
+          <PhotoCarousel photos={photos} label={demo.name} />
+        ) : (
+          <DemoPhoto demo={demo} />
+        )}
 
-        <View style={styles.cardTop}>
+        <View pointerEvents="none" style={styles.cardTop}>
           <DemoBadge />
           <View style={styles.score}>
             <Icon name="heart" size={13} filled />
@@ -531,7 +538,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 14,
+    paddingHorizontal: 12,
+    paddingTop: 22,
   },
   score: {
     flexDirection: 'row',

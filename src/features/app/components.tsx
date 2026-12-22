@@ -7,7 +7,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import type { DemoProfile } from '../../domain/profile';
 import { KokoroSymbol } from '../../components/branding/KokoroLogo';
 import { Icon, type IconName } from '../../components/icons/Icon';
-import { demoPhotoById } from './demoPhotos';
+import { demoPhotosById } from './demoPhotos';
 
 /** Cores da área logada: fundo neutro, um só destaque. */
 export const palette = {
@@ -68,7 +68,7 @@ export function DemoBadge({ compact = false }: { compact?: boolean }) {
 
 /** Retrato do perfil fictício ocupando todo o espaço do pai. */
 export function DemoPhoto({ demo }: { demo: DemoProfile }) {
-  const photo = demoPhotoById(demo.id);
+  const [photo] = demoPhotosById(demo.id);
   if (photo) {
     return (
       <Image

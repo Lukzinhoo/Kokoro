@@ -244,10 +244,31 @@ function extra(kind) {
 
 const FEM = new Set(['long', 'bob', 'twin', 'wavy', 'pony', 'curly', 'afro']);
 
-function portrait(id) {
+const cycle = (list, current, step) =>
+  list[(list.indexOf(current) + step) % list.length];
+
+/** Três fotos por perfil: muda cenário, roupa e enquadramento. */
+const FRAMES = [
+  'scale(1.12)',
+  'rotate(-4) scale(-1.36 1.36)',
+  'translate(34 0) scale(1.14)',
+];
+const WEARS = ['knit', 'jacket', 'shirt', 'hoodie', 'turtle'];
+const WEAR_COLORS = ['#3C4A78', '#E8E2EC', '#8C3B5E', '#2F6F6A', '#C98A3F', '#29243A'];
+
+function look(id, variant) {
   const [skin, cut, hair, eye, wear, wc, sc, ex] = P[id];
+  if (variant === 0) return P[id];
+  const n = Object.keys(P).indexOf(id) + variant * 2;
+  const next = WEARS.filter((w) => w !== wear)[n % 4];
+  const extra = ex === 'phones' && variant === 2 ? '' : ex;
+  return [skin, cut, hair, eye, next, WEAR_COLORS.filter((c) => c !== wc)[n % 5], cycle(Object.keys(SCENES), sc, variant * 2), extra];
+}
+
+function portrait(id, variant) {
+  const [skin, cut, hair, eye, wear, wc, sc, ex] = look(id, variant);
   const [s, sh] = SKIN[skin];
-  const r = rng(id);
+  const r = rng(id + (variant || ''));
   const { neck, head } = face(skin, eye, hair, FEM.has(cut), ex);
   const grad = (n, a, b, dir = 'x2="0" y2="1"') => `<linearGradient id="${n}" ${dir}><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="730" viewBox="0 70 600 730"><defs>
@@ -256,7 +277,7 @@ function portrait(id) {
   ${grad('cl', wc, dark(wc, 0.3))}${grad('sk', s, s)}${grad('fc', s, mix(s, sh, 0.35))}${grad('ir', dark(eye, 0.45), light(eye, 0.35))}
   <linearGradient id="rim" x2="1" y2=".3"><stop stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
   ${scene(sc, r)}
-  <g transform="translate(300 400) scale(1.12) translate(-300 -372)">${hairBack(cut, hair)}
+  <g transform="translate(300 ${variant === 1 ? 424 : 400}) ${FRAMES[variant]} translate(-300 -372)">${hairBack(cut, hair)}
   ${neck}<g transform="translate(0 -36)">${clothes(wear, wc, skin)}</g>${head}
   ${hairFront(cut, hair)}<path d="M236 214C262 194 300 190 330 196" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".28"/>${extra(ex)}</g>
   <rect width="600" height="800" fill="url(#rim)"/></svg>`;
@@ -267,8 +288,11 @@ function portrait(id) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 600, height: 730 } });
   for (const id of Object.keys(P)) {
-    await page.setContent(`<style>*{margin:0}svg{display:block}</style>${portrait(id)}`);
-    await page.screenshot({ path: path.join(OUT, `demo-${id}.jpg`), type: 'jpeg', quality: 84 });
+    for (let variant = 0; variant < FRAMES.length; variant++) {
+      const name = variant === 0 ? `demo-${id}` : `demo-${id}-${variant + 1}`;
+      await page.setContent(`<style>*{margin:0}svg{display:block}</style>${portrait(id, variant)}`);
+      await page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: 'jpeg', quality: 84 });
+    }
   }
   await browser.close();
 })();

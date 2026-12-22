@@ -1,5 +1,11 @@
 # Changelog
 
+## Carrossel de fotos
+
+- Perfil: deslize, toque ou use as setas para ver todas as suas fotos.
+- Descobrir: toque nos lados do card para trocar de foto; cada perfil
+  fictício passou a ter três retratos.
+
 ## Novo visual da área logada
 
 - Descobrir com card em tela cheia, detalhes do perfil, botões

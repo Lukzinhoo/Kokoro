@@ -27,6 +27,7 @@ import {
 } from '../../services/localAuth';
 import { useKokoroStore } from '../../store/useKokoroStore';
 import { Icon } from '../../components/icons/Icon';
+import { PhotoCarousel } from './PhotoCarousel';
 import {
   AppScreen,
   BRAND_GRADIENT,
@@ -262,17 +263,14 @@ export function ProfileScreen() {
             </Section>
           )}
 
-          {profile.photos.length > 1 && (
-            <Section title="Fotos">
-              <View style={styles.photoRow}>
-                {profile.photos.map((photo) => (
-                  <Image
-                    key={photo.id}
-                    source={{ uri: photo.uri }}
-                    style={styles.thumb}
-                    contentFit="cover"
-                  />
-                ))}
+          {profile.photos.length > 0 && (
+            <Section title="Minhas fotos">
+              <View style={styles.gallery}>
+                <PhotoCarousel
+                  photos={profile.photos.map(({ uri }) => ({ uri }))}
+                  label={profile.firstName}
+                  swipeable
+                />
               </View>
             </Section>
           )}
@@ -443,8 +441,15 @@ const styles = StyleSheet.create({
   },
   meta: { color: palette.muted, fontSize: 14, marginTop: 4 },
   bio: { color: palette.textSoft, fontSize: 15, lineHeight: 22 },
-  photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  thumb: { width: 84, height: 112, borderRadius: 10 },
+  gallery: {
+    width: '100%',
+    maxWidth: 380,
+    aspectRatio: 3 / 4,
+    alignSelf: 'center',
+    borderRadius: 14,
+    overflow: 'hidden',
+    backgroundColor: palette.surfaceHigh,
+  },
   card: {
     backgroundColor: palette.surface,
     borderRadius: 18,

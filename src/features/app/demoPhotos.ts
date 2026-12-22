@@ -5,25 +5,30 @@
  * Ficam fora de demoProfiles.ts para os dados seguirem puros e testáveis
  * em Node (require.context só existe no bundler do Expo).
  *
- * Basta colocar `<id do perfil>.jpg` (ex.: demo-yuki.jpg) em
- * assets/images/demo-avatars. Perfis sem arquivo usam o avatar em
- * gradiente, então um retrato ausente nunca quebra o build.
+ * Em assets/images/demo-avatars, `<id>.jpg` é a foto principal e
+ * `<id>-2.jpg`, `<id>-3.jpg`… são as seguintes. Perfis sem arquivo usam o
+ * avatar em gradiente, então um retrato ausente nunca quebra o build.
  */
-const photos = require.context(
+const files = require.context(
   '../../../assets/images/demo-avatars',
   false,
   /\.jpg$/,
 );
 
-const DEMO_PHOTOS: Record<string, number> = Object.fromEntries(
-  photos
-    .keys()
-    .map((file) => [
-      file.replace(/^\.\//, '').replace(/\.jpg$/, ''),
-      photos(file) as number,
-    ]),
-);
+const DEMO_PHOTOS = new Map<string, number[]>();
 
-export function demoPhotoById(id: string): number | undefined {
-  return DEMO_PHOTOS[id];
+for (const file of files.keys().sort((a, b) =>
+  a.replace('.jpg', '').localeCompare(b.replace('.jpg', '')),
+)) {
+  const id = file.replace(/^\.\//, '').replace(/(-\d+)?\.jpg$/, '');
+  DEMO_PHOTOS.set(id, [
+    ...(DEMO_PHOTOS.get(id) ?? []),
+    files(file) as number,
+  ]);
+}
+
+const NO_PHOTOS: number[] = [];
+
+export function demoPhotosById(id: string): number[] {
+  return DEMO_PHOTOS.get(id) ?? NO_PHOTOS;
 }
