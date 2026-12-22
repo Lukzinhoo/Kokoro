@@ -10,8 +10,32 @@ import { spawnSync } from 'node:child_process';
 
 import { migrate } from './migrate.mjs';
 
-const env = (...names) =>
-  names.map((name) => process.env[name]?.trim()).find(Boolean) ?? '';
+/**
+ * Primeira variável preenchida. Aceita um prefixo, porque o Vercel deixa
+ * escolher um ao ligar o banco (STORAGE_SUPABASE_URL, por exemplo).
+ */
+function env(...names) {
+  const filled = Object.keys(process.env)
+    .filter((name) => process.env[name]?.trim())
+    .sort();
+  for (const name of names) {
+    const found =
+      filled.find((item) => item === name) ??
+      filled.find((item) => item.endsWith(`_${name}`));
+    if (found) {
+      return process.env[found].trim();
+    }
+  }
+  return '';
+}
+
+/** Só os nomes: os valores são secretos e o registro pode ser copiado. */
+function listNames() {
+  const names = Object.keys(process.env)
+    .filter((name) => /SUPABASE|POSTGRES|DATABASE_URL|PGHOST/.test(name))
+    .sort();
+  return names.length > 0 ? names.join(', ') : 'nenhuma';
+}
 
 const url = env(
   'EXPO_PUBLIC_SUPABASE_URL',
@@ -53,7 +77,7 @@ if (process.env.VERCEL && process.env.KOKORO_DEMO !== '1') {
   ].filter(Boolean);
   if (missing.length > 0) {
     stop(
-      `faltou ${missing.join(', ')}. Ligue o banco ao projeto em Storage, para Production e Preview.`,
+      `faltou ${missing.join(', ')}. Ligue o banco ao projeto em Storage, para Production e Preview.\nKokoro: ambiente ${process.env.VERCEL_ENV}; variáveis de banco recebidas: ${listNames()}.`,
     );
   }
 }
@@ -72,7 +96,9 @@ if (url && database) {
       onlyIfEmpty: process.env.VERCEL_ENV !== 'production',
     });
   } catch (error) {
-    stop(`não foi possível preparar o banco: ${error.message}`);
+    stop(
+      `não foi possível preparar o banco: ${[error.message, error.code, error.detail, error.hint, error.where].filter(Boolean).join(' | ')}`,
+    );
   }
 }
 console.log(`Kokoro: gerando ${url ? 'com servidor' : 'a demonstração'}.`);
