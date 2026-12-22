@@ -105,6 +105,7 @@ function PhotoGrid({
               icon="back"
               size={18}
               color="#FFFFFF"
+              fluid
               label={`Mover foto ${index + 1} para antes`}
               disabled={index === 0}
               onPress={() => move(index, index - 1)}
@@ -113,6 +114,7 @@ function PhotoGrid({
               icon="trash"
               size={18}
               color="#FFFFFF"
+              fluid
               label={`Remover foto ${index + 1}`}
               disabled={photos.length <= MIN_PHOTOS}
               onPress={() =>
@@ -123,6 +125,7 @@ function PhotoGrid({
               icon="chevron"
               size={18}
               color="#FFFFFF"
+              fluid
               label={`Mover foto ${index + 1} para depois`}
               disabled={index === photos.length - 1}
               onPress={() => move(index, index + 1)}

@@ -67,21 +67,42 @@ language sql stable set search_path = '' as $$
   select extract(year from pg_catalog.age(current_date, birth))::int;
 $$;
 
+-- As funções simples abaixo não têm SECURITY DEFINER nem SET de propósito:
+-- assim o Postgres as embute na consulta, o que importa com muitos perfis.
+
 /** Distância em faixas de 5 km, a partir de posições já arredondadas. */
+create function private.km(lat1 numeric, lng1 numeric, lat2 numeric, lng2 numeric)
+returns int language sql immutable as $$
+  -- Sem uma das posições o resultado é nulo; o CASE é necessário porque
+  -- least() e greatest() ignoram nulos.
+  select case when lat1 + lng1 + lat2 + lng2 is not null then
+    greatest(5, ceil(6371 * 2 * asin(least(1, sqrt(
+      power(sin(radians(lat2 - lat1) / 2), 2) +
+      cos(radians(lat1)) * cos(radians(lat2)) *
+      power(sin(radians(lng2 - lng1) / 2), 2)
+    ))) / 5) * 5)::int end;
+$$;
+
 create function private.distance_km(a uuid, b uuid) returns int
 language sql stable security definer set search_path = '' as $$
-  select greatest(5, ceil(6371 * 2 * asin(least(1, sqrt(
-      power(sin(radians(y.lat - x.lat) / 2), 2) +
-      cos(radians(x.lat)) * cos(radians(y.lat)) *
-      power(sin(radians(y.lng - x.lng) / 2), 2)
-    ))) / 5) * 5)::int
+  select private.km(x.lat, x.lng, y.lat, y.lng)
   from public.locations x, public.locations y
   where x.user_id = a and y.user_id = b;
 $$;
 
-create function private.anime_key(title text) returns text
-language sql immutable set search_path = '' as $$
-  select trim(regexp_replace(lower(title), '[^a-z0-9]+', ' ', 'g'));
+create function private.common(a text[], b text[]) returns bigint
+language sql immutable as $$
+  select count(*) from unnest(a) x where x = any (b);
+$$;
+
+/** Mesma conta de src/domain/compatibility.ts. */
+create function private.score(viewer uuid, target uuid) returns int
+language sql stable security definer set search_path = '' as $$
+  select least(98, 45 + 14 * private.common(p.anime_keys, me.anime_keys)
+    + 7 * private.common(p.genres, me.genres)
+    + 5 * private.common(p.interests, me.interests))::int
+  from public.profiles me, public.profiles p
+  where me.id = viewer and p.id = target;
 $$;
 
 create function private.notify(
@@ -103,8 +124,6 @@ create function private.card(viewer uuid, target uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   with p as (
     select * from public.profiles where id = target
-  ), mine as (
-    select * from public.profiles where id = viewer
   )
   select jsonb_build_object(
     'id', p.id,
@@ -136,16 +155,7 @@ language sql stable security definer set search_path = '' as $$
     'photos', coalesce((select jsonb_agg(f.path order by f.position)
       from public.photos f
       where f.user_id = p.id and f.moderation <> 'rejected'), '[]'),
-    'score', least(98, 45
-      + 14 * (select count(distinct private.anime_key(a ->> 'title'))
-          from jsonb_array_elements(p.animes) a
-          where private.anime_key(a ->> 'title') in (
-            select private.anime_key(b ->> 'title')
-            from mine, jsonb_array_elements(mine.animes) b))
-      + 7 * (select count(*) from unnest(p.genres) g, mine
-          where g = any (mine.genres))
-      + 5 * (select count(*) from unnest(p.interests) i, mine
-          where i = any (mine.interests)))
+    'score', private.score(viewer, target)
   )
   from p;
 $$;
@@ -158,6 +168,8 @@ language sql stable security definer set search_path = '' as $$
   join public.settings mine on mine.user_id = me.id
   join public.profiles p on p.id <> me.id
   join public.settings theirs on theirs.user_id = p.id
+  left join public.locations here on here.user_id = me.id
+  left join public.locations there on there.user_id = p.id
   where me.id = viewer
     and p.status = 'active' and p.completed_at is not null
     -- O que eu procuro. Quem esconde a idade continua respeitando o filtro.
@@ -175,29 +187,33 @@ language sql stable security definer set search_path = '' as $$
       or (theirs.show_me = 'men' and me.gender = 'man')
       or (theirs.show_me = 'women' and me.gender = 'woman'))
     -- Sem localização de um dos lados não há como filtrar por distância.
-    and coalesce(private.distance_km(me.id, p.id), 0) <= mine.max_distance_km
-    and not private.is_blocked(me.id, p.id)
+    and coalesce(private.km(here.lat, here.lng, there.lat, there.lng), 0)
+      <= mine.max_distance_km
+    and not exists (select 1 from public.blocks b
+      where b.blocker = me.id and b.blocked = p.id)
+    and not exists (select 1 from public.blocks b
+      where b.blocker = p.id and b.blocked = me.id)
     and not exists (select 1 from public.swipes s
       where s.actor = me.id and s.target = p.id)
     and not exists (select 1 from public.matches m
       where m.user_a = least(me.id, p.id) and m.user_b = greatest(me.id, p.id));
 $$;
 
-create function private.in_category(target uuid, category text) returns boolean
-language sql stable security definer set search_path = '' as $$
+create function private.in_category(
+  intention text, interests text[], category text
+) returns boolean language sql immutable as $$
   select case category
-    when 'serious' then p.intention = 'serious'
-    when 'friendship' then p.intention = 'friendship'
-    when 'meet' then p.intention in ('discovering', 'casual')
-    when 'travel' then p.interests && array['travel']
-    when 'music' then p.interests && array['music', 'instruments', 'kpop']
-    when 'technology' then p.interests && array['technology']
-    when 'movies' then p.interests && array['movies']
-    when 'sports' then p.interests && array['sports', 'gym']
-    when 'games' then p.interests && array['games', 'rpg']
-    when 'food' then p.interests && array['food']
-    else false end
-  from public.profiles p where p.id = target;
+    when 'serious' then intention = 'serious'
+    when 'friendship' then intention = 'friendship'
+    when 'meet' then intention in ('discovering', 'casual')
+    when 'travel' then interests && array['travel']
+    when 'music' then interests && array['music', 'instruments', 'kpop']
+    when 'technology' then interests && array['technology']
+    when 'movies' then interests && array['movies']
+    when 'sports' then interests && array['sports', 'gym']
+    when 'games' then interests && array['games', 'rpg']
+    when 'food' then interests && array['food']
+    else false end;
 $$;
 
 create function private.refresh_completion(uid uuid) returns void
@@ -467,20 +483,26 @@ begin
   update public.profiles set last_active_at = now()
     where id = uid and last_active_at < now() - interval '5 minutes';
   return coalesce((
-    select jsonb_agg(c.card || jsonb_build_object('super_liked_you', c.super)
-      order by c.super desc, (c.card ->> 'score')::int desc, c.active desc, c.id)
-    from (
-      select x.id, private.card(uid, x.id) as card, p.last_active_at as active,
-        exists (select 1 from public.swipes s where s.actor = x.id
-          and s.target = uid and s.kind = 'super') as super
+    -- Pontua só as 300 pessoas mais ativas entre as que combinam: a conta
+    -- fica rápida mesmo com muita gente, e perfis parados não dominam.
+    with pool as (
+      select p.id, p.last_active_at, exists (select 1 from public.swipes s
+          where s.actor = p.id and s.target = uid and s.kind = 'super') as super
       from private.candidates(uid) x (id)
       join public.profiles p on p.id = x.id
-      where not (x.id = any (exclude[1:50]))
-        and (category is null or private.in_category(x.id, category))
-      order by super desc, (private.card(uid, x.id) ->> 'score')::int desc,
-        p.last_active_at desc, x.id
+      where not (x.id = any (exclude[1:50])) and (category is null
+        or private.in_category(p.intention, p.interests, category))
+      order by super desc, p.last_active_at desc, p.id
+      limit 300
+    ), best as (
+      select pool.*, private.score(uid, pool.id) as score from pool
+      order by super desc, score desc, last_active_at desc, id
       limit 12
-    ) c
+    )
+    select jsonb_agg(private.card(uid, best.id)
+        || jsonb_build_object('super_liked_you', best.super)
+      order by best.super desc, best.score desc, best.last_active_at desc, best.id)
+    from best
   ), '[]');
 end $$;
 
@@ -491,9 +513,12 @@ declare
 begin
   perform private.rate('explore', 60, interval '10 minutes');
   return (
-    with people as materialized (select id from private.candidates(uid) x (id))
+    with people as materialized (
+      select p.intention, p.interests from private.candidates(uid) x (id)
+      join public.profiles p on p.id = x.id
+    )
     select jsonb_object_agg(c, (select count(*) from people
-      where private.in_category(people.id, c)))
+      where private.in_category(people.intention, people.interests, c)))
     from unnest(array['serious', 'friendship', 'meet', 'travel', 'music',
       'technology', 'movies', 'sports', 'games', 'food']) c
   );

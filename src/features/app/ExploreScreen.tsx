@@ -153,8 +153,8 @@ const useStyles = makeStyles(() => ({
   count: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
   label: {
     color: '#FFFFFF',
-    fontSize: 20,
-    lineHeight: 24,
+    fontSize: 17,
+    lineHeight: 21,
     fontWeight: '800',
   },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },

@@ -235,6 +235,7 @@ export function WelcomeScreen() {
               <View
                 style={styles.wordmark}
                 accessible
+                accessibilityRole="header"
                 accessibilityLabel="Kokoro"
               >
                 {LETTERS.map((letter, index) => (

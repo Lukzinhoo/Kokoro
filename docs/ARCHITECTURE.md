@@ -1,21 +1,22 @@
 # Arquitetura
 
-Expo / React Native + TypeScript, navegação com Expo Router.
+Expo / React Native + TypeScript, com Expo Router. O servidor é o Supabase:
+Postgres, login, arquivos e tempo real.
 
-- `app/` — rotas: boas-vindas/login (`index`), cadastro
-  (`(onboarding)/register`) e área logada (`(app)/` com abas
-  Descobrir, Matches, Chat e Perfil; conversa em `chat/[matchId]`, fora das abas).
-- `src/features/` — telas por funcionalidade (auth, onboarding, app).
-- `src/domain/` — tipos do perfil, rótulos em pt-BR e a regra de
-  compatibilidade (animes/gêneros/interesses em comum).
-- `src/store/useKokoroStore.ts` — estado global (zustand) persistido
-  com AsyncStorage: perfil, curtidas, passes, matches e mensagens.
-- `src/services/localAuth.ts` — conta local: hash da senha com salt
-  (expo-crypto) e sessão no SecureStore. Sem backend na Fase 1.
-- `src/services/photoService.ts` — seleção, tratamento e persistência
-  das fotos do perfil no aparelho.
-- `src/theme/` — design system (cores, espaçamento, raio, tipografia).
+```
+telas → src/store → src/data (KokoroApi) ┬ supabaseApi → funções no Postgres
+                                         └ demoApi → armazenamento local
+```
 
-Na Fase 2, `localAuth` e os perfis de demonstração
-(`src/features/app/demoProfiles.ts`) são substituídos pelo backend;
-as telas consomem a mesma store.
+- **Regras no banco.** O app nunca escreve em tabelas: chama funções que
+  identificam a pessoa por `auth.uid()` e fazem tudo em uma transação. É o
+  que impede matches duplicados, mesmo com curtidas simultâneas.
+- **Conta** (`store/account.ts`): decide se a pessoa vê o início, o
+  cadastro, o app ou o aviso de suspensão.
+- **Caixa de entrada** (`store/inbox.ts`): conversas, curtidas e avisos em
+  um lugar só, atualizados pelo tempo real.
+- **Fila de Descobrir** (`features/app/Deck.tsx`): a escolha aparece na hora
+  e segue para o servidor; se falhar, o card volta.
+- **Mensagens:** o id nasce no aparelho, então reenviar não duplica.
+- **Computador** (1000 px ou mais): barra lateral com conversas no lugar das
+  abas.

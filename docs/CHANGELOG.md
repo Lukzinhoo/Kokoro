@@ -1,5 +1,17 @@
 # Changelog
 
+## Plataforma completa
+
+- Servidor no Supabase: contas, perfis, curtidas, matches, mensagens,
+  avisos, bloqueios, denúncias e moderação.
+- Explorar, Curtidas, Notificações, Configurações e barra lateral.
+- Supercurtida, tema claro/escuro, busca de conversas, reações, respostas,
+  imagens, leitura e digitação.
+- Recuperação de senha, cópia dos dados e exclusão de conta.
+- Correções: o cadastro com servidor criava duas contas e não salvava a
+  senha; o campo “gênero” guardava a orientação sexual.
+- Botões de Google, Apple e Facebook removidos até funcionarem.
+
 ## Carrossel de fotos
 
 - Perfil: deslize, toque ou use as setas para ver todas as suas fotos.

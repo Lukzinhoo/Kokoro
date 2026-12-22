@@ -1,0 +1,21 @@
+# Antes de abrir ao público
+
+- [ ] Projeto Supabase criado e migrações aplicadas (README)
+- [ ] SMTP próprio, com SPF, DKIM e DMARC no domínio
+- [ ] CAPTCHA em *Authentication → Attack Protection* (exige adicionar o
+      desafio ao cadastro)
+- [ ] Backups: diários no plano Pro; no gratuito, exporte com
+      `npx supabase db dump`
+- [ ] Alertas de erro e de uso no Supabase e no Vercel
+- [ ] Termos e política revisados por advogado, com responsável e canal de
+      contato; depois, atualize `src/domain/legal.ts` e a versão
+- [ ] Pelo menos uma pessoa na moderação, com rotina diária
+- [ ] Teste em aparelhos Android e iPhone reais
+- [ ] Decidir sobre verificação de idade por documento
+
+## Voltar atrás
+
+O app volta pelo Vercel, em *Deployments → Promote to Production*. Sem as
+variáveis do Supabase ele volta ao modo demonstração. Migrações novas devem
+ser arquivos novos em `supabase/migrations`; `rollback/desfazer_tudo.sql`
+apaga todos os dados.

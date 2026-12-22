@@ -12,12 +12,16 @@ export function SakuraBackground({
 }: SakuraBackgroundProps) {
   return (
     <View style={styles.container}>
-      <Image
-        source={require('../../../assets/images/backgrounds/sakura-wine.webp')}
-        style={StyleSheet.absoluteFill}
-        contentFit="cover"
-        contentPosition="center"
-      />
+      {/* Decorativa: leitores de tela a ignoram. */}
+      <View style={StyleSheet.absoluteFill} aria-hidden>
+        <Image
+          source={require('../../../assets/images/backgrounds/sakura-wine.webp')}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          priority="high"
+          contentPosition="center"
+        />
+      </View>
 
       <LinearGradient
         colors={[

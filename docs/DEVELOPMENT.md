@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-- Node.js 20+ (testes usam o runner nativo do Node 22+)
+- Node.js 22+
 - Expo Go no celular ou emulador Android/simulador iOS
 
 ## Comandos
@@ -24,5 +24,7 @@ npm test            # testes da lógica pura (node --test)
 - Rotas em `app/`; componentes e regras fora das rotas, em `src/`.
 - Novas dependências com `npx expo install <pacote>` (versões
   compatíveis com o SDK); veja `AGENTS.md`.
-- O cadastro em desenvolvimento usa SMS simulado: código `123456`.
+- Sem as variáveis do Supabase o app roda como demonstração: código `123456`.
+- Mudança no banco é sempre uma migração nova, com teste em
+  `tests/integration`.
 - Antes de entregar: `npm run typecheck`, `npm run lint` e `npm test`.

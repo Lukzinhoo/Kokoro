@@ -1,19 +1,29 @@
-# Dados
+# Banco de dados
 
-## Fase 1 — armazenamento local
+Definido em `supabase/migrations`, para Postgres 15 ou mais novo.
 
-| Onde | O quê |
+| Tabela | Conteúdo |
 | --- | --- |
-| SecureStore | Credenciais locais (e-mail, celular, salt e hash da senha) e sessão ativa |
-| AsyncStorage (`kokoro-state-v1`) | Perfil, e-mail da sessão, curtidas, passes, matches e mensagens |
-| Pasta de documentos | Fotos do perfil (`profile-photos/`) |
+| `profiles` | Perfil, campos ocultos e situação da conta |
+| `photos` | Caminho, ordem e revisão das fotos |
+| `settings` | Preferências de descoberta, leitura e avisos |
+| `locations` | Posição arredondada (~1 km) |
+| `consents` | Aceite dos termos, com versão e data |
+| `swipes` | Uma escolha por par (chave `actor, target`) |
+| `matches` | Um por par (`user_a < user_b`, único) |
+| `messages`, `message_reactions`, `match_reads` | Conversa |
+| `blocks`, `reports`, `notifications` | Segurança e avisos |
+| `private.staff`, `private.audit_log`, `private.rate_events` | Equipe, registro e limites |
 
-Uma conta local por aparelho: cadastrar de novo substitui a conta e
-o perfil anteriores. Apagar a conta (aba Perfil) remove credenciais,
-sessão, perfil e interações.
+O esquema `private` não é exposto pela API.
 
-## Fase 2 — banco no servidor
+## Desempenho
 
-Modelagem prevista: usuários, perfis, fotos, preferências,
-curtidas/passes, matches, mensagens, denúncias e bloqueios,
-com regras de acesso por usuário (ex.: RLS no Supabase).
+Com 5 mil perfis compatíveis, `discover` e `explore` responderam em cerca de
+0,1 a 0,15 s no ambiente de teste. A pontuação considera as 300 pessoas mais
+ativas entre as que combinam.
+
+## Demonstração
+
+Sem servidor, tudo fica no aparelho: credenciais no SecureStore e o resto em
+`kokoro-state-v1`, que migra sozinho os dados de versões antigas.

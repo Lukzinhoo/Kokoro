@@ -25,6 +25,8 @@ create table public.profiles (
   genres text[] not null default '{}' check (cardinality(genres) <= 12),
   animes jsonb not null default '[]'
     check (jsonb_typeof(animes) = 'array' and jsonb_array_length(animes) <= 12),
+  -- Títulos normalizados, mantidos pelo gatilho, para comparar gostos rápido.
+  anime_keys text[] not null default '{}',
   exercise text not null default '' check (char_length(exercise) <= 20),
   drinking text not null default '' check (char_length(drinking) <= 20),
   smoking text not null default '' check (char_length(smoking) <= 20),
@@ -44,7 +46,12 @@ create index profiles_discovery on public.profiles (gender, birth_date)
   where status = 'active' and completed_at is not null;
 
 -- current_date não pode ser usado em CHECK; a regra de idade é um gatilho.
-create function private.enforce_adult() returns trigger
+create function private.anime_key(title text) returns text
+language sql immutable as $$
+  select trim(regexp_replace(lower(title), '[^a-z0-9]+', ' ', 'g'));
+$$;
+
+create function private.check_profile() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   if new.birth_date > (current_date - interval '18 years')::date then
@@ -58,10 +65,12 @@ begin
     raise exception 'birth_date_locked' using errcode = 'P0001';
   end if;
   new.updated_at := now();
+  new.anime_keys := array(select distinct private.anime_key(a ->> 'title')
+    from jsonb_array_elements(new.animes) a);
   return new;
 end $$;
-create trigger profiles_adult before insert or update on public.profiles
-  for each row execute function private.enforce_adult();
+create trigger profiles_check before insert or update on public.profiles
+  for each row execute function private.check_profile();
 
 create table public.photos (
   id uuid primary key default gen_random_uuid(),

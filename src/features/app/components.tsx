@@ -127,6 +127,7 @@ export function IconButton({
   size = 24,
   badge = 0,
   disabled = false,
+  fluid = false,
   onPress,
 }: {
   icon: IconName;
@@ -134,6 +135,8 @@ export function IconButton({
   color?: string;
   size?: number;
   badge?: number;
+  /** Divide a largura com os vizinhos em vez de ocupar 44 px. */
+  fluid?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -149,6 +152,7 @@ export function IconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.iconButton,
+        fluid && styles.iconButtonFluid,
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
@@ -675,6 +679,7 @@ export function Skeleton({
 
   return (
     <Animated.View
+      accessibilityRole="progressbar"
       accessibilityLabel="Carregando"
       style={{
         height,
@@ -816,6 +821,7 @@ const useStyles = makeStyles((c) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  iconButtonFluid: { flex: 1, width: 'auto' },
   count: {
     minWidth: 20,
     height: 20,
