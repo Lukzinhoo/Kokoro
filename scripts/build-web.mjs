@@ -1,7 +1,8 @@
 /**
- * Build do Vercel. Sem banco ligado, gera a demonstração. Se um dia houver
- * um Supabase ligado ao projeto, usa as chaves dele, instala ou atualiza as
- * tabelas e gera o app com servidor.
+ * Build do Vercel. O padrão é a demonstração, mesmo que haja um banco ligado
+ * ao projeto. Com KOKORO_BANCO=supabase nas variáveis do Vercel, usa as
+ * chaves do Supabase ligado, instala ou atualiza as tabelas e gera o app com
+ * servidor.
  *
  * Para usar o banco que vem no código, veja `npm run local`.
  */
@@ -14,6 +15,9 @@ import { migrate } from './migrate.mjs';
  * escolher um ao ligar o banco (STORAGE_SUPABASE_URL, por exemplo).
  */
 function env(...names) {
+  if (process.env.KOKORO_BANCO !== 'supabase') {
+    return '';
+  }
   const filled = Object.keys(process.env)
     .filter((name) => process.env[name]?.trim())
     .sort();
@@ -60,7 +64,7 @@ function isSecret(value) {
   }
 }
 
-if (Boolean(url) !== Boolean(key)) {
+if (process.env.KOKORO_BANCO === 'supabase' && !(url && key)) {
   stop('falta a URL ou a chave pública do Supabase.');
 }
 if (key && isSecret(key)) {

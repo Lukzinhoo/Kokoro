@@ -74,7 +74,8 @@ o site publicado.
 
 1. No projeto do Vercel, abra **Storage → Create Database → Supabase**,
    escolha o plano **Free** e ligue ao projeto, em *Production* e *Preview*.
-2. Publique de novo (*Deployments → Redeploy*). O build
+2. Em *Settings → Environment Variables*, crie `KOKORO_BANCO` com o valor
+   `supabase` e publique de novo (*Deployments → Redeploy*). O build
    (`scripts/build-web.mjs`) lê as chaves que o Vercel criou e instala o
    banco sozinho. Nas próximas vezes, aplica só o que for novo, e apenas na
    publicação da `main`.
@@ -108,9 +109,9 @@ Antes de abrir ao público, veja [`docs/PRODUCAO.md`](docs/PRODUCAO.md).
 
 ## Publicar na web (Vercel)
 
-O `vercel.json` já traz build, rotas, cache e cabeçalhos de segurança. Sem
-banco ligado, o site publicado é a demonstração. A publicação automática da
-`main` está **desligada**: para ligar, apague o bloco `git` do `vercel.json`.
+O `vercel.json` já traz build, rotas, cache e cabeçalhos de segurança. Cada
+envio para a `main` publica uma versão nova. O site publicado é a
+demonstração, a menos que o servidor (seção opcional acima) esteja ligado.
 
 ## Qualidade
 
