@@ -26,6 +26,7 @@ import Svg, {
 import {
   useReducedMotion,
 } from 'react-native-reanimated';
+import { USE_NATIVE_DRIVER } from '../../../services/animation';
 
 // ==========================================
 // TIPOS
@@ -89,14 +90,14 @@ function Reveal({
         toValue: 1,
         duration: 420,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
 
       Animated.timing(translateY, {
         toValue: 0,
         duration: 420,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]);
 

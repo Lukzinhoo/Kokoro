@@ -24,6 +24,7 @@ import { KokoroSymbol } from '../../components/branding/KokoroLogo';
 
 import { LoginForm } from './LoginForm';
 import { useAccount } from '../../store/account';
+import { USE_NATIVE_DRIVER } from '../../services/animation';
 
 const LETTERS = ['k', 'o', 'k', 'o', 'r', 'o'];
 
@@ -78,7 +79,7 @@ export function WelcomeScreen() {
       toValue: 0,
       duration: 180,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start(({ finished }) => {
       if (!finished) {
         panelOpacity.setValue(1);
@@ -92,7 +93,7 @@ export function WelcomeScreen() {
         toValue: 1,
         duration: 320,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }).start(() => {
         switching.current = false;
       });
@@ -120,7 +121,7 @@ export function WelcomeScreen() {
         toValue: 1,
         duration,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       });
 
     const animation = Animated.sequence([

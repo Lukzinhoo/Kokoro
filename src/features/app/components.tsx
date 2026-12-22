@@ -27,6 +27,7 @@ import {
   makeStyles,
   useColors,
 } from '../../theme';
+import { USE_NATIVE_DRIVER } from '../../services/animation';
 
 /** A partir daqui o app usa barra lateral em vez de abas. */
 export const DESKTOP_WIDTH = 1000;
@@ -668,7 +669,7 @@ export function Skeleton({
           Animated.timing(opacity, {
             toValue,
             duration: 700,
-            useNativeDriver: true,
+            useNativeDriver: USE_NATIVE_DRIVER,
           }),
         ),
       ),

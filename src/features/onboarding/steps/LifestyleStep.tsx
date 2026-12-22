@@ -25,6 +25,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import type {
   UniversePreferences,
 } from './UniverseBuilderStep';
+import { USE_NATIVE_DRIVER } from '../../../services/animation';
 
 type LifestyleField =
   | 'exercise'
@@ -221,13 +222,13 @@ export function LifestyleStep({
         toValue: 1,
         duration: 350,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(translateY, {
         toValue: 0,
         duration: 350,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]);
 
