@@ -16,6 +16,8 @@ const MESSAGES: Record<string, string> = {
   invalid_credentials: 'E-mail ou senha incorretos.',
   email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
   otp_expired: 'Código incorreto ou expirado. Peça um novo.',
+  email_address_not_authorized:
+    'O envio de e-mails do Kokoro ainda está em teste e não aceita este endereço.',
   weak_password:
     'Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo.',
   same_password: 'A nova senha precisa ser diferente da atual.',

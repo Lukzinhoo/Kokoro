@@ -44,7 +44,7 @@ export function ResetPassword({
         await api.requestPasswordReset(target);
         setSent(true);
         // Não revela se o e-mail tem conta.
-        setMessage('Se houver uma conta com este e-mail, o código chega em instantes.');
+        setMessage('Se houver uma conta com este e-mail, a mensagem chega em instantes. Digite o código ou toque no link que veio nela.');
       }
     } catch (error) {
       setMessage(messageOf(error));
@@ -113,7 +113,7 @@ export function ResetPassword({
         ]}
       >
         <Text style={styles.buttonText}>
-          {busy ? 'Aguarde…' : sent ? 'Salvar nova senha' : 'Enviar código'}
+          {busy ? 'Aguarde…' : sent ? 'Salvar nova senha' : 'Enviar e-mail'}
         </Text>
       </Pressable>
       <Pressable

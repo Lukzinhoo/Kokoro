@@ -10,10 +10,10 @@ busca real de animes na [AniList](https://anilist.co) durante o cadastro.
 
 | | Demonstração | Servidor |
 | --- | --- | --- |
-| Quando | sem as variáveis do Supabase | com `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` |
+| Quando | sem banco ligado | com o banco ligado |
 | Pessoas | 36 perfis fictícios, sempre rotulados | só contas reais |
 | Dados | neste aparelho ou navegador | Postgres, com regras de acesso |
-| Códigos | `123456` | enviados por e-mail |
+| Confirmação | código `123456` | por e-mail |
 
 As telas são as mesmas: as duas implementações seguem a interface de
 `src/data/types.ts`.
@@ -27,32 +27,39 @@ npm install
 npm run web        # ou: npm start, npm run android, npm run ios
 ```
 
-## Ligar o servidor (Supabase)
+## Ligar o servidor (Supabase pelo Vercel)
 
-1. Crie um projeto em [supabase.com](https://supabase.com) e instale a
-   [CLI](https://supabase.com/docs/guides/local-development/cli/getting-started).
-2. Na pasta do projeto, envie o banco (tabelas, regras, tempo real e fotos):
-
-   ```bash
-   npx supabase link --project-ref SEU_PROJETO
-   npx supabase db push
-   ```
-
-3. Em *Authentication → Email Templates*, use os modelos de
-   `supabase/templates` em **Confirm signup** e **Reset password**. O app
-   confirma por código, então o e-mail precisa mostrar `{{ .Token }}`.
-4. Em *Authentication*, deixe a confirmação de e-mail ligada, senha mínima
-   de 8 caracteres com maiúscula, minúscula, número e símbolo, e configure
-   um SMTP próprio (o envio padrão é limitado a poucos e-mails por hora).
-5. No Vercel, em *Settings → Environment Variables*, cadastre as duas
-   variáveis do `.env.example` e publique de novo. **Nunca** use a
-   `service_role` no app.
-6. Para dar acesso à moderação (`/admin`), rode no *SQL Editor*:
+1. No projeto do Vercel, abra **Storage → Create Database → Supabase**,
+   escolha o plano **Free** e ligue ao projeto, em *Production* e *Preview*.
+2. Publique de novo (*Deployments → Redeploy*). O build
+   (`scripts/build-web.mjs`) lê as chaves que o Vercel criou e instala o
+   banco sozinho. Nas próximas vezes, aplica só o que for novo, e apenas na
+   publicação da `main`.
+3. No Supabase, em *Authentication → URL Configuration*, ponha o endereço do
+   site em **Site URL**, para os links de e-mail voltarem ao lugar certo.
+4. Em *Authentication → Providers → Email*, deixe a confirmação ligada e a
+   senha mínima em 8 caracteres.
+5. Para dar acesso à moderação (`/admin`), rode no *SQL Editor*:
 
    ```sql
    insert into private.staff (user_id)
    select id from auth.users where email = 'pessoa@exemplo.com';
    ```
+
+### E-mails
+
+O envio incluído no Supabase é só para testes: poucas mensagens por hora e
+**apenas para quem é da equipe do projeto**. Para aceitar outras pessoas,
+configure um SMTP próprio em *Authentication → Emails → SMTP Settings*.
+
+O texto padrão traz um link, que o app aceita. Com SMTP próprio dá para usar
+os modelos de `supabase/templates`, que mostram um código de 6 dígitos.
+
+### Sem o Vercel
+
+Defina `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` (só a
+chave pública, nunca a secreta) e envie o banco com
+`npx supabase link` e `npx supabase db push`.
 
 Antes de abrir ao público, veja [`docs/PRODUCAO.md`](docs/PRODUCAO.md).
 
@@ -70,9 +77,10 @@ npm test                 # regras puras
 npm run test:backend     # banco e permissões, contra um Supabase local
 npm run test:e2e         # app inteiro no navegador, modo demonstração
 npm run test:e2e:live    # duas pessoas reais, contra um Supabase local
+npm run test:e2e:links   # confirmação e nova senha por link
 ```
 
-Os dois últimos usam o pacote `playwright`. As variáveis de cada um estão
+Os três últimos usam o pacote `playwright`. As variáveis de cada um estão
 no começo dos arquivos em `tests/`.
 
 ## Estrutura

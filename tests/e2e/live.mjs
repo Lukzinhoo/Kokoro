@@ -170,7 +170,7 @@ try {
   await ana.getByText('Entrar', { exact: true }).click();
   await ana.getByText('Esqueci minha senha').click();
   await ana.getByLabel('E-mail da conta').fill(people.ana.email);
-  await ana.getByText('Enviar código').click();
+  await ana.getByText('Enviar e-mail').click();
   await ana.getByLabel('Código recebido').fill(await codeFor(people.ana.email));
   await ana.getByLabel('Nova senha', { exact: true }).fill('Outra!2345');
   await ana.getByText('Salvar nova senha').click();

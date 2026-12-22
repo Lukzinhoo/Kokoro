@@ -10,7 +10,7 @@ import {
   type ConnectionPreferences,
 } from './steps/ConnectionBuilderStep';
 
-import { useRef, type ComponentRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import { useState } from 'react';
 
 import {
@@ -131,6 +131,28 @@ export function RegisterScreen({
     gender: (saved?.gender ?? '') as ProfileBasics['gender'],
     showGender: !saved?.hiddenFields.includes('gender'),
   });
+
+  /** Só na memória, para entrar depois que o link do e-mail for aberto. */
+  const password = useRef('');
+
+  function startProfile() {
+    password.current = '';
+    setAccountReady(true);
+    setEmailCodeSent(false);
+    goTo(5);
+  }
+
+  // O link aberto em outra aba deste navegador já inicia a sessão aqui.
+  const sessionStarted = useAccount((state) => state.status === 'onboarding');
+  const startRef = useRef(startProfile);
+  useEffect(() => {
+    startRef.current = startProfile;
+  });
+  useEffect(() => {
+    if (sessionStarted && emailCodeSent) {
+      startRef.current();
+    }
+  }, [sessionStarted, emailCodeSent]);
 
   /** Antes deste passo não há volta: a conta já existe. */
   const firstStep = accountReady ? 5 : 1;
@@ -306,16 +328,23 @@ export function RegisterScreen({
                 }}
                 onVerify={async (code) => {
                   await api.confirmSignUp(email, code);
-                  setAccountReady(true);
-                  setEmailCodeSent(false);
-                  goTo(5);
+                  startProfile();
                 }}
+                onLinkOpened={
+                  api.mode === 'live'
+                    ? async () => {
+                        await api.signIn(email, password.current);
+                        startProfile();
+                      }
+                    : undefined
+                }
                 onResend={() => api.resendCode(email)}
               />
             ) : step === 4 ? (
               <EmailStep
                 onContinue={async (nextEmail, nextPassword) => {
                   await api.signUp(nextEmail, nextPassword);
+                  password.current = nextPassword;
                   setEmail(nextEmail);
                   setMessage('');
                   setEmailCodeSent(true);

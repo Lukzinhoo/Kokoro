@@ -17,7 +17,9 @@ export function getSupabase(): SupabaseClient | null {
         storage: AsyncStorage,
         autoRefreshToken: true,
         persistSession: true,
-        // O app confirma por código; nenhum token chega pela URL.
+        // Links de e-mail só valem no navegador que os pediu (PKCE) e são
+        // tratados pela tela /confirm.
+        flowType: 'pkce',
         detectSessionInUrl: false,
       },
     });

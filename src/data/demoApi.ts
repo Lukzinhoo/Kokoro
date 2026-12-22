@@ -267,6 +267,8 @@ export function createDemoApi(): KokoroApi {
     async signIn(email, password) {
       emitSession(await login(email, password));
     },
+    openLink: unsupported,
+    setPassword: unsupported,
     requestPasswordReset: () =>
       Promise.reject<never>(
         new AppError(

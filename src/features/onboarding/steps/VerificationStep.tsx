@@ -18,6 +18,8 @@ interface VerificationStepProps {
   onVerify: (code: string) => Promise<void>;
   onResend: () => Promise<void>;
   onChangePhone: () => void;
+  /** O e-mail também traz um link; este botão segue depois dele. */
+  onLinkOpened?: () => Promise<void>;
 }
 
 const CODE_LENGTH = 6;
@@ -40,6 +42,7 @@ export function VerificationStep({
   onVerify,
   onResend,
   onChangePhone,
+  onLinkOpened,
 }: VerificationStepProps) {
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -147,6 +150,27 @@ export function VerificationStep({
     remaining % 60
   ).padStart(2, '0');
 
+  async function handleLink() {
+    if (!onLinkOpened || busy.current) {
+      return;
+    }
+    busy.current = true;
+    setLoading(true);
+    setMessage('');
+    try {
+      await onLinkOpened();
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível continuar.'
+      );
+    } finally {
+      busy.current = false;
+      setLoading(false);
+    }
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.securityIcon}>
@@ -170,7 +194,7 @@ export function VerificationStep({
       </Text>
 
       <Text style={styles.description}>
-        {channel === 'email' ? 'Informe o código de 6 dígitos enviado para seu e-mail.' : 'Informe o código de 6 dígitos para verificar seu celular.'}
+        {channel === 'email' ? onLinkOpened ? 'Enviamos uma mensagem para você. Digite o código de 6 dígitos ou toque no link que veio nela.' : 'Informe o código de 6 dígitos enviado para seu e-mail.' : 'Informe o código de 6 dígitos para verificar seu celular.'}
       </Text>
 
       <Text style={styles.phone}>
@@ -279,7 +303,7 @@ export function VerificationStep({
       </View>
 
       <Text style={styles.resendDescription}>
-        {'N\u00e3o recebeu o c\u00f3digo?'}
+        {channel === 'email' ? 'Não recebeu o e-mail? Confira também o spam.' : 'Não recebeu o código?'}
       </Text>
 
       {remaining > 0 ? (
@@ -297,6 +321,17 @@ export function VerificationStep({
               ? 'Reenviando...'
               : 'Reenviar código'}
           </Text>
+        </Pressable>
+      )}
+
+      {onLinkOpened && (
+        <Pressable
+          accessibilityRole="button"
+          disabled={loading || resending}
+          onPress={handleLink}
+          style={styles.resendButton}
+        >
+          <Text style={styles.resendText}>Já toquei no link do e-mail</Text>
         </Pressable>
       )}
 

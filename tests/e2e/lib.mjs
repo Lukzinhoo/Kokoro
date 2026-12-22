@@ -100,8 +100,12 @@ export async function register(page, url, person, readCode) {
   await page.getByLabel('Confirmar senha').fill(person.password);
   await next(page);
   await page.getByLabel('Código de verificação').waitFor();
-  await page.getByLabel('Código de verificação').fill(await readCode());
-  await page.getByText('Confirmar código').click();
+  const code = await readCode();
+  // Sem código, quem chamou confirmou pelo link do e-mail.
+  if (code) {
+    await page.getByLabel('Código de verificação').fill(code);
+    await page.getByText('Confirmar código').click();
+  }
   await step(5);
   for (const box of await page.getByRole('checkbox').all()) await box.click();
   await page.getByText('Concordar e continuar').click();

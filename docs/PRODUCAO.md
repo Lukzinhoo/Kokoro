@@ -1,7 +1,7 @@
 # Antes de abrir ao público
 
-- [ ] Projeto Supabase criado e migrações aplicadas (README)
-- [ ] SMTP próprio, com SPF, DKIM e DMARC no domínio
+- [ ] Banco criado pelo Vercel e *Site URL* preenchida (README)
+- [ ] SMTP próprio (sem ele, só a equipe recebe e-mails), com SPF, DKIM e DMARC no domínio
 - [ ] CAPTCHA em *Authentication → Attack Protection* (exige adicionar o
       desafio ao cadastro)
 - [ ] Backups: diários no plano Pro; no gratuito, exporte com

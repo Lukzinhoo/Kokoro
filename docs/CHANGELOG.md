@@ -8,6 +8,8 @@
 - Supercurtida, tema claro/escuro, busca de conversas, reações, respostas,
   imagens, leitura e digitação.
 - Recuperação de senha, cópia dos dados e exclusão de conta.
+- Banco criado pelo Vercel é instalado sozinho no build.
+- E-mails aceitam código ou link de confirmação.
 - Correções: o cadastro com servidor criava duas contas e não salvava a
   senha; o campo “gênero” guardava a orientação sexual.
 - Botões de Google, Apple e Facebook removidos até funcionarem.

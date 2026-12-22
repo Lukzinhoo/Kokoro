@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import * as Crypto from 'expo-crypto';
+import { Platform } from 'react-native';
 
 import { TERMS_VERSION } from '../domain/legal';
 import { AppError, toAppError } from './errors';
@@ -56,6 +57,13 @@ interface MessageRow {
   at: string;
   deleted: boolean;
   reactions: Reaction[];
+}
+
+/** Para onde o link do e-mail volta. No celular, vale o endereço padrão. */
+function linkTo(kind: 'signup' | 'recovery'): string | undefined {
+  return Platform.OS === 'web'
+    ? `${window.location.origin}/confirm?kind=${kind}`
+    : undefined;
 }
 
 export function createSupabaseApi(db: SupabaseClient): KokoroApi {
@@ -197,19 +205,42 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
     },
 
     async signUp(email, password) {
-      await auth(db.auth.signUp({ email, password }));
+      await auth(
+        db.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: linkTo('signup') },
+        }),
+      );
     },
     async confirmSignUp(email, code) {
       await auth(db.auth.verifyOtp({ email, token: code, type: 'email' }));
     },
     async resendCode(email) {
-      await auth(db.auth.resend({ type: 'signup', email }));
+      await auth(
+        db.auth.resend({
+          type: 'signup',
+          email,
+          options: { emailRedirectTo: linkTo('signup') },
+        }),
+      );
     },
     async signIn(email, password) {
       await auth(db.auth.signInWithPassword({ email, password }));
     },
     async requestPasswordReset(email) {
-      await auth(db.auth.resetPasswordForEmail(email));
+      await auth(
+        db.auth.resetPasswordForEmail(email, {
+          redirectTo: linkTo('recovery'),
+        }),
+      );
+    },
+    async openLink(code) {
+      await auth(db.auth.exchangeCodeForSession(code));
+    },
+    async setPassword(password) {
+      await auth(db.auth.updateUser({ password }));
+      await auth(db.auth.signOut({ scope: 'others' }));
     },
     async resetPassword(email, code, password) {
       await auth(db.auth.verifyOtp({ email, token: code, type: 'recovery' }));

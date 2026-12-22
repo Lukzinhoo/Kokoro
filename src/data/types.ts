@@ -209,6 +209,10 @@ export interface KokoroApi {
   confirmSignUp(email: string, code: string): Promise<void>;
   resendCode(email: string): Promise<void>;
   signIn(email: string, password: string): Promise<void>;
+  /** Conclui um link recebido por e-mail e inicia a sessão. */
+  openLink(code: string): Promise<void>;
+  /** Define a senha de quem acabou de abrir o link de recuperação. */
+  setPassword(password: string): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
   resetPassword(email: string, code: string, password: string): Promise<void>;
   changePassword(current: string, next: string): Promise<void>;
