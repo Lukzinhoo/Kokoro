@@ -29,6 +29,8 @@ interface KokoroState {
   passes: string[];
   matches: Match[];
   messages: Record<string, ChatMessage[]>;
+  /** Última escolha que ainda dá para desfazer (match não volta atrás). */
+  undoId: string | null;
 
   setHydrated: () => void;
   completeRegistration: (profile: UserProfile, email: string) => void;
@@ -37,6 +39,7 @@ interface KokoroState {
   /** Retorna true quando a curtida gerou match simulado. */
   likeProfile: (profileId: string) => boolean;
   passProfile: (profileId: string) => void;
+  undoLast: () => void;
   sendMessage: (profileId: string, text: string) => void;
   receiveDemoReply: (profileId: string) => void;
   resetDemoInteractions: () => void;
@@ -54,6 +57,7 @@ const EMPTY_INTERACTIONS = {
   passes: [] as string[],
   matches: [] as Match[],
   messages: {} as Record<string, ChatMessage[]>,
+  undoId: null as string | null,
 };
 
 /**
@@ -106,6 +110,7 @@ export const useKokoroStore = create<KokoroState>()(
         const isMatch = demo?.likesYouBack ?? false;
 
         set({
+          undoId: isMatch ? null : profileId,
           likes: [...state.likes, profileId],
           passes: state.passes.filter((id) => id !== profileId),
           matches: isMatch
@@ -141,7 +146,22 @@ export const useKokoroStore = create<KokoroState>()(
         if (state.passes.includes(profileId)) {
           return;
         }
-        set({ passes: [...state.passes, profileId] });
+        set({
+          passes: [...state.passes, profileId],
+          undoId: profileId,
+        });
+      },
+
+      undoLast: () => {
+        const { undoId, likes, passes } = get();
+        if (undoId === null) {
+          return;
+        }
+        set({
+          undoId: null,
+          likes: likes.filter((id) => id !== undoId),
+          passes: passes.filter((id) => id !== undoId),
+        });
       },
 
       sendMessage: (profileId, text) => {

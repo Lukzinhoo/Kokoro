@@ -10,17 +10,17 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { useKokoroStore, type ChatMessage } from '../../store/useKokoroStore';
-import { SakuraBackground } from '../../components/layout/SakuraBackground';
+import { Icon } from '../../components/icons/Icon';
 import { demoProfileById } from './demoProfiles';
 import {
+  AppScreen,
+  BRAND_GRADIENT,
   DemoAvatar,
-  DemoBadge,
   EmptyState,
   palette,
-  serif,
 } from './components';
 
 const NO_MESSAGES: ChatMessage[] = [];
@@ -69,17 +69,15 @@ export function ChatScreen({ matchId }: { matchId: string }) {
 
   if (!demo || !isMatch) {
     return (
-      <SakuraBackground>
-        <SafeAreaView style={styles.safeArea}>
+      <AppScreen>
           <EmptyState
-            symbol="🌸"
+            icon="chat"
             title="Conversa não encontrada"
             description="Este match não existe (ou a demonstração foi reiniciada). Volte para os seus matches."
             actionLabel="Ver matches"
             onAction={() => router.replace('/(app)/matches')}
           />
-        </SafeAreaView>
-      </SakuraBackground>
+      </AppScreen>
     );
   }
 
@@ -104,8 +102,7 @@ export function ChatScreen({ matchId }: { matchId: string }) {
   }
 
   return (
-    <SakuraBackground>
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <AppScreen maxWidth={720} edges={['top', 'bottom']}>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -125,10 +122,10 @@ export function ChatScreen({ matchId }: { matchId: string }) {
                 }}
                 style={styles.backButton}
               >
-                <Text style={styles.backText}>‹</Text>
+                <Icon name="back" size={28} color={palette.accent} strokeWidth={2.6} />
               </Pressable>
 
-              <DemoAvatar demo={demo} size={48} />
+              <DemoAvatar demo={demo} size={44} />
 
               <View style={styles.headerBody}>
                 <Text style={styles.headerName}>
@@ -140,8 +137,6 @@ export function ChatScreen({ matchId }: { matchId: string }) {
                     : 'Conversa simulada • perfil fictício'}
                 </Text>
               </View>
-
-              <DemoBadge compact />
             </View>
 
             <FlatList
@@ -159,6 +154,14 @@ export function ChatScreen({ matchId }: { matchId: string }) {
                       : styles.bubbleDemo,
                   ]}
                 >
+                  {item.from === 'me' && (
+                    <LinearGradient
+                      colors={[...BRAND_GRADIENT]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                  )}
                   <Text
                     style={[
                       styles.bubbleText,
@@ -223,98 +226,62 @@ export function ChatScreen({ matchId }: { matchId: string }) {
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.sendText}>Enviar</Text>
+                <Icon name="send" size={22} strokeWidth={2.8} />
               </Pressable>
             </View>
           </View>
         </KeyboardAvoidingView>
-      </SafeAreaView>
-    </SakuraBackground>
+      </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
   flex: { flex: 1 },
-  container: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-    paddingHorizontal: 18,
-  },
+  container: { flex: 1, paddingHorizontal: 14 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
+    gap: 10,
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(229,220,235,0.16)',
+    borderBottomColor: palette.border,
   },
   backButton: {
-    width: 40,
+    width: 36,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backText: {
-    color: palette.goldLight,
-    fontSize: 36,
-    lineHeight: 38,
-  },
-  headerBody: {
-    flex: 1,
-    minWidth: 0,
-  },
-  headerName: {
-    color: palette.text,
-    fontFamily: serif,
-    fontSize: 21,
-  },
-  headerStatus: {
-    color: palette.muted,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  messages: {
-    paddingVertical: 18,
-    gap: 10,
-  },
+  headerBody: { flex: 1, minWidth: 0 },
+  headerName: { color: palette.text, fontSize: 18, fontWeight: '700' },
+  headerStatus: { color: palette.muted, fontSize: 13, marginTop: 1 },
+  messages: { paddingVertical: 18, gap: 8 },
   bubble: {
-    maxWidth: '82%',
+    maxWidth: '80%',
     borderRadius: 20,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
+    overflow: 'hidden',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
   },
   bubbleMine: {
     alignSelf: 'flex-end',
-    backgroundColor: palette.sakura,
-    borderBottomRightRadius: 6,
+    backgroundColor: palette.accentStrong,
+    borderBottomRightRadius: 5,
   },
   bubbleDemo: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(45,32,64,0.92)',
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderBottomLeftRadius: 6,
+    backgroundColor: palette.surfaceHigh,
+    borderBottomLeftRadius: 5,
   },
-  bubbleText: {
-    color: palette.text,
-    fontSize: 15,
-    lineHeight: 21,
-  },
-  bubbleTextMine: {
-    color: palette.dark,
-  },
+  bubbleText: { color: palette.text, fontSize: 16, lineHeight: 22 },
+  bubbleTextMine: { color: palette.text },
   bubbleTime: {
     color: palette.muted,
-    fontSize: 10,
+    fontSize: 11,
     alignSelf: 'flex-end',
-    marginTop: 4,
+    marginTop: 2,
   },
-  bubbleTimeMine: {
-    color: 'rgba(40,22,46,0.65)',
-  },
+  bubbleTimeMine: { color: 'rgba(255,255,255,0.85)' },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -323,35 +290,24 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    minHeight: 50,
-    maxHeight: 120,
+    height: 48,
     borderWidth: 1,
     borderColor: palette.border,
-    backgroundColor: 'rgba(25,10,45,0.65)',
-    borderRadius: 25,
+    backgroundColor: palette.surface,
+    borderRadius: 24,
     color: palette.text,
-    fontSize: 15,
+    fontSize: 16,
     paddingHorizontal: 18,
-    paddingVertical: 13,
+    paddingVertical: 12,
   },
   sendButton: {
-    minHeight: 50,
-    borderRadius: 25,
-    backgroundColor: palette.sakura,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: palette.accentStrong,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
   },
-  sendDisabled: {
-    opacity: 0.45,
-  },
-  sendText: {
-    color: palette.dark,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.97 }],
-  },
+  sendDisabled: { backgroundColor: palette.surfaceHigh, opacity: 0.6 },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.95 }] },
 });

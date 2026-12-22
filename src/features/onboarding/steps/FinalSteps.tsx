@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -29,13 +28,6 @@ import {
   type LocalProfilePhoto,
   type PhotoSource,
 } from '../../../services/photoService';
-
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
 
 function ChapterHeader({
   title,
@@ -77,7 +69,7 @@ function ContinueButton({
       ]}
     >
       {busy ? (
-        <ActivityIndicator color="#28162E" />
+        <ActivityIndicator color="#FFFFFF" />
       ) : (
         <Text style={styles.continueText}>{label}</Text>
       )}
@@ -422,16 +414,16 @@ export function ProfileCreatedStep({
 
 const styles = StyleSheet.create({
   chapter: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 10,
     letterSpacing: 2,
     textAlign: 'center',
     marginBottom: 10,
   },
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 42,
     textAlign: 'center',
   },
@@ -458,13 +450,13 @@ const styles = StyleSheet.create({
   photoEmpty: {
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: 'rgba(234,162,200,0.65)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.65)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   photoPlus: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 32,
     fontWeight: '300',
   },
@@ -485,7 +477,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   mainBadgeText: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '600',
   },
@@ -521,8 +513,8 @@ const styles = StyleSheet.create({
     minHeight: 50,
     borderRadius: 26,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.65)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.65)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
@@ -550,7 +542,7 @@ const styles = StyleSheet.create({
   continueButton: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 24,
@@ -560,7 +552,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   continueText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },
@@ -571,8 +563,8 @@ const styles = StyleSheet.create({
   reviewCard: {
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.4)',
-    backgroundColor: 'rgba(25,10,45,0.55)',
+    borderColor: 'rgba(255,111,163,0.4)',
+    backgroundColor: 'rgba(29,26,37,0.55)',
     padding: 20,
   },
   reviewPhoto: {
@@ -583,8 +575,8 @@ const styles = StyleSheet.create({
   },
   reviewName: {
     color: '#FFF3F8',
-    fontFamily: serif,
     fontSize: 28,
+    fontWeight: '800',
   },
   reviewBio: {
     color: '#E5DCEB',
@@ -599,7 +591,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   reviewLabel: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 11,
     letterSpacing: 1,
     textTransform: 'uppercase',

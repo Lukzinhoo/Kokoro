@@ -3,7 +3,6 @@ import {
   Text,
   Pressable,
   StyleSheet,
-  Platform,
 } from 'react-native';
 
 import Svg, { Path } from 'react-native-svg';
@@ -46,7 +45,7 @@ function CheckIcon() {
       height={15}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#EAA2C8"
+      stroke="#FF6FA3"
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -194,20 +193,13 @@ export function FavoriteGenresStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   chapter: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 2.5,
@@ -216,9 +208,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 44,
     textAlign: 'center',
   },
@@ -233,7 +225,7 @@ const styles = StyleSheet.create({
   },
 
   question: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 22,
     lineHeight: 30,
     fontWeight: '500',
@@ -253,7 +245,7 @@ const styles = StyleSheet.create({
   },
 
   counter: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -261,14 +253,14 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 4,
     borderRadius: 4,
-    backgroundColor: 'rgba(234,162,200,0.18)',
+    backgroundColor: 'rgba(255,111,163,0.18)',
     overflow: 'hidden',
     marginBottom: 24,
   },
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     borderRadius: 4,
   },
 
@@ -288,13 +280,13 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.40)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.40)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
   },
 
   selectedChip: {
-    borderColor: '#EAA2C8',
-    backgroundColor: 'rgba(234,162,200,0.18)',
+    borderColor: '#FF6FA3',
+    backgroundColor: 'rgba(255,111,163,0.18)',
   },
 
   disabledChip: {
@@ -311,12 +303,12 @@ const styles = StyleSheet.create({
   },
 
   selectedText: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontWeight: '600',
   },
 
   limitMessage: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 19,
     textAlign: 'center',
@@ -326,14 +318,14 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },

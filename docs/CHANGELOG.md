@@ -1,5 +1,17 @@
 # Changelog
 
+## Novo visual da área logada
+
+- Descobrir com card em tela cheia, detalhes do perfil, botões
+  redondos, desfazer a última escolha e saída animada.
+- Retratos ilustrados originais para os 36 perfis fictícios, gerados
+  por `scripts/demo-portraits.js`.
+- Matches em grade, conversas com “Novos matches” e “Sua vez”, chat e
+  perfil redesenhados; ícones vetoriais no lugar de emojis.
+- Cadastro e boas-vindas com a mesma tipografia e cores.
+- Correções: a tela “Perfil criado” volta a aparecer no fim do cadastro
+  e o logo não perde mais o coração ao trocar de aba.
+
 ## Melhorias visuais e de uso na web
 
 - Títulos legíveis sobre o fundo; fundo em WebP (2 MB → 113 KB).

@@ -5,7 +5,6 @@ import {
   Text,
   Pressable,
   StyleSheet,
-  Platform,
 } from 'react-native';
 
 import Svg, { Path, Circle } from 'react-native-svg';
@@ -54,7 +53,7 @@ function RuleIcon({ name }: { name: string }) {
       height={24}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#DDB54A"
+      stroke="#FFFFFF"
       strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -124,7 +123,7 @@ function Acceptance({
             height={16}
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#28162E"
+            stroke="#FFFFFF"
             strokeWidth={3}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -248,22 +247,15 @@ export function TermsStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 29,
+    fontWeight: '800',
     lineHeight: 38,
     textAlign: 'center',
   },
@@ -291,9 +283,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
-    backgroundColor: 'rgba(221,181,74,0.08)',
+    backgroundColor: 'rgba(255,111,163,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(221,181,74,0.25)',
+    borderColor: 'rgba(255,111,163,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -303,7 +295,7 @@ const styles = StyleSheet.create({
   },
 
   ruleTitle: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 4,
@@ -317,12 +309,12 @@ const styles = StyleSheet.create({
 
   divider: {
     height: 1,
-    backgroundColor: 'rgba(234,162,200,0.25)',
+    backgroundColor: 'rgba(255,111,163,0.25)',
     marginVertical: 24,
   },
 
   testNotice: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 11,
     lineHeight: 17,
     textAlign: 'center',
@@ -346,14 +338,14 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#EAA2C8',
+    borderColor: '#FF6FA3',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   checked: {
-    backgroundColor: '#DDB54A',
-    borderColor: '#DDB54A',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
   },
 
   acceptanceText: {
@@ -366,21 +358,21 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
     textAlign: 'center',
   },
 
   disabledButton: {
-    backgroundColor: 'rgba(234,162,200,0.30)',
+    backgroundColor: 'rgba(255,111,163,0.30)',
   },
 
   disabledText: {

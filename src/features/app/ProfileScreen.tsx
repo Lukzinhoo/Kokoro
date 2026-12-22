@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import {
   GENRE_LABELS,
@@ -26,15 +26,15 @@ import {
   deleteLocalAccount,
 } from '../../services/localAuth';
 import { useKokoroStore } from '../../store/useKokoroStore';
-import { SakuraBackground } from '../../components/layout/SakuraBackground';
-import { SakuraPetals } from '../../components/animations/SakuraPetals';
+import { Icon } from '../../components/icons/Icon';
 import {
-  AppHeader,
+  AppScreen,
+  BRAND_GRADIENT,
   Chips,
   EmptyState,
   Section,
+  TopBar,
   palette,
-  serif,
 } from './components';
 
 const INTENTIONS = Object.keys(INTENTION_LABELS);
@@ -66,17 +66,15 @@ export function ProfileScreen() {
 
   if (!profile) {
     return (
-      <SakuraBackground>
-        <SafeAreaView style={styles.safeArea}>
+      <AppScreen>
           <EmptyState
-            symbol="🌸"
+            icon="user"
             title="Perfil não encontrado"
             description="Conclua o cadastro para ver seu perfil aqui."
             actionLabel="Voltar ao início"
             onAction={() => router.replace('/')}
           />
-        </SafeAreaView>
-      </SakuraBackground>
+        </AppScreen>
     );
   }
 
@@ -104,7 +102,7 @@ export function ProfileScreen() {
       intention: intention as UserProfile['intention'],
     });
     setEditing(false);
-    setFeedback('Perfil atualizado neste aparelho. 🌸');
+    setFeedback('Perfil atualizado neste aparelho.');
   }
 
   async function signOut() {
@@ -120,52 +118,42 @@ export function ProfileScreen() {
   }
 
   return (
-    <SakuraBackground>
-      <SakuraPetals />
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <AppScreen>
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.container}
         >
-          <AppHeader
-            title="Perfil"
-            subtitle="Sua conta e seu perfil ficam salvos apenas neste aparelho nesta fase."
-          />
+          <TopBar />
 
-          <View style={styles.card}>
-            {mainPhoto && (
-              <Image
-                source={{ uri: mainPhoto.uri }}
-                style={styles.mainPhoto}
-                contentFit="cover"
-              />
-            )}
-
-            {profile.photos.length > 1 && (
-              <View style={styles.photoRow}>
-                {profile.photos.slice(1).map((photo) => (
+          <View style={styles.hero}>
+            <LinearGradient
+              colors={[...BRAND_GRADIENT]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.ring}
+            >
+              <View style={styles.ringGap}>
+                {mainPhoto ? (
                   <Image
-                    key={photo.id}
-                    source={{ uri: photo.uri }}
-                    style={styles.thumb}
+                    source={{ uri: mainPhoto.uri }}
+                    style={styles.mainPhoto}
                     contentFit="cover"
+                    accessibilityLabel="Sua foto principal"
                   />
-                ))}
+                ) : (
+                  <View style={[styles.mainPhoto, styles.noPhoto]}>
+                    <Icon name="user" size={56} color={palette.muted} />
+                  </View>
+                )}
               </View>
-            )}
+            </LinearGradient>
 
             <Text style={styles.name}>
               {profile.firstName}
               {age !== null ? `, ${age}` : ''}
             </Text>
-
-            {profile.bio !== '' && !editing && (
-              <Text style={styles.bio}>{profile.bio}</Text>
-            )}
-
             <Text style={styles.meta}>
-              {sessionEmail ?? 'Conta local'} • Procura{' '}
-              {labelOf(SEARCH_LABELS, profile.searchPreference)} •{' '}
+              Procura: {labelOf(SEARCH_LABELS, profile.searchPreference)} •{' '}
               {labelOf(INTENTION_LABELS, profile.intention)}
             </Text>
           </View>
@@ -257,6 +245,7 @@ export function ProfileScreen() {
                 pressed && styles.pressed,
               ]}
             >
+              <Icon name="pencil" size={18} />
               <Text style={styles.primaryText}>Editar perfil</Text>
             </Pressable>
           )}
@@ -265,6 +254,27 @@ export function ProfileScreen() {
             <Text accessibilityLiveRegion="polite" style={styles.feedback}>
               {feedback}
             </Text>
+          )}
+
+          {profile.bio !== '' && !editing && (
+            <Section title="Sobre mim">
+              <Text style={styles.bio}>{profile.bio}</Text>
+            </Section>
+          )}
+
+          {profile.photos.length > 1 && (
+            <Section title="Fotos">
+              <View style={styles.photoRow}>
+                {profile.photos.map((photo) => (
+                  <Image
+                    key={photo.id}
+                    source={{ uri: photo.uri }}
+                    style={styles.thumb}
+                    contentFit="cover"
+                  />
+                ))}
+              </View>
+            </Section>
           )}
 
           <Section title="Animes favoritos">
@@ -305,6 +315,10 @@ export function ProfileScreen() {
             />
           </Section>
 
+          <Text style={styles.account}>
+            {sessionEmail ?? 'Conta local'} • dados salvos só neste aparelho
+          </Text>
+
           <View style={styles.actions}>
             {confirmReset ? (
               <View style={styles.confirmBox}>
@@ -338,12 +352,12 @@ export function ProfileScreen() {
                 accessibilityRole="button"
                 onPress={() => setConfirmReset(true)}
                 style={({ pressed }) => [
-                  styles.secondaryButton,
-                  styles.fullButton,
-                  pressed && styles.pressed,
+                  styles.settingRow,
+                  pressed && styles.settingPressed,
                 ]}
               >
-                <Text style={styles.secondaryText}>
+                <Icon name="undo" size={20} color={palette.textSoft} />
+                <Text style={styles.settingText}>
                   Reiniciar demonstração
                 </Text>
               </Pressable>
@@ -353,12 +367,12 @@ export function ProfileScreen() {
               accessibilityRole="button"
               onPress={signOut}
               style={({ pressed }) => [
-                styles.secondaryButton,
-                styles.fullButton,
-                pressed && styles.pressed,
+                styles.settingRow,
+                pressed && styles.settingPressed,
               ]}
             >
-              <Text style={styles.secondaryText}>Sair</Text>
+              <Icon name="logout" size={20} color={palette.textSoft} />
+              <Text style={styles.settingText}>Sair</Text>
             </Pressable>
 
             {confirmDelete ? (
@@ -389,106 +403,74 @@ export function ProfileScreen() {
                 accessibilityRole="button"
                 onPress={() => setConfirmDelete(true)}
                 style={({ pressed }) => [
-                  styles.deleteButton,
-                  pressed && styles.pressed,
+                  styles.settingRow,
+                  pressed && styles.settingPressed,
                 ]}
               >
-                <Text style={styles.deleteText}>
+                <Icon name="trash" size={20} color={palette.danger} />
+                <Text style={[styles.settingText, styles.deleteText]}>
                   Apagar conta local
                 </Text>
               </Pressable>
             )}
           </View>
         </ScrollView>
-      </SafeAreaView>
-    </SakuraBackground>
+      </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  container: {
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    paddingHorizontal: 22,
-    paddingBottom: 36,
+  container: { paddingHorizontal: 16, paddingBottom: 36 },
+  hero: { alignItems: 'center', paddingTop: 8, paddingBottom: 20 },
+  ring: { padding: 4, borderRadius: 999 },
+  ringGap: {
+    padding: 4,
+    borderRadius: 999,
+    backgroundColor: palette.background,
   },
-  card: {
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.card,
-    borderRadius: 26,
-    padding: 20,
-    marginBottom: 16,
-  },
-  mainPhoto: {
-    width: '100%',
-    aspectRatio: 4 / 3,
-    borderRadius: 18,
-    marginBottom: 14,
-  },
-  photoRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
-  },
-  thumb: {
-    width: 64,
-    height: 84,
-    borderRadius: 12,
+  mainPhoto: { width: 136, height: 136, borderRadius: 68 },
+  noPhoto: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: palette.surface,
   },
   name: {
     color: palette.text,
-    fontFamily: serif,
-    fontSize: 30,
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    marginTop: 14,
   },
-  bio: {
+  meta: { color: palette.muted, fontSize: 14, marginTop: 4 },
+  bio: { color: palette.textSoft, fontSize: 15, lineHeight: 22 },
+  photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  thumb: { width: 84, height: 112, borderRadius: 10 },
+  card: {
+    backgroundColor: palette.surface,
+    borderRadius: 18,
+    padding: 18,
+  },
+  editTitle: { color: palette.text, fontSize: 20, fontWeight: '700' },
+  fieldLabel: {
     color: palette.textSoft,
     fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
-  },
-  meta: {
-    color: palette.muted,
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 12,
-  },
-  editTitle: {
-    color: palette.gold,
-    fontFamily: serif,
-    fontSize: 24,
-    marginBottom: 8,
-  },
-  fieldLabel: {
-    color: palette.sakura,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
+    fontWeight: '600',
     marginTop: 16,
     marginBottom: 8,
   },
   input: {
-    minHeight: 52,
+    minHeight: 50,
     borderWidth: 1,
     borderColor: palette.border,
-    backgroundColor: 'rgba(25,10,45,0.65)',
-    borderRadius: 16,
+    backgroundColor: palette.background,
+    borderRadius: 12,
     color: palette.text,
-    fontSize: 15,
-    paddingHorizontal: 16,
+    fontSize: 16,
+    paddingHorizontal: 14,
     paddingVertical: 12,
   },
-  bioInput: {
-    minHeight: 96,
-    textAlignVertical: 'top',
-  },
-  intentionRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
+  bioInput: { minHeight: 96, textAlignVertical: 'top' },
+  intentionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   intentionChip: {
     borderWidth: 1,
     borderColor: palette.border,
@@ -497,107 +479,79 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   intentionSelected: {
-    backgroundColor: palette.sakura,
-    borderColor: palette.sakura,
+    backgroundColor: palette.accentStrong,
+    borderColor: palette.accentStrong,
   },
-  intentionText: {
-    color: palette.textSoft,
-    fontSize: 13,
-  },
-  intentionTextSelected: {
-    color: palette.dark,
-    fontWeight: '700',
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 22,
-  },
-  flexButton: {
-    flex: 1,
-  },
+  intentionText: { color: palette.textSoft, fontSize: 14 },
+  intentionTextSelected: { color: palette.text, fontWeight: '700' },
+  buttonRow: { flexDirection: 'row', gap: 12, marginTop: 20 },
+  flexButton: { flex: 1 },
   primaryButton: {
     flex: 1,
-    minHeight: 54,
-    borderRadius: 28,
-    backgroundColor: palette.sakura,
+    flexDirection: 'row',
+    gap: 8,
+    minHeight: 50,
+    borderRadius: 25,
+    backgroundColor: palette.accentStrong,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
-  primaryText: {
-    color: palette.dark,
-    fontSize: 15,
-    fontWeight: '600',
-  },
+  primaryText: { color: palette.text, fontSize: 16, fontWeight: '700' },
   secondaryButton: {
     flex: 1,
-    minHeight: 54,
-    borderRadius: 28,
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    minHeight: 50,
+    borderRadius: 25,
+    backgroundColor: palette.surfaceHigh,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
-  secondaryText: {
-    color: palette.text,
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  fullButton: {
-    flex: 0,
-    width: '100%',
-  },
+  secondaryText: { color: palette.text, fontSize: 16, fontWeight: '600' },
+  fullButton: { flex: 0, alignSelf: 'center', minWidth: 200 },
   feedback: {
-    color: palette.goldLight,
-    fontSize: 13,
+    color: palette.textSoft,
+    fontSize: 14,
     textAlign: 'center',
     marginTop: 14,
   },
+  account: {
+    color: palette.muted,
+    fontSize: 13,
+    textAlign: 'center',
+    marginTop: 28,
+    marginBottom: 12,
+  },
   actions: {
-    marginTop: 34,
-    gap: 12,
+    backgroundColor: palette.surface,
+    borderRadius: 18,
+    overflow: 'hidden',
   },
-  confirmBox: {
-    borderWidth: 1,
-    borderColor: 'rgba(248,113,113,0.55)',
-    backgroundColor: 'rgba(25,10,45,0.65)',
-    borderRadius: 22,
-    padding: 18,
+  settingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    minHeight: 56,
+    paddingHorizontal: 18,
   },
+  settingPressed: { backgroundColor: palette.surfaceHigh },
+  settingText: { color: palette.text, fontSize: 16, fontWeight: '500' },
+  deleteText: { color: palette.danger },
+  confirmBox: { padding: 18, backgroundColor: palette.surfaceHigh },
   confirmText: {
     color: palette.textSoft,
-    fontSize: 14,
-    lineHeight: 21,
+    fontSize: 15,
+    lineHeight: 22,
     textAlign: 'center',
   },
   dangerButton: {
-    minHeight: 54,
-    borderRadius: 28,
-    backgroundColor: '#F87171',
+    minHeight: 50,
+    borderRadius: 25,
+    backgroundColor: palette.danger,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
-  dangerText: {
-    color: '#2A0E14',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  deleteButton: {
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deleteText: {
-    color: '#F5B8CE',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  pressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
-  },
+  dangerText: { color: '#2A0E14', fontSize: 16, fontWeight: '700' },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
 });

@@ -140,7 +140,7 @@ function Reveal({
 
 function Icon({
   name,
-  color = '#DDB54A',
+  color = '#FFFFFF',
   size = 22,
 }: {
   name: 'user' | 'calendar' | 'check' | 'shield';
@@ -609,7 +609,7 @@ export function ProfileBuilderStep({
                     {selected && (
                       <Icon
                         name="check"
-                        color="#EAA2C8"
+                        color="#FF6FA3"
                         size={24}
                       />
                     )}
@@ -659,7 +659,7 @@ export function ProfileBuilderStep({
                       .trim().length >= 2 && (
                         <Icon
                           name="check"
-                          color="#EAA2C8"
+                          color="#FF6FA3"
                         />
                       )}
                   </View>
@@ -695,7 +695,7 @@ export function ProfileBuilderStep({
                   <Icon
                     name="check"
                     size={16}
-                    color="#28162E"
+                    color="#FFFFFF"
                   />
                 )}
               </View>
@@ -752,20 +752,13 @@ export function ProfileBuilderStep({
 // ESTILOS
 // ==========================================
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   chapter: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 2.5,
@@ -774,9 +767,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 32,
+    fontWeight: '800',
     lineHeight: 42,
     textAlign: 'center',
   },
@@ -795,7 +788,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '500',
     marginBottom: 12,
@@ -807,15 +800,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.55)',
+    borderColor: 'rgba(255,111,163,0.55)',
     borderRadius: 16,
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     paddingHorizontal: 16,
     gap: 12,
   },
 
   validInput: {
-    borderColor: '#DDB54A',
+    borderColor: '#FFFFFF',
   },
 
   input: {
@@ -843,7 +836,7 @@ const styles = StyleSheet.create({
   },
 
   age: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '600',
     marginTop: 10,
@@ -851,7 +844,7 @@ const styles = StyleSheet.create({
   },
 
   orientationTitle: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 22,
     lineHeight: 30,
     fontWeight: '500',
@@ -881,7 +874,7 @@ const styles = StyleSheet.create({
   },
 
   selectedText: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontWeight: '600',
   },
 
@@ -910,14 +903,14 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#EAA2C8',
+    borderColor: '#FF6FA3',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   checked: {
-    backgroundColor: '#DDB54A',
-    borderColor: '#DDB54A',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
   },
 
   visibilityText: {
@@ -930,20 +923,20 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },
 
   disabledButton: {
-    backgroundColor: 'rgba(234,162,200,0.30)',
+    backgroundColor: 'rgba(255,111,163,0.30)',
   },
 
   disabledText: {

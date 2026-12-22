@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Platform,
   Keyboard,
 } from 'react-native';
 
@@ -103,7 +102,7 @@ export function PhoneStep({
             height={20}
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#DDB54A"
+            stroke="#FFFFFF"
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -125,7 +124,7 @@ export function PhoneStep({
           height={20}
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#DDB54A"
+          stroke="#FFFFFF"
           strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -163,22 +162,15 @@ export function PhoneStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 32,
+    fontWeight: '800',
     lineHeight: 42,
     textAlign: 'center',
   },
@@ -193,7 +185,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '500',
     marginBottom: 10,
@@ -205,19 +197,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.65)',
+    borderColor: 'rgba(255,111,163,0.65)',
     borderRadius: 16,
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     paddingHorizontal: 14,
     gap: 12,
   },
 
   focused: {
-    borderColor: '#EAA2C8',
+    borderColor: '#FF6FA3',
   },
 
   valid: {
-    borderColor: '#DDB54A',
+    borderColor: '#FFFFFF',
   },
 
   country: {
@@ -239,7 +231,7 @@ const styles = StyleSheet.create({
   separator: {
     width: 1,
     height: 28,
-    backgroundColor: 'rgba(234,162,200,0.35)',
+    backgroundColor: 'rgba(255,111,163,0.35)',
   },
 
   input: {
@@ -274,20 +266,20 @@ const styles = StyleSheet.create({
 
   button: {
     minHeight: 56,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },
 
   disabled: {
-    backgroundColor: 'rgba(234,162,200,0.30)',
+    backgroundColor: 'rgba(255,111,163,0.30)',
   },
 
   disabledText: {

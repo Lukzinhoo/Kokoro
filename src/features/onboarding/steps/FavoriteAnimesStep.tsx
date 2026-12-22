@@ -11,7 +11,6 @@ import {
   StyleSheet,
   ActivityIndicator,
   Keyboard,
-  Platform,
 } from 'react-native';
 
 import { Image } from 'expo-image';
@@ -36,7 +35,7 @@ interface FavoriteAnimesStepProps {
 
 function Icon({
   name,
-  color = '#DDB54A',
+  color = '#FFFFFF',
   size = 22,
 }: {
   name: 'search' | 'check' | 'plus' | 'close';
@@ -305,7 +304,7 @@ export function FavoriteAnimesStep({
         <View style={styles.status}>
           <ActivityIndicator
             size="large"
-            color="#DDB54A"
+            color="#FFFFFF"
           />
 
           <Text style={styles.hint}>
@@ -398,7 +397,7 @@ export function FavoriteAnimesStep({
                   name={selected ? 'check' : 'plus'}
                   color={
                     selected
-                      ? '#EAA2C8'
+                      ? '#FF6FA3'
                       : '#B3A1BC'
                   }
                 />
@@ -435,20 +434,13 @@ export function FavoriteAnimesStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   chapter: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 2.5,
@@ -457,9 +449,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 44,
     textAlign: 'center',
   },
@@ -474,7 +466,7 @@ const styles = StyleSheet.create({
   },
 
   question: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 22,
     lineHeight: 30,
     fontWeight: '500',
@@ -495,7 +487,7 @@ const styles = StyleSheet.create({
   },
 
   counter: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -503,14 +495,14 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 4,
     borderRadius: 4,
-    backgroundColor: 'rgba(234,162,200,0.18)',
+    backgroundColor: 'rgba(255,111,163,0.18)',
     overflow: 'hidden',
     marginBottom: 24,
   },
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     borderRadius: 4,
   },
 
@@ -519,7 +511,7 @@ const styles = StyleSheet.create({
   },
 
   sectionLabel: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '500',
     marginBottom: 12,
@@ -542,7 +534,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#35213F',
     borderWidth: 1,
-    borderColor: '#EAA2C8',
+    borderColor: '#FF6FA3',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -585,8 +577,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.55)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.55)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     marginBottom: 24,
   },
 
@@ -611,13 +603,13 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.18)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.18)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
   },
 
   selectedRow: {
-    borderColor: '#EAA2C8',
-    backgroundColor: 'rgba(234,162,200,0.12)',
+    borderColor: '#FF6FA3',
+    backgroundColor: 'rgba(255,111,163,0.12)',
   },
 
   disabledRow: {
@@ -646,7 +638,7 @@ const styles = StyleSheet.create({
   },
 
   selectedTitle: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
   },
 
   year: {
@@ -673,17 +665,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: '#EAA2C8',
+    borderColor: '#FF6FA3',
     borderRadius: 20,
   },
 
   retryText: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 13,
   },
 
   limitMessage: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 12,
     textAlign: 'center',
     marginBottom: 16,
@@ -692,14 +684,14 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },

@@ -116,7 +116,7 @@ function LifestyleIcon({
       height={34}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#DDB54A"
+      stroke="#FFFFFF"
       strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -171,7 +171,7 @@ function CheckIcon() {
       height={22}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#EAA2C8"
+      stroke="#FF6FA3"
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -520,20 +520,13 @@ export function LifestyleStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   chapter: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 2.5,
@@ -542,9 +535,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 44,
     textAlign: 'center',
   },
@@ -567,11 +560,11 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 3,
     borderRadius: 3,
-    backgroundColor: 'rgba(234,162,200,0.20)',
+    backgroundColor: 'rgba(255,111,163,0.20)',
   },
 
   activeSegment: {
-    backgroundColor: '#DDB54A',
+    backgroundColor: '#FFFFFF',
   },
 
   counter: {
@@ -586,8 +579,8 @@ const styles = StyleSheet.create({
     height: 76,
     borderRadius: 38,
     borderWidth: 1,
-    borderColor: '#DDB54A',
-    backgroundColor: 'rgba(221,181,74,0.08)',
+    borderColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,111,163,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -595,7 +588,7 @@ const styles = StyleSheet.create({
   },
 
   question: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 24,
     lineHeight: 32,
     fontWeight: '500',
@@ -625,13 +618,13 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.40)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.40)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
   },
 
   selectedOption: {
-    borderColor: '#EAA2C8',
-    backgroundColor: 'rgba(234,162,200,0.15)',
+    borderColor: '#FF6FA3',
+    backgroundColor: 'rgba(255,111,163,0.15)',
   },
 
   optionText: {
@@ -642,7 +635,7 @@ const styles = StyleSheet.create({
   },
 
   selectedText: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontWeight: '600',
   },
 
@@ -662,8 +655,8 @@ const styles = StyleSheet.create({
     minHeight: 180,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.55)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.55)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     color: '#FFF3F8',
     fontSize: 15,
     lineHeight: 24,
@@ -671,7 +664,7 @@ const styles = StyleSheet.create({
   },
 
   characterCount: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 11,
     textAlign: 'right',
     marginTop: 10,
@@ -687,19 +680,19 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },
 
   disabledButton: {
-    backgroundColor: 'rgba(234,162,200,0.30)',
+    backgroundColor: 'rgba(255,111,163,0.30)',
   },
 
   disabledButtonText: {

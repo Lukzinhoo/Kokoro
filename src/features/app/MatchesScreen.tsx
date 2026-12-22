@@ -4,198 +4,152 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { compatibilityWith } from '../../domain/compatibility';
 import { useKokoroStore } from '../../store/useKokoroStore';
-import { SakuraBackground } from '../../components/layout/SakuraBackground';
-import { SakuraPetals } from '../../components/animations/SakuraPetals';
-import { demoPhotoById } from './demoPhotos';
+import { Icon } from '../../components/icons/Icon';
 import { demoProfileById } from './demoProfiles';
 import {
-  AppHeader,
+  AppScreen,
   DemoBadge,
+  DemoPhoto,
   EmptyState,
+  ScreenTitle,
+  TopBar,
   palette,
-  serif,
 } from './components';
+
+const GAP = 10;
 
 export function MatchesScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const columns = width >= 720 ? 4 : 2;
   const profile = useKokoroStore((state) => state.profile);
   const matches = useKokoroStore((state) => state.matches);
 
-  const items = matches
-    .map((match) => ({
-      match,
-      demo: demoProfileById(match.profileId),
-    }))
-    .filter((item) => item.demo !== undefined)
+  const demos = matches
+    .map((match) => demoProfileById(match.profileId))
+    .filter((demo) => demo !== undefined)
     .reverse();
 
   return (
-    <SakuraBackground>
-      <SakuraPetals />
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <View style={styles.container}>
-          <AppHeader
-            title="Matches"
-            subtitle="Quem também curtiu você nesta demonstração (matches simulados com perfis fictícios)."
+    <AppScreen maxWidth={860}>
+      <TopBar />
+      <View style={styles.container}>
+        <ScreenTitle
+          title="Matches"
+          subtitle={
+            demos.length > 0
+              ? `${demos.length} ${demos.length === 1 ? 'pessoa curtiu' : 'pessoas curtiram'} você de volta nesta demonstração`
+              : undefined
+          }
+        />
+
+        {demos.length === 0 ? (
+          <EmptyState
+            icon="heart"
+            title="Nenhum match ainda"
+            description="Continue curtindo: quando a curtida for dos dois lados, o perfil aparece aqui."
+            actionLabel="Descobrir perfis"
+            onAction={() => router.push('/(app)/discover')}
           />
-
-          {items.length === 0 ? (
-            <EmptyState
-              symbol="💞"
-              title="Nenhum match ainda"
-              description="Curta perfis na aba Descobrir: alguns perfis fictícios curtem de volta e viram match simulado aqui."
-              actionLabel="Descobrir perfis"
-              onAction={() => router.push('/(app)/discover')}
-            />
-          ) : (
-            <FlatList
-              data={items}
-              keyExtractor={(item) => item.match.profileId}
-              numColumns={2}
-              columnWrapperStyle={styles.columns}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.list}
-              renderItem={({ item }) => {
-                const demo = item.demo!;
-                const score = profile
-                  ? compatibilityWith(profile, demo).score
-                  : null;
-
-                return (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Conversar com ${demo.name}`}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/chat/[matchId]',
-                        params: { matchId: demo.id },
-                      })
-                    }
-                    style={({ pressed }) => [
-                      styles.card,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <LinearGradient
-                      colors={[...demo.gradient]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.cardHero}
-                    >
-                      {demoPhotoById(demo.id) ? (
-                        <Image
-                          source={demoPhotoById(demo.id)}
-                          style={styles.cardPhoto}
-                          contentFit="cover"
-                          contentPosition="top"
-                          accessibilityLabel={`Retrato ilustrado de ${demo.name}`}
-                        />
-                      ) : (
-                        <Text style={styles.cardSymbol}>{demo.symbol}</Text>
-                      )}
-                    </LinearGradient>
-
-                    <View style={styles.cardBody}>
-                      <Text style={styles.name}>
-                        {demo.name}, {demo.age}
+        ) : (
+          <FlatList
+            key={columns}
+            data={demos}
+            keyExtractor={(demo) => demo.id}
+            numColumns={columns}
+            columnWrapperStyle={styles.gap}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.list}
+            renderItem={({ item: demo }) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Conversar com ${demo.name}`}
+                onPress={() =>
+                  router.push({
+                    pathname: '/chat/[matchId]',
+                    params: { matchId: demo.id },
+                  })
+                }
+                style={({ pressed }) => [
+                  styles.card,
+                  // Uma linha incompleta não estica os cards.
+                  { maxWidth: `${100 / columns - 1}%` },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <DemoPhoto demo={demo} />
+                <View style={styles.badge}>
+                  <DemoBadge compact />
+                </View>
+                <LinearGradient
+                  colors={['rgba(18,16,23,0)', 'rgba(18,16,23,0.92)']}
+                  style={styles.info}
+                >
+                  <Text style={styles.name} numberOfLines={1}>
+                    {demo.name}, {demo.age}
+                  </Text>
+                  {profile && (
+                    <View style={styles.scoreRow}>
+                      <Icon
+                        name="heart"
+                        size={13}
+                        color={palette.accent}
+                        filled
+                      />
+                      <Text style={styles.score}>
+                        {compatibilityWith(profile, demo).score}% compatível
                       </Text>
-                      <Text style={styles.city}>{demo.city}</Text>
-                      {score !== null && (
-                        <Text style={styles.score}>
-                          {score}% compatível
-                        </Text>
-                      )}
-                      <DemoBadge compact />
-                      <Text style={styles.talk}>Conversar ›</Text>
                     </View>
-                  </Pressable>
-                );
-              }}
-            />
-          )}
-        </View>
-      </SafeAreaView>
-    </SakuraBackground>
+                  )}
+                </LinearGradient>
+              </Pressable>
+            )}
+          />
+        )}
+      </View>
+    </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  container: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-    paddingHorizontal: 22,
-  },
-  list: {
-    paddingBottom: 24,
-    gap: 14,
-  },
-  columns: {
-    gap: 14,
-  },
+  container: { flex: 1, paddingHorizontal: 16 },
+  list: { gap: GAP, paddingBottom: 24 },
+  gap: { gap: GAP },
   card: {
     flex: 1,
-    // Sem isso, um match sozinho na linha ocupa a largura toda.
-    maxWidth: '49%',
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.card,
-    borderRadius: 24,
+    aspectRatio: 3 / 4,
+    borderRadius: 14,
     overflow: 'hidden',
+    backgroundColor: palette.surface,
   },
-  cardHero: {
-    height: 150,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  cardPhoto: {
+  badge: { padding: 8 },
+  info: {
     position: 'absolute',
-    top: 0,
-    left: 0,
     right: 0,
     bottom: 0,
-  },
-  cardSymbol: {
-    fontSize: 54,
-  },
-  cardBody: {
-    padding: 16,
-    gap: 6,
-    alignItems: 'flex-start',
+    left: 0,
+    paddingTop: 44,
+    paddingHorizontal: 12,
+    paddingBottom: 12,
   },
   name: {
     color: palette.text,
-    fontFamily: serif,
-    fontSize: 21,
-  },
-  city: {
-    color: palette.muted,
-    fontSize: 12,
-  },
-  score: {
-    color: palette.sakura,
-    fontSize: 13,
+    fontSize: 18,
     fontWeight: '700',
   },
-  talk: {
-    color: palette.goldLight,
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 4,
+  scoreRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 3,
   },
-  pressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
-  },
+  score: { color: palette.textSoft, fontSize: 13 },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
 });

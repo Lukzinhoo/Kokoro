@@ -12,7 +12,6 @@ import {
 
   Pressable,
   StyleSheet,
-  Platform,
   Keyboard,
 } from 'react-native';
 
@@ -170,7 +169,7 @@ function Reveal({
 // ==========================================
 
 function CheckIcon({
-  color = '#EAA2C8',
+  color = '#FF6FA3',
   size = 22,
 }: {
   color?: string;
@@ -401,20 +400,13 @@ export function ConnectionBuilderStep({
 // ESTILOS
 // ==========================================
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   chapter: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 2.5,
@@ -423,9 +415,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 44,
     textAlign: 'center',
   },
@@ -444,7 +436,7 @@ const styles = StyleSheet.create({
   },
 
   question: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 22,
     lineHeight: 30,
     fontWeight: '500',
@@ -470,7 +462,7 @@ const styles = StyleSheet.create({
   },
 
   selectedText: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontWeight: '600',
   },
 
@@ -486,7 +478,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 13,
     marginBottom: 10,
   },
@@ -497,16 +489,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor:
-      'rgba(234,162,200,0.55)',
+      'rgba(255,111,163,0.55)',
     borderRadius: 14,
     backgroundColor:
-      'rgba(25,10,45,0.45)',
+      'rgba(29,26,37,0.45)',
     paddingHorizontal: 16,
     gap: 10,
   },
 
   validInput: {
-    borderColor: '#DDB54A',
+    borderColor: '#FFFFFF',
   },
 
   input: {
@@ -538,13 +530,13 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 5,
     borderWidth: 1,
-    borderColor: '#EAA2C8',
+    borderColor: '#FF6FA3',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   checked: {
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
   },
 
   visibilityText: {
@@ -557,13 +549,13 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -571,7 +563,7 @@ const styles = StyleSheet.create({
 
   disabledButton: {
     backgroundColor:
-      'rgba(234,162,200,0.30)',
+      'rgba(255,111,163,0.30)',
   },
 
   disabledText: {

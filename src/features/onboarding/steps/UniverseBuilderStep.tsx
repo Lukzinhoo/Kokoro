@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Platform,
   Keyboard,
 } from 'react-native';
 
@@ -62,7 +61,7 @@ function CheckIcon() {
       height={15}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#EAA2C8"
+      stroke="#FF6FA3"
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -303,20 +302,13 @@ export function UniverseBuilderStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   chapter: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 2.5,
@@ -325,9 +317,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 44,
     textAlign: 'center',
   },
@@ -342,7 +334,7 @@ const styles = StyleSheet.create({
   },
 
   question: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 22,
     fontWeight: '500',
     marginBottom: 14,
@@ -361,7 +353,7 @@ const styles = StyleSheet.create({
   },
 
   counter: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -369,14 +361,14 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 4,
     borderRadius: 4,
-    backgroundColor: 'rgba(234,162,200,0.18)',
+    backgroundColor: 'rgba(255,111,163,0.18)',
     overflow: 'hidden',
     marginBottom: 22,
   },
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     borderRadius: 4,
   },
 
@@ -396,13 +388,13 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.40)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.40)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
   },
 
   selectedChip: {
-    borderColor: '#EAA2C8',
-    backgroundColor: 'rgba(234,162,200,0.18)',
+    borderColor: '#FF6FA3',
+    backgroundColor: 'rgba(255,111,163,0.18)',
   },
 
   disabledChip: {
@@ -419,7 +411,7 @@ const styles = StyleSheet.create({
   },
 
   selectedText: {
-    color: '#EAA2C8',
+    color: '#FF6FA3',
     fontWeight: '600',
   },
 
@@ -428,7 +420,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 14,
     marginBottom: 12,
   },
@@ -437,8 +429,8 @@ const styles = StyleSheet.create({
     minHeight: 56,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.55)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.55)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     paddingHorizontal: 16,
     paddingVertical: 12,
     color: '#FFF3F8',
@@ -453,7 +445,7 @@ const styles = StyleSheet.create({
   },
 
   limitMessage: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 19,
     textAlign: 'center',
@@ -463,20 +455,20 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },
 
   disabledButton: {
-    backgroundColor: 'rgba(234,162,200,0.30)',
+    backgroundColor: 'rgba(255,111,163,0.30)',
   },
 
   disabledButtonText: {

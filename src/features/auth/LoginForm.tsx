@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Platform,
   Keyboard,
 } from 'react-native';
 
@@ -246,13 +245,6 @@ export function LoginForm({ onBack, onSuccess }: LoginFormProps) {
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
@@ -275,9 +267,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 44,
     fontStyle: 'italic',
     textAlign: 'center',
@@ -295,9 +287,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(234, 162, 200, 0.75)',
+    borderColor: 'rgba(255,111,163, 0.75)',
     borderRadius: 16,
-    backgroundColor: 'rgba(25, 10, 45, 0.40)',
+    backgroundColor: 'rgba(29,26,37, 0.40)',
     paddingHorizontal: 16,
     gap: 12,
   },
@@ -318,7 +310,7 @@ const styles = StyleSheet.create({
   },
 
   forgotText: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '500',
   },
@@ -333,14 +325,14 @@ const styles = StyleSheet.create({
   loginButton: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
   },
 
   loginText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },

@@ -1,26 +1,9 @@
 import { Redirect, Tabs } from 'expo-router';
-import { Text, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 
+import { Icon } from '../../src/components/icons/Icon';
+import { palette } from '../../src/features/app/components';
 import { useKokoroStore } from '../../src/store/useKokoroStore';
-
-function TabIcon({
-  symbol,
-  focused,
-}: {
-  symbol: string;
-  focused: boolean;
-}) {
-  return (
-    <Text
-      style={{
-        fontSize: 21,
-        color: focused ? '#EAA2C8' : '#82788F',
-      }}
-    >
-      {symbol}
-    </Text>
-  );
-}
 
 export default function AppLayout() {
   const { width } = useWindowDimensions();
@@ -37,22 +20,22 @@ export default function AppLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#1B1029',
-          borderTopColor: 'rgba(234,162,200,0.35)',
-          height: 76,
+          backgroundColor: palette.background,
+          borderTopColor: palette.border,
+          height: 70,
           // Em telas largas, mantém as abas juntas no centro.
           paddingHorizontal: Math.max(0, (width - 640) / 2),
           paddingTop: 8,
           paddingBottom: 10,
         },
-        tabBarActiveTintColor: '#EAA2C8',
-        tabBarInactiveTintColor: '#82788F',
+        tabBarActiveTintColor: palette.accent,
+        tabBarInactiveTintColor: palette.muted,
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: '600',
         },
         sceneStyle: {
-          backgroundColor: '#100B19',
+          backgroundColor: palette.background,
         },
       }}
     >
@@ -61,7 +44,7 @@ export default function AppLayout() {
         options={{
           title: 'Descobrir',
           tabBarIcon: ({ focused }) => (
-            <TabIcon symbol="🌸" focused={focused} />
+            <Icon name="cards" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
           ),
         }}
       />
@@ -70,16 +53,16 @@ export default function AppLayout() {
         options={{
           title: 'Matches',
           tabBarIcon: ({ focused }) => (
-            <TabIcon symbol="♥" focused={focused} />
+            <Icon name="heart" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
           ),
         }}
       />
       <Tabs.Screen
         name="chats"
         options={{
-          title: 'Chat',
+          title: 'Conversas',
           tabBarIcon: ({ focused }) => (
-            <TabIcon symbol="💬" focused={focused} />
+            <Icon name="chat" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
           ),
         }}
       />
@@ -88,7 +71,7 @@ export default function AppLayout() {
         options={{
           title: 'Perfil',
           tabBarIcon: ({ focused }) => (
-            <TabIcon symbol="☺" focused={focused} />
+            <Icon name="user" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
           ),
         }}
       />

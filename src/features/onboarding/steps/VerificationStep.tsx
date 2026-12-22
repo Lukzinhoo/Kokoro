@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Platform,
   Keyboard,
 } from 'react-native';
 
@@ -156,7 +155,7 @@ export function VerificationStep({
           height={38}
           viewBox="0 0 24 24"
           fill="none"
-          stroke="#DDB54A"
+          stroke="#FFFFFF"
           strokeWidth={1.4}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -197,14 +196,14 @@ export function VerificationStep({
             padding: 12,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: 'rgba(221,181,74,0.40)',
-            backgroundColor: 'rgba(221,181,74,0.08)',
+            borderColor: 'rgba(255,111,163,0.40)',
+            backgroundColor: 'rgba(255,111,163,0.08)',
             marginBottom: 16,
           }}
         >
           <Text
             style={{
-              color: '#DDB54A',
+              color: '#FFFFFF',
               fontSize: 11,
               fontWeight: '600',
               textAlign: 'center',
@@ -215,13 +214,13 @@ export function VerificationStep({
 
           <Text
             style={{
-              color: '#F5E2B8',
+              color: '#FFFFFF',
               fontSize: 12,
               textAlign: 'center',
               marginTop: 5,
             }}
           >
-            {channel === 'email' ? 'Nenhum e-mail real enviado.' : 'Nenhum SMS real enviado.'}
+            {channel === 'email' ? 'Nenhum e-mail real enviado.' : 'Nenhum SMS real enviado.'}{' '}
             Use o código 123456.
           </Text>
         </View>
@@ -336,13 +335,6 @@ export function VerificationStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
@@ -353,8 +345,8 @@ const styles = StyleSheet.create({
     height: 68,
     borderRadius: 34,
     borderWidth: 1,
-    borderColor: 'rgba(221,181,74,0.45)',
-    backgroundColor: 'rgba(221,181,74,0.08)',
+    borderColor: 'rgba(255,111,163,0.45)',
+    backgroundColor: 'rgba(255,111,163,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -362,9 +354,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 30,
+    fontWeight: '800',
     lineHeight: 40,
     textAlign: 'center',
   },
@@ -378,7 +370,7 @@ const styles = StyleSheet.create({
   },
 
   phone: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
@@ -413,24 +405,24 @@ const styles = StyleSheet.create({
     height: 58,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.65)',
-    backgroundColor: 'rgba(25,10,45,0.55)',
+    borderColor: 'rgba(255,111,163,0.65)',
+    backgroundColor: 'rgba(29,26,37,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   filledBox: {
-    borderColor: '#DDB54A',
+    borderColor: '#FFFFFF',
   },
 
   activeBox: {
-    borderColor: '#DDB54A',
+    borderColor: '#FFFFFF',
     borderWidth: 2,
-    backgroundColor: 'rgba(221,181,74,0.10)',
+    backgroundColor: 'rgba(255,111,163,0.10)',
   },
 
   codeDigit: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 24,
     fontWeight: '500',
   },
@@ -451,7 +443,7 @@ const styles = StyleSheet.create({
   },
 
   timer: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '500',
     textAlign: 'center',
@@ -466,7 +458,7 @@ const styles = StyleSheet.create({
   },
 
   resendText: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -481,20 +473,20 @@ const styles = StyleSheet.create({
 
   button: {
     minHeight: 56,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },
 
   disabledButton: {
-    backgroundColor: 'rgba(234,162,200,0.30)',
+    backgroundColor: 'rgba(255,111,163,0.30)',
   },
 
   disabledText: {

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
   Platform,
   StyleSheet,
@@ -24,6 +25,10 @@ export function KokoroSymbol({
 }: {
   size?: number;
 }) {
+  // Id único: com ids repetidos, o gradiente some na web quando o
+  // primeiro logo da página está em uma aba oculta.
+  const gradientId = `kokoro${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+
   return (
     <Svg
       width={size}
@@ -32,7 +37,7 @@ export function KokoroSymbol({
     >
       <Defs>
         <LinearGradient
-          id="kokoroGradient"
+          id={gradientId}
           x1="0%"
           y1="0%"
           x2="100%"
@@ -75,7 +80,7 @@ export function KokoroSymbol({
            C91 43 115 40 120 59
            C128 84 93 106 80 116Z"
         fill="none"
-        stroke="url(#kokoroGradient)"
+        stroke={`url(#${gradientId})`}
         strokeWidth={4}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -86,7 +91,7 @@ export function KokoroSymbol({
            C57 73 60 62 72 62
            C79 62 80 72 80 72
            C87 57 103 64 97 75Z"
-        fill="url(#kokoroGradient)"
+        fill={`url(#${gradientId})`}
       />
 
       <Path

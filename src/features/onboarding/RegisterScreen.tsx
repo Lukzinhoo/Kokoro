@@ -94,7 +94,7 @@ function MethodIcon({ method }: { method: Method }) {
         height={22}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#28162E"
+        stroke="#FFFFFF"
         strokeWidth={1.8}
       >
         <Rect x="6" y="2" width="12" height="20" rx="3" />
@@ -347,7 +347,7 @@ export function RegisterScreen({
                 height={24}
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#F5E2B8"
+                stroke="#FFFFFF"
                 strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -691,13 +691,6 @@ export function RegisterScreen({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -741,12 +734,12 @@ const styles = StyleSheet.create({
   progressFill: {
     width: '6.67%',
     height: '100%',
-    backgroundColor: '#DDB54A',
+    backgroundColor: '#FFFFFF',
     borderRadius: 4,
   },
 
   step: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 11,
   },
 
@@ -758,17 +751,14 @@ const styles = StyleSheet.create({
   },
 
   logo: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 48,
+    fontWeight: '800',
     letterSpacing: -2,
-    textShadowColor: 'rgba(221,181,74,0.45)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 12,
   },
 
   japanese: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 12,
     letterSpacing: 7,
     marginTop: 4,
@@ -781,9 +771,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 34,
+    fontWeight: '800',
     lineHeight: 44,
     textAlign: 'center',
   },
@@ -801,8 +791,8 @@ const styles = StyleSheet.create({
     minHeight: 56,
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.65)',
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'rgba(255,111,163,0.65)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 12,
@@ -810,8 +800,8 @@ const styles = StyleSheet.create({
   },
 
   primaryButton: {
-    backgroundColor: '#EAA2C8',
-    borderColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
+    borderColor: '#FF6FA3',
   },
 
   icon: {
@@ -827,7 +817,7 @@ const styles = StyleSheet.create({
   },
 
   primaryText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontWeight: '600',
   },
 

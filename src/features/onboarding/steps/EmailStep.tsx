@@ -6,7 +6,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  Platform,
   Keyboard,
 } from 'react-native';
 
@@ -215,7 +214,7 @@ export function EmailStep({
         {validEmail && (
           <FieldIcon
             name="check"
-            color="#DDB54A"
+            color="#FFFFFF"
           />
         )}
       </View>
@@ -339,7 +338,7 @@ export function EmailStep({
                   height={12}
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#28162E"
+                  stroke="#FFFFFF"
                   strokeWidth={3}
                 >
                   <Path d="m5 12 4 4L19 6" />
@@ -402,22 +401,15 @@ export function EmailStep({
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
 
   title: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 30,
+    fontWeight: '800',
     lineHeight: 40,
     textAlign: 'center',
   },
@@ -432,7 +424,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '500',
     marginBottom: 8,
@@ -445,15 +437,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(234,162,200,0.65)',
+    borderColor: 'rgba(255,111,163,0.65)',
     borderRadius: 16,
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    backgroundColor: 'rgba(29,26,37,0.45)',
     paddingHorizontal: 14,
     gap: 12,
   },
 
   validInput: {
-    borderColor: '#DDB54A',
+    borderColor: '#FFFFFF',
   },
 
   input: {
@@ -488,8 +480,8 @@ const styles = StyleSheet.create({
   },
 
   validIndicator: {
-    backgroundColor: '#DDB54A',
-    borderColor: '#DDB54A',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
   },
 
   requirementText: {
@@ -498,7 +490,7 @@ const styles = StyleSheet.create({
   },
 
   validText: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
   },
 
   error: {
@@ -517,20 +509,20 @@ const styles = StyleSheet.create({
 
   button: {
     minHeight: 56,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   buttonText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },
 
   disabledButton: {
-    backgroundColor: 'rgba(234,162,200,0.30)',
+    backgroundColor: 'rgba(255,111,163,0.30)',
   },
 
   disabledText: {

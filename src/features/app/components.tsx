@@ -1,34 +1,64 @@
 import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import type { DemoProfile } from '../../domain/profile';
+import { KokoroSymbol } from '../../components/branding/KokoroLogo';
+import { Icon, type IconName } from '../../components/icons/Icon';
 import { demoPhotoById } from './demoPhotos';
 
+/** Cores da área logada: fundo neutro, um só destaque. */
 export const palette = {
-  gold: '#DDB54A',
-  goldLight: '#F5E2B8',
-  sakura: '#EAA2C8',
-  text: '#FFF3F8',
-  textSoft: '#E5DCEB',
-  muted: '#B3A1BC',
-  card: 'rgba(25,10,45,0.55)',
-  border: 'rgba(234,162,200,0.4)',
-  dark: '#28162E',
+  background: '#121017',
+  surface: '#1D1A25',
+  surfaceHigh: '#2A2634',
+  border: '#332E3F',
+  text: '#FFFFFF',
+  textSoft: '#D6D1DE',
+  muted: '#9D96AB',
+  accent: '#FF6FA3',
+  accentStrong: '#E02B6B',
+  gold: '#E8C25A',
+  danger: '#FF7A7A',
 } as const;
 
-export const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
+export const BRAND_GRADIENT = ['#F0437F', '#B03BD0'] as const;
+
+/** Fundo e largura padrão das telas da área logada. */
+export function AppScreen({
+  children,
+  maxWidth = 640,
+  edges = ['top'],
+}: {
+  children: ReactNode;
+  maxWidth?: number;
+  edges?: Edge[];
+}) {
+  return (
+    <View style={styles.screen}>
+      <SafeAreaView style={styles.flex} edges={edges}>
+        <View style={[styles.column, { maxWidth }]}>{children}</View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+/** Barra superior com a marca. */
+export function TopBar() {
+  return (
+    <View style={styles.topBar} accessible accessibilityLabel="Kokoro">
+      <KokoroSymbol size={38} />
+      <Text style={styles.wordmark}>kokoro</Text>
+    </View>
+  );
+}
 
 /** Selo que deixa claro que o perfil é fictício (demonstração). */
 export function DemoBadge({ compact = false }: { compact?: boolean }) {
   return (
-    <View style={[styles.badge, compact && styles.badgeCompact]}>
+    <View style={styles.badge}>
       <Text style={styles.badgeText}>
         {compact ? 'Demonstração' : 'Perfil fictício de demonstração'}
       </Text>
@@ -36,25 +66,18 @@ export function DemoBadge({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Avatar ilustrado dos perfis fictícios (sem foto de pessoa real). */
-export function DemoAvatar({
-  demo,
-  size = 56,
-}: {
-  demo: DemoProfile;
-  size?: number;
-}) {
+/** Retrato do perfil fictício ocupando todo o espaço do pai. */
+export function DemoPhoto({ demo }: { demo: DemoProfile }) {
   const photo = demoPhotoById(demo.id);
   if (photo) {
     return (
       <Image
         source={photo}
-        style={[
-          styles.avatar,
-          { width: size, height: size, borderRadius: size / 2 },
-        ]}
+        style={StyleSheet.absoluteFill}
         contentFit="cover"
         contentPosition="top"
+        // Na web, arrastar move o card, e não a imagem.
+        draggable={false}
         accessibilityLabel={`Retrato ilustrado de ${demo.name}`}
       />
     );
@@ -64,13 +87,73 @@ export function DemoAvatar({
       colors={[...demo.gradient]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
+      style={[StyleSheet.absoluteFill, styles.photoFallback]}
+    >
+      <Text style={styles.photoInitial}>{demo.name.charAt(0)}</Text>
+    </LinearGradient>
+  );
+}
+
+/** Avatar redondo; `ring` destaca matches ainda sem conversa. */
+export function DemoAvatar({
+  demo,
+  size = 56,
+  ring = false,
+}: {
+  demo: DemoProfile;
+  size?: number;
+  ring?: boolean;
+}) {
+  const avatar = (
+    <View
       style={[
         styles.avatar,
         { width: size, height: size, borderRadius: size / 2 },
       ]}
     >
-      <Text style={{ fontSize: size * 0.42 }}>{demo.symbol}</Text>
+      {/* Aproxima o rosto: o retrato inteiro fica pequeno demais aqui. */}
+      <View style={styles.avatarZoom}>
+        <DemoPhoto demo={demo} />
+      </View>
+    </View>
+  );
+
+  if (!ring) {
+    return avatar;
+  }
+  return (
+    <LinearGradient
+      colors={[...BRAND_GRADIENT]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={{ padding: 2.5, borderRadius: size }}
+    >
+      <View style={styles.ringGap}>{avatar}</View>
     </LinearGradient>
+  );
+}
+
+export function GradientButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+    >
+      <LinearGradient
+        colors={[...BRAND_GRADIENT]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <Text style={styles.buttonText}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -87,26 +170,22 @@ export function Chips({
 
   return (
     <View style={styles.chips}>
-      {items.map((item) => {
-        const active = highlighted.includes(item);
-        return (
-          <View
-            key={item}
-            style={[styles.chip, active && styles.chipActive]}
-          >
-            <Text
-              style={[styles.chipText, active && styles.chipTextActive]}
-            >
-              {item}
-            </Text>
-          </View>
-        );
-      })}
+      {items.map((item) => (
+        <View
+          key={item}
+          style={[
+            styles.chip,
+            highlighted.includes(item) && styles.chipActive,
+          ]}
+        >
+          <Text style={styles.chipText}>{item}</Text>
+        </View>
+      ))}
     </View>
   );
 }
 
-export function AppHeader({
+export function ScreenTitle({
   title,
   subtitle,
 }: {
@@ -115,7 +194,9 @@ export function AppHeader({
 }) {
   return (
     <View style={styles.header}>
-      <Text style={styles.headerTitle}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.headerTitle}>
+        {title}
+      </Text>
       {subtitle ? (
         <Text style={styles.headerSubtitle}>{subtitle}</Text>
       ) : null}
@@ -124,13 +205,13 @@ export function AppHeader({
 }
 
 export function EmptyState({
-  symbol,
+  icon,
   title,
   description,
   actionLabel,
   onAction,
 }: {
-  symbol: string;
+  icon: IconName;
   title: string;
   description: string;
   actionLabel?: string;
@@ -138,20 +219,15 @@ export function EmptyState({
 }) {
   return (
     <View style={styles.empty}>
-      <Text style={styles.emptySymbol}>{symbol}</Text>
+      <View style={styles.emptyIcon}>
+        <Icon name={icon} size={40} color={palette.accent} />
+      </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyDescription}>{description}</Text>
       {actionLabel && onAction ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onAction}
-          style={({ pressed }) => [
-            styles.emptyButton,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={styles.emptyButtonText}>{actionLabel}</Text>
-        </Pressable>
+        <View style={styles.emptyAction}>
+          <GradientButton label={actionLabel} onPress={onAction} />
+        </View>
       ) : null}
     </View>
   );
@@ -173,29 +249,78 @@ export function Section({
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  screen: {
+    flex: 1,
+    backgroundColor: palette.background,
+  },
+  column: {
+    flex: 1,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 56,
+  },
+  wordmark: {
+    color: palette.text,
+    fontSize: 25,
+    fontWeight: '800',
+    letterSpacing: -1,
+  },
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(221,181,74,0.18)',
-    borderWidth: 1,
-    borderColor: 'rgba(221,181,74,0.65)',
+    backgroundColor: 'rgba(18,16,23,0.62)',
     borderRadius: 999,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  badgeCompact: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingVertical: 5,
   },
   badgeText: {
-    color: palette.goldLight,
+    color: palette.text,
     fontSize: 11,
     fontWeight: '600',
   },
-  avatar: {
+  photoFallback: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'rgba(245,226,184,0.7)',
+  },
+  photoInitial: {
+    color: 'rgba(255,255,255,0.9)',
+    fontSize: 72,
+    fontWeight: '800',
+  },
+  avatar: {
+    overflow: 'hidden',
+    backgroundColor: palette.surfaceHigh,
+  },
+  avatarZoom: {
+    position: 'absolute',
+    left: '-30%',
+    top: '-32%',
+    width: '160%',
+    height: '213%',
+  },
+  ringGap: {
+    padding: 2.5,
+    borderRadius: 999,
+    backgroundColor: palette.background,
+  },
+  button: {
+    minHeight: 54,
+    borderRadius: 27,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+  buttonText: {
+    color: palette.text,
+    fontSize: 16,
+    fontWeight: '700',
   },
   chips: {
     flexDirection: 'row',
@@ -203,40 +328,36 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
+    backgroundColor: palette.surfaceHigh,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: 'rgba(25,10,45,0.45)',
+    borderColor: 'transparent',
     borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
   },
   chipActive: {
-    backgroundColor: 'rgba(234,162,200,0.28)',
-    borderColor: palette.sakura,
+    borderColor: palette.accent,
   },
   chipText: {
-    color: palette.textSoft,
-    fontSize: 12,
-  },
-  chipTextActive: {
     color: palette.text,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '500',
   },
   header: {
-    paddingTop: 8,
-    paddingBottom: 16,
+    paddingTop: 6,
+    paddingBottom: 18,
   },
   headerTitle: {
-    color: palette.gold,
-    fontFamily: serif,
-    fontSize: 32,
-    lineHeight: 40,
+    color: palette.text,
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
   headerSubtitle: {
-    color: palette.textSoft,
-    fontSize: 13,
+    color: palette.muted,
+    fontSize: 14,
     lineHeight: 20,
-    marginTop: 6,
+    marginTop: 4,
   },
   empty: {
     flex: 1,
@@ -245,49 +366,46 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     paddingVertical: 48,
   },
-  emptySymbol: {
-    fontSize: 52,
-    marginBottom: 16,
+  emptyIcon: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: palette.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
   },
   emptyTitle: {
     color: palette.text,
-    fontFamily: serif,
-    fontSize: 24,
+    fontSize: 22,
+    fontWeight: '700',
     textAlign: 'center',
   },
   emptyDescription: {
-    color: palette.textSoft,
-    fontSize: 14,
+    color: palette.muted,
+    fontSize: 15,
     lineHeight: 22,
     textAlign: 'center',
-    marginTop: 10,
+    maxWidth: 380,
+    marginTop: 8,
   },
-  emptyButton: {
-    minHeight: 52,
-    borderRadius: 28,
-    backgroundColor: palette.sakura,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 28,
+  emptyAction: {
     marginTop: 24,
   },
-  emptyButtonText: {
-    color: palette.dark,
-    fontSize: 15,
-    fontWeight: '600',
-  },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.8,
     transform: [{ scale: 0.98 }],
   },
   section: {
-    marginTop: 22,
+    backgroundColor: palette.surface,
+    borderRadius: 18,
+    padding: 18,
+    marginTop: 12,
   },
   sectionTitle: {
-    color: palette.sakura,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    marginBottom: 10,
+    color: palette.text,
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 12,
   },
 });

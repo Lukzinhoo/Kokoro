@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 
 import {
@@ -29,16 +29,18 @@ const LETTERS = ['k', 'o', 'k', 'o', 'r', 'o'];
 
 export function WelcomeScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const hydrated = useKokoroStore((state) => state.hydrated);
   const sessionEmail = useKokoroStore((state) => state.sessionEmail);
   const hasProfile = useKokoroStore((state) => state.profile !== null);
 
-  // Sessão local salva: entra direto na área logada.
+  // Sessão local salva: entra direto na área logada. Só em foco, senão
+  // atropela a tela “Perfil criado” no fim do cadastro.
   useEffect(() => {
-    if (hydrated && sessionEmail && hasProfile) {
+    if (isFocused && hydrated && sessionEmail && hasProfile) {
       router.replace('/(app)/discover');
     }
-  }, [hydrated, sessionEmail, hasProfile, router]);
+  }, [isFocused, hydrated, sessionEmail, hasProfile, router]);
   const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
 
@@ -345,13 +347,6 @@ export function WelcomeScreen() {
   );
 }
 
-const serif = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  web: 'Georgia, serif',
-  default: 'serif',
-});
-
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -402,18 +397,17 @@ const styles = StyleSheet.create({
   },
 
   letter: {
-    color: '#DDB54A',
-    textShadowColor: 'rgba(221, 181, 74, 0.45)',
+    color: '#FFFFFF',
+    textShadowColor: 'rgba(0,0,0,0.35)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 12,
-    fontFamily: serif,
-    fontWeight: '400',
+    fontWeight: '800',
     letterSpacing: -2,
     includeFontPadding: false,
   },
 
   japanese: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontSize: 14,
     letterSpacing: 8,
     marginTop: 8,
@@ -428,13 +422,13 @@ const styles = StyleSheet.create({
     width: 32,
     height: 1,
     borderRadius: 2,
-    backgroundColor: '#F5E2B8',
+    backgroundColor: '#FFFFFF',
     alignSelf: 'center',
     marginBottom: 20,
   },
 
   eyebrow: {
-    color: '#F5E2B8',
+    color: '#FFFFFF',
     fontSize: 10,
     letterSpacing: 3,
     fontWeight: '500',
@@ -443,11 +437,10 @@ const styles = StyleSheet.create({
   },
 
   heading: {
-    color: '#DDB54A',
-    fontFamily: serif,
+    color: '#FFFFFF',
     fontSize: 32,
     lineHeight: 42,
-    fontWeight: '400',
+    fontWeight: '800',
     textAlign: 'center',
     letterSpacing: -0.5,
     textShadowColor: 'rgba(0, 0, 0, 0.45)',
@@ -456,7 +449,7 @@ const styles = StyleSheet.create({
   },
 
   headingItalic: {
-    color: '#DDB54A',
+    color: '#FFFFFF',
     fontStyle: 'italic',
     fontWeight: '400',
   },
@@ -477,7 +470,7 @@ const styles = StyleSheet.create({
 
   primaryButton: {
     minHeight: 56,
-    backgroundColor: '#EAA2C8',
+    backgroundColor: '#E02B6B',
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
@@ -485,7 +478,7 @@ const styles = StyleSheet.create({
   },
 
   primaryText: {
-    color: '#28162E',
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '600',
   },

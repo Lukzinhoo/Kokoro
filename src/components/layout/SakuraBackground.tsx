@@ -22,9 +22,9 @@ export function SakuraBackground({
       <LinearGradient
         colors={[
           // Escurece o topo para os títulos não se perderem nas flores.
-          'rgba(18, 11, 32, 0.78)',
-          'rgba(28, 13, 58, 0.5)',
-          'rgba(18, 11, 32, 0.85)',
+          'rgba(18, 16, 23, 0.72)',
+          'rgba(18, 16, 23, 0.62)',
+          'rgba(18, 16, 23, 0.96)',
         ]}
         locations={[0, 0.45, 1]}
         style={StyleSheet.absoluteFill}
@@ -40,7 +40,7 @@ export function SakuraBackground({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#2E1065',
+    backgroundColor: '#121017',
     overflow: 'hidden',
   },
 

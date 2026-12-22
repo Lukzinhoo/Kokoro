@@ -78,8 +78,9 @@ Na web, a conta, o perfil e as fotos ficam salvos **só naquele
 navegador**. Para o envio real de códigos, cadastre as variáveis do
 `.env.example` em *Settings → Environment Variables* e publique de novo.
 
-Os retratos dos perfis fictícios vão em `assets/images/demo-avatars/`
-(ex.: `demo-yuki.jpg`); sem o arquivo, aparece o avatar em gradiente.
+Os retratos dos perfis fictícios ficam em `assets/images/demo-avatars/`
+(ex.: `demo-yuki.jpg`), gerados por `scripts/demo-portraits.js`; para usar
+outra imagem, substitua o arquivo de mesmo nome.
 
 ## Estrutura
 

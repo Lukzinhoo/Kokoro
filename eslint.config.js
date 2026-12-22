@@ -9,6 +9,10 @@ module.exports = defineConfig([
   { ignores: ['dist/**', '.expo/**'] },
   expoConfig,
   {
+    files: ['scripts/**/*.js'],
+    languageOptions: { globals: { __dirname: 'readonly' } },
+  },
+  {
     rules: {
       // As animações legadas (boas-vindas e etapas do cadastro) leem
       // Animated.Value guardados em refs durante o render. O padrão
