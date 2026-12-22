@@ -128,9 +128,11 @@ begin
 end $$;
 
 /** Mesmas regras de CATEGORIES em src/domain/options.ts. */
+-- Sem `set search_path` para o Postgres embutir a conta na consulta (é o que a
+-- deixa rápida). Não é `security definer` e só usa operadores nativos.
 create function private.in_category(
   person public.profiles, my_animes text[], category text
-) returns boolean language sql immutable set search_path = '' as $$
+) returns boolean language sql immutable as $$
   select case category
     when 'same_anime' then person.anime_keys && my_animes
     when 'battle' then person.genres && array['action', 'adventure', 'shounen']

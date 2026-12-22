@@ -24,7 +24,7 @@ Com 5 mil perfis compatíveis, `discover` e `explore` responderam em cerca de
 ativas entre as que combinam.
 
 Com as 20 categorias do Explorar (migração `20261222000400_otaku.sql`), a mesma
-medição deu 0,8 s em `explore` e menos de 0,1 s em `discover`.
+medição deu cerca de 0,05 s em `explore` e 0,03 s em `discover`.
 
 ## Demonstração
 
