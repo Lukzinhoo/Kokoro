@@ -16,9 +16,13 @@ export function onlineConfig(env, dataFolder) {
   if (env.KOKORO_ONLINE !== '1') {
     return null;
   }
-  const missing = ['BREVO_API_KEY', 'KOKORO_EMAIL'].filter(
-    (name) => !env[name]?.trim(),
-  );
+  // Os e-mails saem pelo Gmail de quem administra ou pelo Brevo.
+  const gmail = Boolean(env.KOKORO_GMAIL_URL?.trim() || env.KOKORO_GMAIL_SENHA?.trim());
+  const missing = (
+    gmail
+      ? ['KOKORO_GMAIL_URL', 'KOKORO_GMAIL_SENHA']
+      : ['BREVO_API_KEY', 'KOKORO_EMAIL']
+  ).filter((name) => !env[name]?.trim());
   if (missing.length > 0) {
     throw new Error(`faltam variáveis: ${missing.join(', ')}. Veja docs/HOSPEDAGEM.md.`);
   }
@@ -32,11 +36,17 @@ export function onlineConfig(env, dataFolder) {
   return {
     /** Endereço público, para a imagem que aparece ao compartilhar. */
     site: env.KOKORO_SITE ?? env.RAILWAY_PUBLIC_DOMAIN ?? '',
-    mail: {
-      key: env.BREVO_API_KEY.trim(),
-      from: env.KOKORO_EMAIL.trim(),
-      endpoint: env.BREVO_API_URL ?? 'https://api.brevo.com/v3/smtp/email',
-    },
+    mail: gmail
+      ? {
+          gmail: true,
+          key: env.KOKORO_GMAIL_SENHA.trim(),
+          endpoint: env.KOKORO_GMAIL_URL.trim(),
+        }
+      : {
+          key: env.BREVO_API_KEY.trim(),
+          from: env.KOKORO_EMAIL.trim(),
+          endpoint: env.BREVO_API_URL ?? 'https://api.brevo.com/v3/smtp/email',
+        },
     ipHeader: (env.KOKORO_IP_HEADER ?? 'x-real-ip').toLowerCase(),
   };
 }
@@ -82,8 +92,35 @@ export function createLimiter() {
   };
 }
 
-export function createMailer({ key, from, endpoint }) {
+/** Envia pelo script em docs/gmail.gs, publicado na conta Google. */
+async function sendByGmail({ key, endpoint }, to, subject, text, html) {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senha: key, para: to, assunto: subject, texto: text, html }),
+    signal: AbortSignal.timeout(20000),
+  });
+  // O Google responde 200 até quando falha: só vale a confirmação do script.
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.ok !== true) {
+    throw new Error(`Gmail recusou (${response.status} ${result.erro ?? 'sem confirmação'})`);
+  }
+}
+
+export function createMailer(mail) {
+  const { key, from, endpoint } = mail;
   return async function send(to, subject, lines) {
+    const text = lines.join('\n\n');
+    const html = `<div style="font-family:sans-serif;font-size:16px;line-height:1.5;color:#1b1722">${lines
+      .map((line) =>
+        /^\d{6}$/.test(line)
+          ? `<p style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#d6245f">${line}</p>`
+          : `<p>${line}</p>`,
+      )
+      .join('')}</div>`;
+    if (mail.gmail) {
+      return sendByGmail(mail, to, subject, text, html);
+    }
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'api-key': key, 'Content-Type': 'application/json' },
@@ -91,14 +128,8 @@ export function createMailer({ key, from, endpoint }) {
         sender: { name: 'Kokoro', email: from },
         to: [{ email: to }],
         subject,
-        textContent: lines.join('\n\n'),
-        htmlContent: `<div style="font-family:sans-serif;font-size:16px;line-height:1.5;color:#1b1722">${lines
-          .map((line) =>
-            /^\d{6}$/.test(line)
-              ? `<p style="font-size:32px;font-weight:bold;letter-spacing:6px;color:#d6245f">${line}</p>`
-              : `<p>${line}</p>`,
-          )
-          .join('')}</div>`,
+        textContent: text,
+        htmlContent: html,
       }),
       signal: AbortSignal.timeout(15000),
     });

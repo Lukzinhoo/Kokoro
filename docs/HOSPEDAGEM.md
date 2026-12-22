@@ -9,7 +9,7 @@ demonstração.
 | Item | Para quê | Observação |
 | --- | --- | --- |
 | Servidor com disco permanente | Rodar o Kokoro | 1 GB de memória. Com 512 MB a primeira abertura falha |
-| Brevo | Enviar os códigos por e-mail | O plano grátis envia 300 e-mails por dia |
+| Gmail ou Brevo | Enviar os códigos por e-mail | Grátis: 100 por dia no Gmail, 300 no Brevo |
 | Domínio | Endereço próprio e e-mails fora do spam | Recomendado antes de divulgar |
 
 Sem disco permanente (volume), cada atualização apaga todas as contas.
@@ -22,8 +22,9 @@ Sem disco permanente (volume), cada atualização apaga todas as contas.
 
    | Variável | Valor |
    | --- | --- |
-   | `BREVO_API_KEY` | chave da API do Brevo (secreta: só no Railway) |
-   | `KOKORO_EMAIL` | remetente confirmado no Brevo |
+   | `KOKORO_GMAIL_URL` | endereço do script do Gmail (veja abaixo) |
+   | `KOKORO_GMAIL_SENHA` | senha que o script mostrou (secreta: só no Railway) |
+   | `PORT` | `4190` |
    | `KOKORO_MODERADOR` | e-mail da conta que modera (opcional) |
 
 4. Em **Settings → Networking**, gere o endereço público.
@@ -32,6 +33,25 @@ Sem disco permanente (volume), cada atualização apaga todas as contas.
 O servidor não inicia se faltar o volume ou uma variável obrigatória; o motivo
 aparece no registro (*Deploy Logs*). `KOKORO_MODERADOR` só vale para conta que
 já existe: crie a conta e reinicie.
+
+## Enviar os códigos pelo seu Gmail
+
+Serve para testar sem criar outra conta. Quem recebe vê o seu endereço do
+Gmail como remetente.
+
+1. Abra <https://script.google.com>, crie um projeto e troque todo o conteúdo
+   pelo de [gmail.gs](gmail.gs). Salve.
+2. Escolha a função `preparar`, clique em **Executar** e autorize. O registro
+   mostra a `KOKORO_GMAIL_SENHA`.
+3. Em **Implantar → Nova implantação → App da Web**, use *Executar como: eu* e
+   *Quem pode acessar: qualquer pessoa*. O endereço que termina em `/exec` é a
+   `KOKORO_GMAIL_URL`.
+
+O endereço é aberto, mas o script só envia para quem tem a senha.
+
+Para usar o Brevo, preencha `BREVO_API_KEY` e `KOKORO_EMAIL` (remetente
+confirmado lá) no lugar das duas variáveis do Gmail. Prefira o Brevo com
+domínio próprio ao abrir para o público.
 
 ## Conferir na primeira vez
 

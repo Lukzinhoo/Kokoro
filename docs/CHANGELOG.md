@@ -5,6 +5,7 @@
 - O servidor com banco próprio pode ser aberto na internet: códigos sorteados
   e enviados por e-mail, limites por visitante e por e-mail, cópias diárias e
   restauração (docs/HOSPEDAGEM.md).
+- Os códigos podem sair pelo Gmail de quem administra, sem outra conta.
 - Correções: um endereço malformado derrubava o servidor local; o tempo real
   aceitava conexões sem login; a chave de sessão era guardada sem proteção.
 
