@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { api } from '../data';
 import { toAppError } from '../data/errors';
 import type { Account } from '../data/types';
+import { clearDraft } from '../services/registrationDraft';
 
 interface AccountState {
   /**
@@ -62,6 +63,10 @@ export function startSession(): () => void {
   return api.watchSession((email) => {
     const previous = useAccount.getState();
     if (email === null) {
+      if (previous.email) {
+        // Saiu da conta: as respostas não ficam para quem usar o aparelho.
+        clearDraft();
+      }
       useAccount.setState({ status: 'out', email: null, account: null });
       return;
     }

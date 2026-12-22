@@ -4,6 +4,7 @@
     "slug": "kokoro",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "scheme": "kokoro",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -11,7 +12,12 @@
       "bundleIdentifier": "com.kokoro.app"
     },
     "android": {
-      "package": "com.kokoro.app"
+      "package": "com.kokoro.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
     },
     "plugins": [
       "expo-router",

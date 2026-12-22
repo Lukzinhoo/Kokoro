@@ -167,7 +167,7 @@ try {
   // Recuperação de senha pelo e-mail.
   await ana.goto(`${URL}/settings`);
   await ana.getByText('Sair', { exact: true }).click();
-  await ana.getByText('Entrar', { exact: true }).click();
+  await ana.getByText('Já tenho conta').click();
   await ana.getByText('Esqueci minha senha').click();
   await ana.getByLabel('E-mail da conta').fill(people.ana.email);
   await ana.getByText('Enviar e-mail').click();

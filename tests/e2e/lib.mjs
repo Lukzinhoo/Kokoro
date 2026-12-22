@@ -16,6 +16,7 @@ const TYPES = {
   '.js': 'text/javascript', '.html': 'text/html', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.json': 'application/json', '.txt': 'text/plain',
+  '.webmanifest': 'application/manifest+json',
 };
 
 /** Serve o build com as mesmas rotas e cabeçalhos do vercel.json. */
@@ -79,22 +80,10 @@ const next = (page) =>
 
 /** Cadastro completo, passo a passo, como uma pessoa faria. */
 export async function register(page, url, person, readCode) {
-  const step = (n) => page.getByText(`${String(n).padStart(2, '0')}/21`).waitFor();
+  const step = (n) => page.locator(`[role=progressbar][aria-valuenow="${n}"]`).waitFor();
   await page.goto(url);
   await page.getByText('Criar conta').click();
   await step(1);
-  if (person.demo) {
-    await text(page, 'Continuar com celular');
-    await step(2);
-    await page.getByLabel('Número de celular').fill('81987654321');
-    await page.getByText('Enviar código').click();
-    await step(3);
-    await page.getByLabel('Código de verificação').fill('123456');
-    await page.getByText('Confirmar código').click();
-  } else {
-    await text(page, 'Continuar com e-mail');
-  }
-  await step(4);
   await page.getByLabel('E-mail', { exact: true }).fill(person.email);
   await page.getByLabel('Senha', { exact: true }).fill(person.password);
   await page.getByLabel('Confirmar senha').fill(person.password);
@@ -106,51 +95,48 @@ export async function register(page, url, person, readCode) {
     await page.getByLabel('Código de verificação').fill(code);
     await page.getByText('Confirmar código').click();
   }
-  await step(5);
+  await step(2);
   for (const box of await page.getByRole('checkbox').all()) await box.click();
   await page.getByText('Concordar e continuar').click();
-  await step(6);
+  await step(3);
   await page.getByLabel('Primeiro nome').fill(person.name);
-  await next(page);
-  await step(7);
+  await text(page, person.gender ?? 'Mulher');
   const birth = page.getByLabel('Data de nascimento');
   await birth.pressSequentially('10052015');
-  if (await page.getByText('08/21').count()) throw new Error('aceitou menor de idade');
+  const advance = page.getByRole('button', { name: 'Continuar', exact: true });
+  if (await advance.isEnabled()) throw new Error('aceitou menor de idade');
   await birth.fill('');
   await birth.pressSequentially('10052000');
   await next(page);
-  await step(8);
-  await text(page, person.gender ?? 'Mulher');
-  await next(page);
-  await step(9);
+  await step(4);
   await text(page, person.search ?? 'Todos');
-  await next(page);
-  await step(10);
   await text(page, 'Ainda estou descobrindo');
   await next(page);
-  await step(11);
+  await step(5);
   for (const item of ['Animes', 'Games', 'Cosplay', 'Música']) await text(page, item);
   // Voltar e avançar não perde o que já foi preenchido.
   await page.getByLabel('Voltar').last().click();
-  await step(10);
+  await step(4);
   await next(page);
-  await step(11);
+  await step(5);
   await next(page);
-  await step(12);
+  await step(6);
   for (const item of ['Frieren', 'Naruto', 'One Piece']) await text(page, item);
   await next(page);
-  await step(13);
+  await step(7);
   for (const item of ['Romance', 'Drama']) await text(page, item);
+  // Recarregar a página volta para a mesma etapa, com as respostas.
+  await page.waitForTimeout(300);
+  await page.reload();
+  await step(7);
   await next(page);
-  for (const [n, item] of [[14, 'Às vezes'], [15, 'Não bebo'], [16, 'Não fumo'], [17, 'Gato']]) {
-    await step(n);
-    await text(page, item);
-    await next(page);
-  }
-  await step(18);
+  await step(8);
+  for (const item of ['Às vezes', 'Não bebo', 'Não fumo', 'Gato']) await text(page, item);
+  await next(page);
+  await step(9);
   await page.getByLabel('Sobre mim').fill(`Oi, sou ${person.name} e amo anime.`);
   await next(page);
-  await step(19);
+  await step(10);
   for (const [index, file] of person.photos.entries()) {
     const chooser = page.waitForEvent('filechooser');
     await text(page, 'Escolher da galeria');
@@ -158,7 +144,8 @@ export async function register(page, url, person, readCode) {
     await page.getByText(new RegExp(`^${index + 1}/6 fotos`)).waitFor({ timeout: 20000 });
   }
   await next(page);
-  await step(20);
+  await step(11);
+  await page.getByText(new RegExp(`^${person.name}, \\d+$`)).waitFor();
   await page.getByText('Criar meu perfil').click();
   await page.getByText('Entrar no Kokoro').waitFor({ timeout: 30000 });
   await page.getByText('Entrar no Kokoro').click();

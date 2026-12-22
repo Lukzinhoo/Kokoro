@@ -42,11 +42,9 @@ export interface ProfileBasics {
 }
 
 interface ProfileBuilderStepProps {
-  step: number;
   profile: ProfileBasics;
   onChange: (profile: ProfileBasics) => void;
   onNext: () => void;
-  onReveal?: () => void;
 }
 
 const GENDERS: {
@@ -301,11 +299,9 @@ function displayDate(value: string) {
 // ==========================================
 
 export function ProfileBuilderStep({
-  step,
   profile,
   onChange,
   onNext,
-  onReveal,
 }: ProfileBuilderStepProps) {
   const [name, setName] = useState(
     profile.firstName
@@ -325,10 +321,8 @@ export function ProfileBuilderStep({
 
   const canContinue =
     validName &&
-    (step < 7 || validDate) &&
-    (
-      step < 8 || profile.gender !== ''
-    );
+    validDate &&
+    profile.gender !== '';
 
   function handleName(value: string) {
     setName(value);
@@ -382,7 +376,6 @@ export function ProfileBuilderStep({
       return;
     }
 
-    onReveal?.();
   }
 
   function handleContinue() {
@@ -473,11 +466,9 @@ export function ProfileBuilderStep({
 
       {/* DATA DE NASCIMENTO */}
 
-      {step >= 7 && (
-        <Reveal>
+      <Reveal>
           <View
             style={styles.section}
-            onLayout={() => onReveal?.()}
           >
             <Text style={styles.label}>
               Quando é seu aniversário?
@@ -535,15 +526,12 @@ export function ProfileBuilderStep({
             </Text>
           </View>
         </Reveal>
-      )}
 
       {/* GENERO */}
 
-      {step >= 8 && (
-        <Reveal>
+      <Reveal>
           <View
             style={styles.section}
-            onLayout={() => onReveal?.()}
           >
             <Text style={styles.orientationTitle}>
               Como você se identifica?
@@ -622,7 +610,6 @@ export function ProfileBuilderStep({
             </Pressable>
           </View>
         </Reveal>
-      )}
 
       {/* BOTAO */}
 
@@ -645,9 +632,7 @@ export function ProfileBuilderStep({
               styles.disabledText,
           ]}
         >
-          {step === 8
-            ? 'Próximo capítulo'
-            : 'Continuar'}
+          Continuar
         </Text>
       </Pressable>
 

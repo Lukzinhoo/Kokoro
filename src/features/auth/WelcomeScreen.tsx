@@ -314,27 +314,27 @@ export function WelcomeScreen() {
 
             <Pressable
               accessibilityRole="button"
-              onPress={() => switchPanel(true)}
+              onPress={() => router.push("/(onboarding)/register")}
               style={({ pressed }) => [
                 styles.primaryButton,
                 pressed && styles.pressed,
               ]}
             >
               <Text style={styles.primaryText}>
-                {"Entrar"}
+                {"Criar conta"}
               </Text>
             </Pressable>
 
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push("/(onboarding)/register")}
+              onPress={() => switchPanel(true)}
               style={({ pressed }) => [
                 styles.secondaryButton,
                 pressed && styles.pressed,
               ]}
             >
               <Text style={styles.secondaryText}>
-                {"Criar conta"}
+                {"J\u00e1 tenho conta"}
               </Text>
             </Pressable>
 

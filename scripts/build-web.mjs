@@ -7,6 +7,7 @@
  * Para usar o banco que vem no código, veja `npm run local`.
  */
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 
 import { migrate } from './migrate.mjs';
 
@@ -98,4 +99,16 @@ const { status } = spawnSync(
     },
   },
 );
-process.exit(status ?? 1);
+if (status !== 0) {
+  process.exit(status ?? 1);
+}
+
+// WhatsApp e redes sociais só mostram a imagem com o endereço completo.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+if (site) {
+  const page = fs.readFileSync('dist/index.html', 'utf8');
+  fs.writeFileSync(
+    'dist/index.html',
+    page.replace('content="/og.jpg"', `content="https://${site}/og.jpg"`),
+  );
+}

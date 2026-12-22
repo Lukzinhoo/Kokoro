@@ -52,13 +52,11 @@ export interface ConnectionPreferences {
 }
 
 interface ConnectionBuilderStepProps {
-  step: number;
   connection: ConnectionPreferences;
   onChange: (
     connection: ConnectionPreferences
   ) => void;
   onNext: () => void;
-  onReveal?: () => void;
 }
 
 // ==========================================
@@ -250,21 +248,16 @@ function SelectionList<T extends string>({
 // ==========================================
 
 export function ConnectionBuilderStep({
-  step,
   connection,
   onChange,
   onNext,
-  onReveal,
 }: ConnectionBuilderStepProps) {
   const validPreference =
     connection.searchPreference !== '';
 
   const canContinue =
     validPreference &&
-    (
-      step < 10 ||
-      connection.intention !== ''
-    );
+    connection.intention !== '';
 
   function handleContinue() {
     if (!canContinue) {
@@ -332,11 +325,9 @@ export function ConnectionBuilderStep({
 
       {/* INTENCOES */}
 
-      {step >= 10 && (
-        <Reveal>
+      <Reveal>
           <View
             style={styles.section}
-            onLayout={() => onReveal?.()}
           >
             <Text style={styles.question}>
               O que você está buscando?
@@ -354,7 +345,6 @@ export function ConnectionBuilderStep({
             />
           </View>
         </Reveal>
-      )}
 
       {/* BOTAO PRINCIPAL */}
 
@@ -377,9 +367,7 @@ export function ConnectionBuilderStep({
               styles.disabledText,
           ]}
         >
-          {step === 10
-            ? 'Próximo capítulo'
-            : 'CONTINUAR'}
+          Continuar
         </Text>
       </Pressable>
 

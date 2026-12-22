@@ -1,723 +1,210 @@
-import {
-  useEffect,
-  useRef,
-} from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import {
-  Animated,
-  Easing,
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  StyleSheet,
-  Keyboard,
-  Platform,
-} from 'react-native';
+import type { UniversePreferences } from './UniverseBuilderStep';
+import { ContinueButton, StepHeader } from './ui';
 
-import Svg, {
-  Path,
-  Circle,
-} from 'react-native-svg';
+const BIO_MAX = 500;
 
-import { useReducedMotion } from 'react-native-reanimated';
-
-import type {
-  UniversePreferences,
-} from './UniverseBuilderStep';
-import { USE_NATIVE_DRIVER } from '../../../services/animation';
-
-type LifestyleField =
-  | 'exercise'
-  | 'drinking'
-  | 'smoking'
-  | 'pets'
-  | 'bio';
-
-interface LifestyleStepProps {
-  step: number;
-  universe: UniversePreferences;
-  onChange: (universe: UniversePreferences) => void;
-  onNext: () => void;
-  onReveal?: () => void;
-}
-
-interface Question {
-  field: LifestyleField;
+const QUESTIONS: {
+  field: 'exercise' | 'drinking' | 'smoking' | 'pets';
   title: string;
-  description: string;
-  options: {
-    value: string;
-    label: string;
-  }[];
-}
-
-const QUESTIONS: Question[] = [
+  options: [value: string, label: string][];
+}[] = [
   {
     field: 'exercise',
     title: 'Você pratica atividade física?',
-    description: 'Como é a sua rotina de exercícios?',
     options: [
-      { value: 'daily', label: 'Todos os dias' },
-      { value: 'frequently', label: 'Frequentemente' },
-      { value: 'sometimes', label: 'Às vezes' },
-      { value: 'never', label: 'Não pratico' },
+      ['daily', 'Todos os dias'],
+      ['frequently', 'Frequentemente'],
+      ['sometimes', 'Às vezes'],
+      ['never', 'Não pratico'],
     ],
   },
   {
     field: 'drinking',
-    title: 'Você consome bebidas alcoólicas?',
-    description: 'Escolha a opção que combina com você.',
+    title: 'Você bebe?',
     options: [
-      { value: 'socially', label: 'Socialmente' },
-      { value: 'occasionally', label: 'Ocasionalmente' },
-      { value: 'frequently', label: 'Frequentemente' },
-      { value: 'never', label: 'Não bebo' },
+      ['socially', 'Socialmente'],
+      ['occasionally', 'De vez em quando'],
+      ['frequently', 'Frequentemente'],
+      ['never', 'Não bebo'],
     ],
   },
   {
     field: 'smoking',
     title: 'Você fuma?',
-    description: 'Conte um pouco sobre seus hábitos.',
     options: [
-      { value: 'never', label: 'Não fumo' },
-      { value: 'socially', label: 'Socialmente' },
-      { value: 'frequently', label: 'Frequentemente' },
-      { value: 'quitting', label: 'Estou tentando parar' },
+      ['never', 'Não fumo'],
+      ['socially', 'Socialmente'],
+      ['frequently', 'Frequentemente'],
+      ['quitting', 'Tentando parar'],
     ],
   },
   {
     field: 'pets',
-    title: 'Você tem animais de estimação?',
-    description: 'Você pode selecionar mais de uma opção.',
+    title: 'Tem animais de estimação?',
     options: [
-      { value: 'dog', label: 'Cachorro' },
-      { value: 'cat', label: 'Gato' },
-      { value: 'other', label: 'Outros animais' },
-      { value: 'none', label: 'Não tenho' },
-      { value: 'want', label: 'Gostaria de ter' },
+      ['dog', 'Cachorro'],
+      ['cat', 'Gato'],
+      ['other', 'Outros animais'],
+      ['none', 'Não tenho'],
+      ['want', 'Gostaria de ter'],
     ],
-  },
-  {
-    field: 'bio',
-    title: 'Conte um pouco sobre você',
-    description: 'Toda história merece ser contada.',
-    options: [],
   },
 ];
 
-function LifestyleIcon({
-  field,
-}: {
-  field: LifestyleField;
-}) {
-  return (
-    <Svg
-      width={34}
-      height={34}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#FFFFFF"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {field === 'exercise' && (
-        <>
-          <Path d="M6 5v14M18 5v14" />
-          <Path d="M3 8v8M21 8v8" />
-          <Path d="M6 12h12M1 12h2M21 12h2" />
-        </>
-      )}
-
-      {field === 'drinking' && (
-        <>
-          <Path d="M8 3h8l2 7a6 6 0 0 1-12 0l2-7Z" />
-          <Path d="M6 10h12M12 16v5M8 21h8" />
-        </>
-      )}
-
-      {field === 'smoking' && (
-        <>
-          <Path d="M3 14h18v4H3zM16 14v4" />
-          <Path d="M17 10c0-2 3-2 3-4" />
-          <Path d="M13 10c0-2 3-2 3-5" />
-        </>
-      )}
-
-      {field === 'pets' && (
-        <>
-          <Circle cx="5" cy="8" r="2" />
-          <Circle cx="10" cy="5" r="2" />
-          <Circle cx="15" cy="5" r="2" />
-          <Circle cx="20" cy="8" r="2" />
-          <Path d="M12 11c-3 0-7 4-7 7 0 4 5 2 7 1 2 1 7 3 7-1 0-3-4-7-7-7Z" />
-        </>
-      )}
-
-      {field === 'bio' && (
-        <>
-          <Path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2" />
-          <Path d="M12 6c3-3 7-3 10-2v15c-4-1-7-1-10 2V6Z" />
-        </>
-      )}
-    </Svg>
-  );
+interface StepProps {
+  universe: UniversePreferences;
+  onChange: (universe: UniversePreferences) => void;
+  onNext: () => void;
 }
 
-function CheckIcon() {
-  return (
-    <Svg
-      width={22}
-      height={22}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#FF6FA3"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <Path d="m5 12 4 4L19 6" />
-    </Svg>
-  );
-}
+/** As quatro perguntas em uma tela só. Todas são opcionais. */
+export function LifestyleStep({ universe, onChange, onNext }: StepProps) {
+  const answered = QUESTIONS.some(({ field }) => universe[field].length > 0);
 
-export function LifestyleStep({
-  step,
-  universe,
-  onChange,
-  onNext,
-  onReveal,
-}: LifestyleStepProps) {
-  const index = Math.max(
-    0,
-    Math.min(step - 14, QUESTIONS.length - 1)
-  );
-
-  const question = QUESTIONS[index];
-  const field = question.field;
-
-  const reducedMotion = useReducedMotion();
-
-  const opacity = useRef(
-    new Animated.Value(1)
-  ).current;
-
-  const translateY = useRef(
-    new Animated.Value(0)
-  ).current;
-
-  useEffect(() => {
-    if (reducedMotion) {
-      opacity.setValue(1);
-      translateY.setValue(0);
-      return;
-    }
-
-    opacity.setValue(0);
-    translateY.setValue(16);
-
-    const animation = Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 350,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: 350,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-    ]);
-
-    animation.start();
-
-    return () => animation.stop();
-  }, [
-    step,
-    reducedMotion,
-    opacity,
-    translateY,
-  ]);
-
-  function isSelected(value: string) {
-    if (field === 'pets') {
-      return universe.pets.includes(value);
-    }
-
-    return universe[field] === value;
-  }
-
-  function selectOption(value: string) {
-    if (field === 'bio') return;
-
-    if (field === 'pets') {
-      const current = universe.pets;
-
-      const exclusive = ['none', 'want'];
-
-      let pets: string[];
-
-      if (current.includes(value)) {
-        pets = current.filter(
-          (item) => item !== value
-        );
-      } else if (exclusive.includes(value)) {
-        pets = [value];
-      } else {
-        pets = [
-          ...current.filter(
-            (item) => !exclusive.includes(item)
-          ),
-          value,
-        ];
-      }
-
+  function choose(field: (typeof QUESTIONS)[number]['field'], value: string) {
+    if (field !== 'pets') {
+      // Tocar de novo desfaz a resposta.
       onChange({
         ...universe,
-        pets,
+        [field]: universe[field] === value ? '' : value,
       });
-
       return;
     }
-
+    const without = universe.pets.filter((pet) => pet !== value);
+    const adding = without.length === universe.pets.length;
     onChange({
       ...universe,
-      [field]:
-        universe[field] === value
-          ? ''
-          : value,
+      pets: !adding
+        ? without
+        : value === 'none'
+          ? ['none']
+          : [...without.filter((pet) => pet !== 'none'), value],
     });
   }
 
-  function handleContinue() {
-    Keyboard.dismiss();
-
-    if (field === 'bio') {
-      onChange({
-        ...universe,
-        bio: universe.bio.trim(),
-      });
-    }
-
-    onNext();
-  }
-
-  function handleSkip() {
-    Keyboard.dismiss();
-
-    if (field === 'pets') {
-      onChange({
-        ...universe,
-        pets: [],
-      });
-    } else {
-      onChange({
-        ...universe,
-        [field]: '',
-      });
-    }
-
-    onNext();
-  }
-
-  function handleInputFocus() {
-    if (Platform.OS === 'web') {
-      const element = document.activeElement;
-
-      setTimeout(() => {
-        if (
-          element instanceof HTMLElement &&
-          document.activeElement === element
-        ) {
-          element.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          });
-        }
-      }, 350);
-
-      return;
-    }
-
-    onReveal?.();
-  }
-
-  const hasAnswer =
-    field === 'pets'
-      ? universe.pets.length > 0
-      : universe[field].trim().length > 0;
-
   return (
-    <View style={styles.container}>
-      <Text style={styles.chapter}>
-        {'第三章  •  CAPÍTULO 03'}
-      </Text>
-
-      <Text style={styles.title}>
-        Seu universo
-      </Text>
-
-      <Text style={styles.subtitle}>
-        Estilo de vida
-      </Text>
-
-      <View style={styles.progress}>
-        {QUESTIONS.map((item, position) => (
-          <View
-            key={item.field}
-            style={[
-              styles.progressSegment,
-              position <= index &&
-                styles.activeSegment,
-            ]}
-          />
-        ))}
-      </View>
-
-      <Text style={styles.counter}>
-        {index + 1}/{QUESTIONS.length}
-      </Text>
-
-      <Animated.View
-        style={{
-          opacity,
-          transform: [{ translateY }],
-        }}
-      >
-        <View style={styles.iconContainer}>
-          <LifestyleIcon field={field} />
-        </View>
-
-        <Text style={styles.question}>
-          {question.title}
-        </Text>
-
-        <Text style={styles.description}>
-          {question.description}
-        </Text>
-
-        {field === 'bio' ? (
-          <View style={styles.bioSection}>
-            <TextInput
-              value={universe.bio}
-              onChangeText={(bio) =>
-                onChange({
-                  ...universe,
-                  bio,
-                })
-              }
-              placeholder="Escreva um pouco sobre sua personalidade, seus sonhos e o que você gosta..."
-              placeholderTextColor="#BDA6C9"
-              accessibilityLabel="Sobre mim"
-              multiline
-              maxLength={500}
-              textAlignVertical="top"
-              onFocus={handleInputFocus}
-              style={styles.bioInput}
-            />
-
-            <Text style={styles.characterCount}>
-              {universe.bio.length}/500
-            </Text>
-
-            <Text style={styles.privacyHint}>
-              Evite compartilhar telefone,
-              endereço ou informações pessoais.
-            </Text>
-          </View>
-        ) : (
+    <View>
+      <StepHeader
+        chapter="第三章 • CAPÍTULO 03"
+        title="Seu dia a dia"
+        description="Responda só o que quiser. Dá para mudar depois."
+      />
+      {QUESTIONS.map(({ field, title, options }) => (
+        <View
+          key={field}
+          accessibilityRole={field === 'pets' ? undefined : 'radiogroup'}
+          accessibilityLabel={title}
+          style={styles.question}
+        >
+          <Text style={styles.questionTitle}>{title}</Text>
           <View style={styles.options}>
-            {question.options.map((option) => {
+            {options.map(([value, label]) => {
               const selected =
-                isSelected(option.value);
-
+                field === 'pets'
+                  ? universe.pets.includes(value)
+                  : universe[field] === value;
               return (
                 <Pressable
-                  key={option.value}
-                  onPress={() =>
-                    selectOption(option.value)
-                  }
-                  accessibilityRole={
-                    field === 'pets'
-                      ? 'checkbox'
-                      : 'radio'
-                  }
+                  key={value}
+                  accessibilityRole={field === 'pets' ? 'checkbox' : 'radio'}
                   aria-checked={selected}
+                  onPress={() => choose(field, value)}
                   style={({ pressed }) => [
                     styles.option,
-                    selected &&
-                      styles.selectedOption,
+                    selected && styles.optionSelected,
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.optionText,
-                      selected &&
-                        styles.selectedText,
-                    ]}
-                  >
-                    {option.label}
-                  </Text>
-
-                  {selected ? (
-                    <CheckIcon />
-                  ) : (
-                    <View style={styles.radio} />
-                  )}
+                  <Text style={styles.optionText}>{label}</Text>
                 </Pressable>
               );
             })}
           </View>
-        )}
+        </View>
+      ))}
+      <ContinueButton
+        label={answered ? 'Continuar' : 'Pular por enquanto'}
+        onPress={onNext}
+      />
+    </View>
+  );
+}
 
-        <Pressable
-          disabled={!hasAnswer}
-          onPress={handleContinue}
-          accessibilityRole="button"
-          aria-disabled={!hasAnswer}
-          style={({ pressed }) => [
-            styles.button,
-            !hasAnswer &&
-              styles.disabledButton,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text
-            style={[
-              styles.buttonText,
-              !hasAnswer &&
-                styles.disabledButtonText,
-            ]}
-          >
-            {field === 'bio'
-              ? 'Próximo capítulo'
-              : 'Continuar'}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={handleSkip}
-          accessibilityRole="button"
-          style={styles.skipButton}
-        >
-          <Text style={styles.skipText}>
-            Pular por enquanto
-          </Text>
-        </Pressable>
-
-        <Text style={styles.footer}>
-          Sua história. Seu ritmo. Seu universo.
+export function BioStep({ universe, onChange, onNext }: StepProps) {
+  const empty = universe.bio.trim() === '';
+  return (
+    <View>
+      <StepHeader
+        chapter="第三章 • CAPÍTULO 03"
+        title="Conte sobre você"
+        description="Uma boa bio rende conversa. O que você está assistindo? Como é o seu fim de semana?"
+      />
+      <TextInput
+        value={universe.bio}
+        onChangeText={(bio) => onChange({ ...universe, bio })}
+        placeholder="Ex.: Amo Frieren, cozinho nos fins de semana e topo qualquer maratona."
+        placeholderTextColor="#BDA6C9"
+        accessibilityLabel="Sobre mim"
+        multiline
+        maxLength={BIO_MAX}
+        style={styles.bio}
+      />
+      <View style={styles.bioFooter}>
+        <Text style={styles.hint}>
+          Evite telefone, endereço e outros dados pessoais.
         </Text>
-      </Animated.View>
+        <Text style={styles.hint}>
+          {universe.bio.length}/{BIO_MAX}
+        </Text>
+      </View>
+      <ContinueButton
+        label={empty ? 'Escrever depois' : 'Continuar'}
+        onPress={onNext}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-  },
-
-  chapter: {
-    color: '#FF6FA3',
-    fontSize: 10,
-    fontWeight: '600',
-    letterSpacing: 2.5,
-    textAlign: 'center',
-    marginBottom: 12,
-  },
-
-  title: {
+  question: { marginTop: 18 },
+  questionTitle: {
     color: '#FFFFFF',
-    fontSize: 34,
-    fontWeight: '800',
-    lineHeight: 44,
-    textAlign: 'center',
+    fontSize: 17,
+    fontWeight: '700',
+    marginBottom: 10,
   },
-
-  subtitle: {
-    color: '#B3A1BC',
-    fontSize: 12,
-    textAlign: 'center',
-    marginTop: 6,
-    marginBottom: 20,
-  },
-
-  progress: {
-    flexDirection: 'row',
-    gap: 6,
-    marginBottom: 8,
-  },
-
-  progressSegment: {
-    flex: 1,
-    height: 3,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255,111,163,0.20)',
-  },
-
-  activeSegment: {
-    backgroundColor: '#FFFFFF',
-  },
-
-  counter: {
-    color: '#B3A1BC',
-    fontSize: 11,
-    textAlign: 'right',
-    marginBottom: 22,
-  },
-
-  iconContainer: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    borderWidth: 1,
-    borderColor: '#FFFFFF',
-    backgroundColor: 'rgba(255,111,163,0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    marginBottom: 24,
-  },
-
-  question: {
-    color: '#FFFFFF',
-    fontSize: 24,
-    lineHeight: 32,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-
-  description: {
-    color: '#E5DCEB',
-    fontSize: 13,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginTop: 12,
-    marginBottom: 28,
-  },
-
-  options: {
-    gap: 12,
-    marginBottom: 24,
-  },
-
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   option: {
-    minHeight: 58,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,111,163,0.40)',
-    backgroundColor: 'rgba(29,26,37,0.45)',
-  },
-
-  selectedOption: {
-    borderColor: '#FF6FA3',
-    backgroundColor: 'rgba(255,111,163,0.15)',
-  },
-
-  optionText: {
-    color: '#E5DCEB',
-    fontSize: 15,
-    flex: 1,
-    marginRight: 12,
-  },
-
-  selectedText: {
-    color: '#FF6FA3',
-    fontWeight: '600',
-  },
-
-  radio: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#B3A1BC',
-  },
-
-  bioSection: {
-    marginBottom: 24,
-  },
-
-  bioInput: {
-    minHeight: 180,
-    borderRadius: 16,
+    minHeight: 44,
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255,111,163,0.55)',
+    borderRadius: 22,
     backgroundColor: 'rgba(29,26,37,0.45)',
-    color: '#FFF3F8',
-    fontSize: 15,
-    lineHeight: 24,
+    paddingHorizontal: 16,
+  },
+  optionSelected: { backgroundColor: '#D6245F', borderColor: '#D6245F' },
+  optionText: { color: '#FFFFFF', fontSize: 15, fontWeight: '500' },
+  pressed: { opacity: 0.8 },
+  bio: {
+    minHeight: 170,
+    borderWidth: 1,
+    borderColor: 'rgba(255,111,163,0.65)',
+    borderRadius: 18,
+    backgroundColor: 'rgba(29,26,37,0.55)',
+    color: '#FFFFFF',
+    fontSize: 16,
+    lineHeight: 23,
     padding: 16,
+    textAlignVertical: 'top',
   },
-
-  characterCount: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    textAlign: 'right',
-    marginTop: 10,
-  },
-
-  privacyHint: {
-    color: '#B3A1BC',
-    fontSize: 11,
-    lineHeight: 18,
-    marginTop: 12,
-  },
-
-  button: {
-    minHeight: 56,
-    borderRadius: 30,
-    backgroundColor: '#D6245F',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '600',
-  },
-
-  disabledButton: {
-    backgroundColor: 'rgba(255,111,163,0.30)',
-  },
-
-  disabledButtonText: {
-    color: '#BDA5BE',
-  },
-
-  skipButton: {
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
+  bioFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
     marginTop: 8,
   },
-
-  skipText: {
-    color: '#B3A1BC',
-    fontSize: 13,
-  },
-
-  pressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
-  },
-
-  footer: {
-    color: '#B3A1BC',
-    fontSize: 11,
-    lineHeight: 18,
-    textAlign: 'center',
-    marginTop: 14,
-  },
+  hint: { flexShrink: 1, color: '#C9B8D4', fontSize: 13, lineHeight: 18 },
 });

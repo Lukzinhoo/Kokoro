@@ -1,94 +1,111 @@
-import { LifestyleStep } from './steps/LifestyleStep';
-import { FavoriteGenresStep } from './steps/FavoriteGenresStep';
-import { FavoriteAnimesStep } from './steps/FavoriteAnimesStep';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { SakuraPetals } from '../../components/animations/SakuraPetals';
+import { KokoroSymbol } from '../../components/branding/KokoroLogo';
+import { Icon } from '../../components/icons/Icon';
+import { SakuraBackground } from '../../components/layout/SakuraBackground';
+import { api } from '../../data';
+import { messageOf } from '../../data/errors';
+import type { MyProfile } from '../../data/types';
+import type { LocalProfilePhoto } from '../../services/photoService';
+import { clearDraft, saveDraft } from '../../services/registrationDraft';
+import { isLocalServer } from '../../services/supabase';
+import { refreshAccount, useAccount } from '../../store/account';
+import { ConfirmDialog } from '../app/components';
 import type { Anime } from './services/anilist';
-
-import { UniverseBuilderStep, type UniversePreferences } from './steps/UniverseBuilderStep';
-
 import {
   ConnectionBuilderStep,
   type ConnectionPreferences,
 } from './steps/ConnectionBuilderStep';
-
-import { useEffect, useRef, type ComponentRef } from 'react';
-import { useState } from 'react';
-
-import {
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  KeyboardAvoidingView,
-  Keyboard,
-  StyleSheet,
-  Platform,
-} from 'react-native';
-
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
-
-import { SakuraBackground } from '../../components/layout/SakuraBackground';
-import { SakuraPetals } from '../../components/animations/SakuraPetals';
-import { KokoroSymbol } from '../../components/branding/KokoroLogo';
-
-import { PhoneStep } from './steps/PhoneStep';
-import { VerificationStep } from './steps/VerificationStep';
 import { EmailStep } from './steps/EmailStep';
-import { TermsStep } from './steps/TermsStep';
-import {
-  ProfileBuilderStep,
-  type ProfileBasics,
-} from './steps/ProfileBuilderStep';
-import {
-  sendContactCode,
-  verifyContactCode,
-} from './services/contactVerification';
+import { FavoriteAnimesStep } from './steps/FavoriteAnimesStep';
+import { FavoriteGenresStep } from './steps/FavoriteGenresStep';
 import {
   PhotosStep,
   ProfileCreatedStep,
   ReviewStep,
   type ProfileDraft,
 } from './steps/FinalSteps';
-import type { LocalProfilePhoto } from '../../services/photoService';
-import { api } from '../../data';
-import { isLocalServer } from '../../services/supabase';
-import { messageOf } from '../../data/errors';
-import type { MyProfile } from '../../data/types';
-import { refreshAccount, useAccount } from '../../store/account';
+import { BioStep, LifestyleStep } from './steps/LifestyleStep';
+import {
+  ProfileBuilderStep,
+  type ProfileBasics,
+} from './steps/ProfileBuilderStep';
+import { TermsStep } from './steps/TermsStep';
+import {
+  UniverseBuilderStep,
+  type UniversePreferences,
+} from './steps/UniverseBuilderStep';
+import { VerificationStep } from './steps/VerificationStep';
+
+const STEPS = [
+  'email',
+  'terms',
+  'basics',
+  'connection',
+  'interests',
+  'animes',
+  'genres',
+  'lifestyle',
+  'bio',
+  'photos',
+  'review',
+] as const;
+type Step = (typeof STEPS)[number] | 'done';
+
+/** O que fica guardado no aparelho até o cadastro terminar. */
+export interface RegistrationAnswers {
+  step: Step;
+  profile: ProfileBasics;
+  connection: ConnectionPreferences;
+  universe: UniversePreferences;
+  animes: Anime[];
+}
 
 interface RegisterScreenProps {
+  /** Respostas de um cadastro interrompido nesta conta. */
+  draft: RegistrationAnswers | null;
   onBack: () => void;
+  /** Depois de sair da conta no meio do cadastro. */
+  onLeave: () => void;
   /** Chamado ao tocar em "Entrar no Kokoro" no passo final. */
   onFinish: () => void;
 }
 
-export function RegisterScreen({
-  onBack,
-  onFinish,
-}: RegisterScreenProps) {
-  // Quem já criou a conta e saiu no meio volta direto para o que falta,
-  // com o que já tinha preenchido.
-  const [start] = useState(() => {
-    const { status, email: current, account } = useAccount.getState();
-    const saved = account?.profile ?? null;
-    return {
-      hasAccount: status === 'onboarding',
-      email: current ?? '',
-      saved,
-      showMe: account?.settings.showMe,
-      step: status === 'onboarding' ? (saved ? 19 : 5) : 1,
-    };
-  });
-  const { saved } = start;
-
-  const [message, setMessage] = useState('');
-  const [step, setStep] = useState(start.step);
-
-  const [favoriteAnimes, setFavoriteAnimes] =
-    useState<Anime[]>(saved?.animes ?? []);
-
-  const [universe, setUniverse] =
-    useState<UniversePreferences>({
+/** Ponto de partida: conta nova, cadastro interrompido ou perfil incompleto. */
+function startFrom(draft: RegistrationAnswers | null) {
+  const { status, email, account } = useAccount.getState();
+  const hasAccount = status === 'onboarding';
+  const saved = account?.profile ?? null;
+  const answers: RegistrationAnswers = draft ?? {
+    // Perfil salvo mas sem fotos suficientes: falta só essa parte.
+    step: !hasAccount ? 'email' : saved ? 'photos' : 'terms',
+    profile: {
+      firstName: saved?.firstName ?? '',
+      birthDate: saved?.birthDate ?? '',
+      gender: (saved?.gender ?? '') as ProfileBasics['gender'],
+      showGender: !saved?.hiddenFields.includes('gender'),
+    },
+    connection: {
+      searchPreference: saved ? (account?.settings.showMe ?? '') : '',
+      orientation: '',
+      customOrientation: '',
+      showOrientation: false,
+      intention: (saved?.intention ??
+        '') as ConnectionPreferences['intention'],
+    },
+    universe: {
       interests: saved?.interests ?? [],
       customInterest: '',
       favoriteAnimes: [],
@@ -98,49 +115,65 @@ export function RegisterScreen({
       smoking: saved?.smoking ?? '',
       pets: saved?.pets ?? [],
       bio: saved?.bio ?? '',
-    });
-
-  const [connection, setConnection] =
-    useState<ConnectionPreferences>({
-      searchPreference: saved ? (start.showMe ?? '') : '',
-      orientation: '',
-      customOrientation: '',
-      showOrientation: false,
-      intention: (saved?.intention ??
-        '') as ConnectionPreferences['intention'],
-    });
-
-  const profileScrollRef =
-    useRef<ComponentRef<typeof ScrollView>>(null);
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState(start.email);
-  const [emailCodeSent, setEmailCodeSent] = useState(false);
-  const [accountReady, setAccountReady] = useState(start.hasAccount);
-  const [photos, setPhotos] = useState<LocalProfilePhoto[]>(() =>
-    (saved?.photos ?? []).map(({ key, source }) => ({
+    },
+    animes: saved?.animes ?? [],
+  };
+  const photos: LocalProfilePhoto[] = (saved?.photos ?? []).map(
+    ({ key, source }) => ({
       id: key,
       uri: (source as { uri: string }).uri,
       width: 1,
       height: 1,
       size: 1,
       mimeType: 'image/jpeg',
-    })),
+    }),
   );
-  const [profile, setProfile] = useState<ProfileBasics>({
-    firstName: saved?.firstName ?? '',
-    birthDate: saved?.birthDate ?? '',
-    gender: (saved?.gender ?? '') as ProfileBasics['gender'],
-    showGender: !saved?.hiddenFields.includes('gender'),
-  });
+  return { hasAccount, email: email ?? '', saved, answers, photos };
+}
 
+export function RegisterScreen({
+  draft,
+  onBack,
+  onLeave,
+  onFinish,
+}: RegisterScreenProps) {
+  const [start] = useState(() => startFrom(draft));
+  const { saved } = start;
+
+  const [step, setStep] = useState<Step>(start.answers.step);
+  const [message, setMessage] = useState('');
+  const [email, setEmail] = useState(start.email);
+  const [codeSent, setCodeSent] = useState(false);
+  const [accountReady, setAccountReady] = useState(start.hasAccount);
+  const [profile, setProfile] = useState(start.answers.profile);
+  const [connection, setConnection] = useState(start.answers.connection);
+  const [universe, setUniverse] = useState(start.answers.universe);
+  const [animes, setAnimes] = useState(start.answers.animes);
+  const [photos, setPhotos] = useState(start.photos);
+  const [leaving, setLeaving] = useState(false);
+
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   /** Só na memória, para entrar depois que o link do e-mail for aberto. */
   const password = useRef('');
+
+  useEffect(() => {
+    if (accountReady && step !== 'done') {
+      saveDraft(email, { step, profile, connection, universe, animes });
+    }
+  }, [accountReady, email, step, profile, connection, universe, animes]);
+
+  function goTo(next: Step) {
+    Keyboard.dismiss();
+    setMessage('');
+    setStep(next);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
 
   function startProfile() {
     password.current = '';
     setAccountReady(true);
-    setEmailCodeSent(false);
-    goTo(5);
+    setCodeSent(false);
+    goTo('terms');
   }
 
   // O link aberto em outra aba deste navegador já inicia a sessão aqui.
@@ -150,33 +183,37 @@ export function RegisterScreen({
     startRef.current = startProfile;
   });
   useEffect(() => {
-    if (sessionStarted && emailCodeSent) {
+    if (sessionStarted && codeSent) {
       startRef.current();
     }
-  }, [sessionStarted, emailCodeSent]);
+  }, [sessionStarted, codeSent]);
 
-  /** Antes deste passo não há volta: a conta já existe. */
-  const firstStep = accountReady ? 5 : 1;
-
-  function goTo(next: number) {
-    Keyboard.dismiss();
-    setMessage('');
-    setStep(next);
-    profileScrollRef.current?.scrollTo({ y: 0, animated: false });
-  }
+  const position = step === 'done' ? STEPS.length : STEPS.indexOf(step);
+  const next = () => goTo(STEPS[position + 1]);
 
   function handleBack() {
-    if (step === 21) {
+    if (step === 'done') {
       onFinish();
-    } else if (step === 4 && emailCodeSent) {
-      setEmailCodeSent(false);
+    } else if (codeSent) {
+      setCodeSent(false);
       setMessage('');
-    } else if (step === firstStep) {
+    } else if (step === 'email') {
       onBack();
-    } else if (step === 4 && api.mode === 'live') {
-      goTo(1);
+    } else if (step === 'terms') {
+      // A conta já existe: voltar daqui é sair dela.
+      setLeaving(true);
     } else {
-      goTo(step - 1);
+      goTo(STEPS[position - 1]);
+    }
+  }
+
+  async function leave() {
+    setLeaving(false);
+    try {
+      await api.signOut('local');
+      onLeave();
+    } catch (error) {
+      setMessage(messageOf(error));
     }
   }
 
@@ -200,7 +237,7 @@ export function RegisterScreen({
           : []),
       ],
       genres: universe.favoriteGenres,
-      animes: favoriteAnimes,
+      animes,
       exercise: universe.exercise,
       drinking: universe.drinking,
       smoking: universe.smoking,
@@ -211,512 +248,285 @@ export function RegisterScreen({
       photos.map(({ id, uri }) => ({ key: id, source: { uri } })),
     );
     await refreshAccount();
-    goTo(21);
+    clearDraft();
+    goTo('done');
   }
 
-  function buildDraft(): ProfileDraft {
-    return {
-      ...profile,
-      ...connection,
-      interests: universe.interests,
-      customInterest: universe.customInterest,
-      favoriteGenres: universe.favoriteGenres,
-      exercise: universe.exercise,
-      drinking: universe.drinking,
-      smoking: universe.smoking,
-      pets: universe.pets,
-      bio: universe.bio,
-      favoriteAnimes,
-      photos,
-    };
+  const review: ProfileDraft = {
+    ...profile,
+    ...connection,
+    interests: universe.interests,
+    customInterest: universe.customInterest,
+    favoriteGenres: universe.favoriteGenres,
+    exercise: universe.exercise,
+    drinking: universe.drinking,
+    smoking: universe.smoking,
+    pets: universe.pets,
+    bio: universe.bio,
+    favoriteAnimes: animes,
+    photos,
+  };
+
+  function renderStep() {
+    switch (step) {
+      case 'email':
+        return codeSent ? (
+          <VerificationStep
+            phone={email}
+            channel="email"
+            realServiceConfigured={api.mode === 'live' && !isLocalServer}
+            onChangePhone={() => {
+              setMessage('');
+              setCodeSent(false);
+            }}
+            onVerify={async (code) => {
+              await api.confirmSignUp(email, code);
+              startProfile();
+            }}
+            onLinkOpened={
+              api.mode === 'live' && !isLocalServer
+                ? async () => {
+                    await api.signIn(email, password.current);
+                    startProfile();
+                  }
+                : undefined
+            }
+            onResend={() => api.resendCode(email)}
+          />
+        ) : (
+          <EmailStep
+            onContinue={async (nextEmail, nextPassword) => {
+              await api.signUp(nextEmail, nextPassword);
+              password.current = nextPassword;
+              setEmail(nextEmail);
+              setMessage('');
+              setCodeSent(true);
+            }}
+          />
+        );
+      case 'terms':
+        return (
+          <TermsStep
+            onContinue={() => {
+              api
+                .acceptTerms()
+                .then(() => goTo(saved ? 'photos' : 'basics'))
+                .catch((error) => setMessage(messageOf(error)));
+            }}
+          />
+        );
+      case 'basics':
+        return (
+          <ProfileBuilderStep
+            profile={profile}
+            onChange={setProfile}
+            onNext={next}
+          />
+        );
+      case 'connection':
+        return (
+          <ConnectionBuilderStep
+            connection={connection}
+            onChange={setConnection}
+            onNext={next}
+          />
+        );
+      case 'interests':
+        return (
+          <UniverseBuilderStep
+            universe={universe}
+            onChange={setUniverse}
+            onNext={next}
+          />
+        );
+      case 'animes':
+        return (
+          <FavoriteAnimesStep
+            favorites={animes}
+            onChange={setAnimes}
+            onNext={next}
+          />
+        );
+      case 'genres':
+        return (
+          <FavoriteGenresStep
+            genres={universe.favoriteGenres}
+            onChange={(favoriteGenres) =>
+              setUniverse((current) => ({ ...current, favoriteGenres }))
+            }
+            onNext={next}
+          />
+        );
+      case 'lifestyle':
+        return (
+          <LifestyleStep
+            universe={universe}
+            onChange={setUniverse}
+            onNext={next}
+          />
+        );
+      case 'bio':
+        return (
+          <BioStep
+            universe={universe}
+            onChange={setUniverse}
+            onNext={next}
+          />
+        );
+      case 'photos':
+        return (
+          <PhotosStep photos={photos} onChange={setPhotos} onNext={next} />
+        );
+      case 'review':
+        return (
+          <ReviewStep draft={review} email={email} onConfirm={finish} />
+        );
+      case 'done':
+        return (
+          <ProfileCreatedStep
+            firstName={profile.firstName}
+            mainPhotoUri={photos[0]?.uri}
+            onEnter={onFinish}
+          />
+        );
+    }
   }
 
   return (
     <SakuraBackground>
       <SakuraPetals />
+      <SafeAreaView style={styles.flex}>
+        <View style={styles.navigation}>
+          <Pressable
+            onPress={handleBack}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
+            style={styles.back}
+          >
+            <Icon name="back" size={26} />
+          </Pressable>
+          <View
+            accessibilityRole="progressbar"
+            accessibilityLabel="Progresso do cadastro"
+            aria-valuemin={0}
+            aria-valuemax={STEPS.length}
+            aria-valuenow={Math.min(position + 1, STEPS.length)}
+            style={styles.track}
+          >
+            <View
+              style={[
+                styles.fill,
+                {
+                  width: `${(Math.min(position + 1, STEPS.length) / STEPS.length) * 100}%`,
+                },
+              ]}
+            />
+          </View>
+          <KokoroSymbol size={38} />
+        </View>
 
-      <SafeAreaView style={styles.safeArea}>
         <KeyboardAvoidingView
-          style={{ flex: 1 }}
+          style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-        <ScrollView ref={profileScrollRef}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.container}
-        >
-          <View style={styles.navigation}>
-            <Pressable
-              onPress={handleBack}
-              accessibilityRole="button"
-              accessibilityLabel="Voltar"
-              style={styles.backButton}
-            >
-              <Svg
-                width={24}
-                height={24}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <Path d="M19 12H5m7-7-7 7 7 7" />
-              </Svg>
-            </Pressable>
-
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${(step / 21) * 100}%` as `${number}%` }]} />
-            </View>
-
-            <Text style={styles.step}>{`${String(step).padStart(2, '0')}/21`}</Text>
-          </View>
-
-          <View style={[styles.brand, step >= 2 && { paddingTop: 4, paddingBottom: 12 }]}>
-            <KokoroSymbol size={step === 1 ? 90 : step === 2 ? 65 : 48} />
-
-            <Text style={styles.logo}>kokoro</Text>
-
-            <Text style={styles.japanese}>
-              {'\u3053\u3053\u308D'}
-            </Text>
-          </View>
-
-          <View style={styles.content}>
-            {step === 2 ? (
-              <PhoneStep
-                onContinue={async (number) => {
-                  try {
-                    setMessage('');
-                    await sendContactCode('phone', number);
-                    setPhone(number);
-                    setStep(3);
-                  } catch (error) {
-                    setMessage(
-                      error instanceof Error
-                        ? error.message
-                        : 'Não foi possível enviar o código.'
-                    );
-                  }
-                }}
-              />
-            ) : step === 3 ? (
-              <VerificationStep
-                phone={phone}
-                realServiceConfigured={api.mode === 'live'}
-                onChangePhone={() => {
-                  setMessage('');
-                  setStep(2);
-                }}
-                onVerify={async (code) => {
-                  await verifyContactCode('phone', phone, code);
-                  setMessage('');
-                  setStep(4);
-                }}
-                onResend={async () => {
-                  await sendContactCode('phone', phone);
-                }}
-              />
-            ) : step === 4 && emailCodeSent ? (
-              <VerificationStep
-                phone={email}
-                channel="email"
-                realServiceConfigured={api.mode === 'live' && !isLocalServer}
-                onChangePhone={() => {
-                  setMessage('');
-                  setEmailCodeSent(false);
-                }}
-                onVerify={async (code) => {
-                  await api.confirmSignUp(email, code);
-                  startProfile();
-                }}
-                onLinkOpened={
-                  api.mode === 'live' && !isLocalServer
-                    ? async () => {
-                        await api.signIn(email, password.current);
-                        startProfile();
-                      }
-                    : undefined
-                }
-                onResend={() => api.resendCode(email)}
-              />
-            ) : step === 4 ? (
-              <EmailStep
-                onContinue={async (nextEmail, nextPassword) => {
-                  await api.signUp(nextEmail, nextPassword);
-                  password.current = nextPassword;
-                  setEmail(nextEmail);
-                  setMessage('');
-                  setEmailCodeSent(true);
-                }}
-              />
-            ) : step === 5 ? (
-              <TermsStep
-                onContinue={() => {
-                  api
-                    .acceptTerms()
-                    .then(() => goTo(saved ? 19 : 6))
-                    .catch((error) => setMessage(messageOf(error)));
-                }}
-              />
-            ) : step >= 6 && step <= 8 ? (
-              <ProfileBuilderStep
-                step={step}
-                profile={profile}
-                onChange={setProfile}
-                onReveal={() => {
-                  profileScrollRef.current?.scrollToEnd({
-                    animated: true,
-                  });
-                }}
-                onNext={() => {
-                  setMessage('');
-                  setStep(step + 1);
-
-                  if (step === 8) {
-                    profileScrollRef.current?.scrollTo({
-                      y: 0,
-                      animated: false,
-                    });
-                  }
-                }}
-              />
-            ) : step >= 9 && step <= 10 ? (
-              <ConnectionBuilderStep
-                step={step}
-                connection={connection}
-                onChange={setConnection}
-                onReveal={() => {
-                  profileScrollRef.current?.scrollToEnd({
-                    animated: true,
-                  });
-                }}
-                onNext={() => {
-                  setMessage('');
-
-                  if (step < 10) {
-                    setStep(step + 1);
-                    return;
-                  }
-
-                  setStep(11);
-
-                  profileScrollRef.current?.scrollTo({
-                    y: 0,
-                    animated: false,
-                  });
-                }}
-              />
-            ) : step === 11 ? (
-              <UniverseBuilderStep
-                universe={universe}
-                onChange={setUniverse}
-                onNext={() => {
-                  setMessage('');
-                  setStep(12);
-
-                  profileScrollRef.current?.scrollTo({
-                    y: 0,
-                    animated: false,
-                  });
-                }}
-              />
-            ) : step === 12 ? (
-              <FavoriteAnimesStep
-                favorites={favoriteAnimes}
-                onChange={setFavoriteAnimes}
-                onNext={() => {
-                  setMessage('');
-                  setStep(13);
-
-                  profileScrollRef.current?.scrollTo({
-                    y: 0,
-                    animated: false,
-                  });
-                }}
-              />
-            ) : step === 13 ? (
-              <FavoriteGenresStep
-                genres={universe.favoriteGenres}
-                onChange={(favoriteGenres) => {
-                  setUniverse((previous) => ({
-                    ...previous,
-                    favoriteGenres,
-                  }));
-                }}
-                onNext={() => {
-                  setMessage('');
-                  setStep(14);
-
-                  profileScrollRef.current?.scrollTo({
-                    y: 0,
-                    animated: false,
-                  });
-                }}
-              />
-            ) : step >= 14 && step <= 18 ? (
-              <LifestyleStep
-                step={step}
-                universe={universe}
-                onChange={setUniverse}
-                onReveal={() => {
-                  profileScrollRef.current?.scrollToEnd({
-                    animated: true,
-                  });
-                }}
-                onNext={() => {
-                  setMessage('');
-
-                  if (step < 18) {
-                    setStep(step + 1);
-
-                    profileScrollRef.current?.scrollTo({
-                      y: 0,
-                      animated: false,
-                    });
-
-                    return;
-                  }
-
-                  setStep(19);
-
-                  profileScrollRef.current?.scrollTo({
-                    y: 0,
-                    animated: false,
-                  });
-                }}
-              />
-            ) : step === 19 ? (
-              <PhotosStep
-                photos={photos}
-                onChange={setPhotos}
-                onNext={() => {
-                  setMessage('');
-                  setStep(20);
-                  profileScrollRef.current?.scrollTo({
-                    y: 0,
-                    animated: false,
-                  });
-                }}
-              />
-            ) : step === 20 ? (
-              <ReviewStep
-                draft={buildDraft()}
-                email={email}
-                onConfirm={finish}
-              />
-            ) : step === 21 ? (
-              <ProfileCreatedStep
-                firstName={profile.firstName}
-                mainPhotoUri={photos[0]?.uri}
-                onEnter={onFinish}
-              />
-            ) : (
-              <>
-            <Text style={styles.title}>
-              Crie sua conta
-            </Text>
-
-            <Text style={styles.description}>
-              {'Toda hist\u00f3ria come\u00e7a com uma conex\u00e3o.'}
-            </Text>
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setStep(api.mode === 'demo' ? 2 : 4)}
-              style={({ pressed }) => [
-                styles.methodButton,
-                styles.primaryButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.methodText, styles.primaryText]}>
-                {api.mode === 'demo'
-                  ? 'Continuar com celular'
-                  : 'Continuar com e-mail'}
-              </Text>
-            </Pressable>
-
-              </>
-            )}
-
+          <ScrollView
+            ref={scrollRef}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.container}
+          >
+            {renderStep()}
             {message !== '' && (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={styles.message}
-              >
+              <Text accessibilityLiveRegion="polite" style={styles.message}>
                 {message}
               </Text>
             )}
-
-            <Text style={styles.ageNotice}>
-              Exclusivo para maiores de 18 anos.
-            </Text>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+            {step === 'email' && (
+              <Text style={styles.ageNotice}>
+                Exclusivo para maiores de 18 anos.
+              </Text>
+            )}
+            {accountReady && step !== 'done' && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setLeaving(true)}
+                style={styles.leave}
+              >
+                <Text style={styles.leaveText}>Sair desta conta</Text>
+              </Pressable>
+            )}
+          </ScrollView>
+        </KeyboardAvoidingView>
       </SafeAreaView>
+      <ConfirmDialog
+        visible={leaving}
+        title="Sair desta conta?"
+        text="As respostas do cadastro que você ainda não enviou serão apagadas deste aparelho. A conta continua existindo: é só entrar de novo para terminar."
+        confirmLabel="Sair"
+        onConfirm={() => void leave()}
+        onClose={() => setLeaving(false)}
+      />
     </SakuraBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-
-
-  container: {
-    flexGrow: 1,
-    width: '100%',
-    maxWidth: 480,
-    alignSelf: 'center',
-    paddingHorizontal: 28,
-    paddingTop: 12,
-    paddingBottom: 28,
-  },
-
+  flex: { flex: 1 },
   navigation: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    alignSelf: 'center',
+    gap: 12,
+    width: '100%',
+    maxWidth: 480,
+    height: 60,
+    paddingHorizontal: 14,
   },
-
-  backButton: {
+  back: {
     width: 44,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  progressTrack: {
+  track: {
     flex: 1,
-    height: 3,
-    borderRadius: 4,
-    backgroundColor: 'rgba(245,226,184,0.25)',
+    height: 5,
+    borderRadius: 3,
     overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.2)',
   },
-
-  progressFill: {
-    width: '6.67%',
-    height: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 4,
+  fill: { height: '100%', borderRadius: 3, backgroundColor: '#FF6FA3' },
+  container: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 14,
+    paddingBottom: 32,
   },
-
-  step: {
-    color: '#FFFFFF',
-    fontSize: 11,
-  },
-
-  brand: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 24,
-    paddingBottom: 30,
-  },
-
-  logo: {
-    color: '#FFFFFF',
-    fontSize: 48,
-    fontWeight: '800',
-    letterSpacing: -2,
-  },
-
-  japanese: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    letterSpacing: 7,
-    marginTop: 4,
-  },
-
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingBottom: 12,
-  },
-
-  title: {
-    color: '#FFFFFF',
-    fontSize: 34,
-    fontWeight: '800',
-    lineHeight: 44,
-    textAlign: 'center',
-  },
-
-  description: {
-    color: '#E5DCEB',
-    fontSize: 13,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginTop: 10,
-    marginBottom: 30,
-  },
-
-  methodButton: {
-    minHeight: 56,
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: 'rgba(255,111,163,0.65)',
-    backgroundColor: 'rgba(29,26,37,0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 12,
-    paddingHorizontal: 44,
-  },
-
-  primaryButton: {
-    backgroundColor: '#D6245F',
-    borderColor: '#FF6FA3',
-  },
-
-
-  methodText: {
-    color: '#FFF3F8',
-    fontSize: 14,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-
-  primaryText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-  },
-
-
-
-
-  pressed: {
-    opacity: 0.75,
-    transform: [{ scale: 0.98 }],
-  },
-
   message: {
-    color: '#F5B8CE',
-    fontSize: 12,
+    color: '#FFC2D6',
+    fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
-    marginTop: 10,
+    marginTop: 12,
   },
-
+  leave: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  leaveText: {
+    color: '#E5DCEB',
+    fontSize: 14,
+    textDecorationLine: 'underline',
+  },
   ageNotice: {
-    color: '#B3A1BC',
-    fontSize: 11,
+    color: '#C9B8D4',
+    fontSize: 13,
     textAlign: 'center',
     marginTop: 20,
   },
 });
-
-
-
-
-
-
-
-
-
-
-
-
-

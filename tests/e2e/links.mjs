@@ -75,7 +75,7 @@ try {
 
   page = phone;
   await phone.goto(URL);
-  await phone.getByText('Entrar', { exact: true }).click();
+  await phone.getByText('Já tenho conta').click();
   await phone.getByText('Esqueci minha senha').click();
   await phone.getByLabel('E-mail da conta').fill(rui.email);
   await phone.getByText('Enviar e-mail').click();

@@ -1,3 +1,4 @@
+import { useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,6 +21,7 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
 export default function TabsLayout() {
   const colors = useColors();
   const isDesktop = useIsDesktop();
+  const { width } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();
   const badges: Record<string, number> = {
     likes: useInbox((state) => state.received.length),
@@ -35,13 +37,19 @@ export default function TabsLayout() {
           : {
               backgroundColor: colors.background,
               borderTopColor: colors.border,
-              height: 64 + bottom,
+              height: 70 + bottom,
               paddingTop: 6,
               paddingBottom: 8 + bottom,
             },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: {
+          flexShrink: 0,
+          // Em telas de 320 px, "Conversas" não cabe no tamanho normal.
+          fontSize: width < 360 ? 10 : 11,
+          lineHeight: 16,
+          fontWeight: '600',
+        },
         tabBarBadgeStyle: {
           backgroundColor: colors.accentStrong,
           color: '#FFFFFF',

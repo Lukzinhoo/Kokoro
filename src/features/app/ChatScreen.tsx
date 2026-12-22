@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -20,6 +27,7 @@ import type {
   Message,
   OutgoingMessage,
 } from '../../data/types';
+import { icebreakers } from '../../domain/icebreakers';
 import { REACTIONS } from '../../domain/options';
 import { clockTime, dayLabel } from '../../domain/time';
 import {
@@ -147,6 +155,8 @@ export function ChatScreen({ matchId }: { matchId: string }) {
     (state) => state.account?.settings.readReceipts ?? false,
   );
 
+  const myAnimes = useAccount((state) => state.account?.profile?.animes);
+
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [outbox, setOutbox] = useState<
     (Message & { outgoing: OutgoingMessage })[]
@@ -164,6 +174,7 @@ export function ChatScreen({ matchId }: { matchId: string }) {
   const [deleting, setDeleting] = useState<Message | null>(null);
   const [attaching, setAttaching] = useState(false);
 
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const listRef = useRef<FlatList<Message>>(null);
   const channel = useRef<MatchChannel | null>(null);
   const stickToEnd = useRef(true);
@@ -384,6 +395,11 @@ export function ChatScreen({ matchId }: { matchId: string }) {
   }
 
   const person = connection?.person;
+  // Só enquanto a pessoa ainda não escreveu nada nesta conversa.
+  const ideas =
+    person && messages && !hasOlder && draft === '' && !all.some((m) => m.mine)
+      ? icebreakers((myAnimes ?? []).map((anime) => anime.title), person.animes)
+      : [];
   const seen =
     lastMine && readAt && readAt >= lastMine.at && outbox.length === 0;
 
@@ -535,6 +551,29 @@ export function ChatScreen({ matchId }: { matchId: string }) {
           />
         )}
 
+        {ideas.length > 0 && (
+          <View style={styles.ideas}>
+            <Text style={styles.ideasTitle}>Ideias para começar</Text>
+            {ideas.map((idea) => (
+              <Pressable
+                key={idea}
+                accessibilityRole="button"
+                accessibilityHint="Coloca o texto no campo para você editar e enviar"
+                onPress={() => {
+                  setDraft(idea);
+                  inputRef.current?.focus();
+                }}
+                style={({ pressed }) => [
+                  styles.idea,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.ideaText}>{idea}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
         {replyTo && (
           <View style={styles.replying}>
             <Icon name="reply" size={18} color={colors.accent} />
@@ -560,6 +599,7 @@ export function ChatScreen({ matchId }: { matchId: string }) {
             onPress={attach}
           />
           <TextInput
+            ref={inputRef}
             value={draft}
             onChangeText={(text) => {
               setDraft(text);
@@ -780,6 +820,20 @@ const useStyles = makeStyles((c) => ({
   },
   reactionText: { fontSize: 13 },
   seen: { color: c.muted, fontSize: 12, alignSelf: 'flex-end' },
+  ideas: { gap: 8, paddingHorizontal: 14, paddingBottom: 6 },
+  ideasTitle: { color: c.muted, fontSize: 13, fontWeight: '600' },
+  idea: {
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: c.border,
+    backgroundColor: c.surface,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  ideaText: { color: c.text, fontSize: 15, lineHeight: 20 },
   replying: {
     flexDirection: 'row',
     alignItems: 'center',

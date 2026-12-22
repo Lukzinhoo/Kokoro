@@ -73,6 +73,12 @@ try {
   await page.getByText('Enviar mensagem').click();
   await page.waitForURL('**/chat/**');
   const box = page.getByLabel('Escrever mensagem');
+  // A ideia vai para o campo, sem ser enviada sozinha, e some em seguida.
+  await page.getByText('Ideias para começar').waitFor();
+  await page.getByRole('button', { name: /indicaria|Também amo|mais gosta/ }).first().click();
+  if ((await box.inputValue()).length < 10) throw new Error('ideia não foi para o campo');
+  if (await page.getByText('Ideias para começar').count()) throw new Error('ideias continuam na tela');
+  await box.fill('');
   await box.fill('Olá');
   await box.press('Enter');
   await page.getByText('Me conta: qual anime').waitFor();
@@ -181,7 +187,7 @@ try {
   await page.goto(`${URL}/discover`);
   await page.getByText('Criar conta').waitFor();
   check(true, 'sem login, volta ao início');
-  await page.getByText('Entrar', { exact: true }).click();
+  await page.getByText('Já tenho conta').click();
   await page.getByLabel('E-mail', { exact: true }).fill(person.email);
   await page.getByLabel('Senha', { exact: true }).fill(person.password);
   await page.getByText('Entrar', { exact: true }).last().click();
@@ -196,6 +202,37 @@ try {
   await page.getByText('Excluir para sempre').click();
   await page.getByText('Criar conta').waitFor();
   check((await state()).profile === null, 'conta excluída');
+
+  // Parar no meio do cadastro não prende ninguém na conta.
+  const half = await open(browser, 'meio', problems);
+  const step = (n) => half.locator(`[role=progressbar][aria-valuenow="${n}"]`).waitFor();
+  await half.goto(`${URL}/register`);
+  await half.getByLabel('E-mail', { exact: true }).fill('meio@example.com');
+  await half.getByLabel('Senha', { exact: true }).fill(person.password);
+  await half.getByLabel('Confirmar senha').fill(person.password);
+  await half.getByText('Continuar', { exact: true }).click();
+  await half.getByLabel('Código de verificação').fill('123456');
+  await half.getByText('Confirmar código').click();
+  await step(2);
+  for (const box of await half.getByRole('checkbox').all()) await box.click();
+  await half.getByText('Concordar e continuar').click();
+  await step(3);
+  await half.getByLabel('Primeiro nome').fill('Segredo');
+  await half.waitForTimeout(300);
+  const kept = () => half.evaluate(() => JSON.stringify(localStorage).includes('Segredo'));
+  if (!(await kept())) throw new Error('rascunho não foi guardado');
+  await half.getByText('Sair desta conta', { exact: true }).click();
+  await half.shot('sair-do-cadastro');
+  await half.getByText('Sair', { exact: true }).click();
+  await half.getByText('Já tenho conta').click();
+  await half.waitForTimeout(300);
+  if (await kept()) throw new Error('rascunho ficou no aparelho depois de sair');
+  await half.getByLabel('E-mail', { exact: true }).fill('meio@example.com');
+  await half.getByLabel('Senha', { exact: true }).fill(person.password);
+  await half.getByText('Entrar', { exact: true }).last().click();
+  await step(2);
+  check(true, 'sai no meio do cadastro sem deixar respostas e volta depois');
+  await half.context().close();
 
   // Dados salvos por uma versão antiga continuam valendo.
   await page.evaluate(() => {

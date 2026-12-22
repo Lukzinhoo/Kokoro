@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -29,57 +28,12 @@ import {
   type LocalProfilePhoto,
   type PhotoSource,
 } from '../../../services/photoService';
+import { ContinueButton, StepHeader } from './ui';
 
-function ChapterHeader({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <>
-      <Text style={styles.chapter}>第四章 • CAPÍTULO 04</Text>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.description}>{description}</Text>
-    </>
-  );
-}
-
-function ContinueButton({
-  label,
-  disabled,
-  busy,
-  onPress,
-}: {
-  label: string;
-  disabled?: boolean;
-  busy?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      aria-disabled={Boolean(disabled || busy)}
-      disabled={disabled || busy}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.continueButton,
-        (disabled || busy) && styles.continueDisabled,
-        pressed && styles.pressed,
-      ]}
-    >
-      {busy ? (
-        <ActivityIndicator color="#FFFFFF" />
-      ) : (
-        <Text style={styles.continueText}>{label}</Text>
-      )}
-    </Pressable>
-  );
-}
+const CHAPTER = '第四章 • CAPÍTULO 04';
 
 // ==========================================
-// PASSO 19 — FOTOS
+// FOTOS
 // ==========================================
 
 interface PhotosStepProps {
@@ -126,7 +80,8 @@ export function PhotosStep({ photos, onChange, onNext }: PhotosStepProps) {
 
   return (
     <View>
-      <ChapterHeader
+      <StepHeader
+        chapter={CHAPTER}
         title="Sua identidade"
         description={`Adicione de ${MIN_PHOTOS} a ${MAX_PHOTOS} fotos. A primeira é a principal — toque em outra foto para torná-la principal.`}
       />
@@ -170,6 +125,7 @@ export function PhotosStep({ photos, onChange, onNext }: PhotosStepProps) {
               >
                 <Image
                   source={{ uri: photo.uri }}
+                  accessibilityLabel={`Foto ${index + 1}`}
                   style={styles.photo}
                   contentFit="cover"
                 />
@@ -247,7 +203,7 @@ export function PhotosStep({ photos, onChange, onNext }: PhotosStepProps) {
 }
 
 // ==========================================
-// PASSO 20 — REVISÃO DO PERFIL
+// REVISÃO DO PERFIL
 // ==========================================
 
 export type ProfileDraft = Omit<UserProfile, 'createdAt' | 'updatedAt'>;
@@ -296,7 +252,8 @@ export function ReviewStep({ draft, email, onConfirm }: ReviewStepProps) {
 
   return (
     <View>
-      <ChapterHeader
+      <StepHeader
+        chapter={CHAPTER}
         title="Confira seu perfil"
         description="É assim que sua história começa no Kokoro. Você pode voltar e ajustar o que quiser."
       />
@@ -305,6 +262,7 @@ export function ReviewStep({ draft, email, onConfirm }: ReviewStepProps) {
         {mainPhoto && (
           <Image
             source={{ uri: mainPhoto.uri }}
+            accessibilityLabel="Sua foto principal"
             style={styles.reviewPhoto}
             contentFit="cover"
           />
@@ -375,7 +333,7 @@ export function ReviewStep({ draft, email, onConfirm }: ReviewStepProps) {
 }
 
 // ==========================================
-// PASSO 21 — PERFIL CRIADO
+// PERFIL CRIADO
 // ==========================================
 
 interface ProfileCreatedStepProps {
@@ -391,7 +349,8 @@ export function ProfileCreatedStep({
 }: ProfileCreatedStepProps) {
   return (
     <View style={styles.createdContainer}>
-      <ChapterHeader
+      <StepHeader
+        chapter={CHAPTER}
         title="Perfil criado! 🌸"
         description={`Bem-vindo(a) ao Kokoro, ${firstName}. Sua história começa agora.`}
       />
@@ -399,6 +358,7 @@ export function ProfileCreatedStep({
       {mainPhotoUri && (
         <Image
           source={{ uri: mainPhotoUri }}
+          accessibilityLabel="Sua foto principal"
           style={styles.createdPhoto}
           contentFit="cover"
         />
@@ -417,28 +377,6 @@ export function ProfileCreatedStep({
 }
 
 const styles = StyleSheet.create({
-  chapter: {
-    color: '#FF6FA3',
-    fontSize: 10,
-    letterSpacing: 2,
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 34,
-    fontWeight: '800',
-    lineHeight: 42,
-    textAlign: 'center',
-  },
-  description: {
-    color: '#E5DCEB',
-    fontSize: 13,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginTop: 10,
-    marginBottom: 26,
-  },
   photoGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -542,23 +480,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: 'center',
     marginTop: 12,
-  },
-  continueButton: {
-    minHeight: 56,
-    borderRadius: 30,
-    backgroundColor: '#D6245F',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 24,
-    paddingHorizontal: 24,
-  },
-  continueDisabled: {
-    opacity: 0.45,
-  },
-  continueText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '600',
   },
   pressed: {
     opacity: 0.75,

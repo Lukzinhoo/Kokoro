@@ -179,11 +179,11 @@ export function EmailStep({
   return (
     <View style={styles.container}>
       <Text style={styles.title}>
-        Proteja sua conta
+        Crie sua conta
       </Text>
 
       <Text style={styles.description}>
-        {'Crie suas credenciais para acessar seu universo sempre que quiser.'}
+        {'Toda história começa com uma conexão.'}
       </Text>
 
       <Text style={styles.label}>
