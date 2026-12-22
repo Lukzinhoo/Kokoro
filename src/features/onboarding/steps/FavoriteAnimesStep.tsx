@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
 
   progressFill: {
     height: '100%',
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     borderRadius: 4,
   },
 
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,

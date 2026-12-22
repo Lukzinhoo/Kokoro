@@ -428,9 +428,14 @@ begin
   );
 end $$;
 
-/** Apaga a conta e, em cascata, tudo o que é dela. */
-create function public.delete_account() returns void
+/**
+ * Apaga a conta e, em cascata, tudo o que é dela. Devolve os arquivos que o
+ * aparelho ainda precisa remover do Storage.
+ */
+create function public.delete_account() returns jsonb
 language plpgsql security definer set search_path = '' as $$
+declare
+  files jsonb;
 begin
   if auth.uid() is null then
     raise exception 'not_authenticated' using errcode = '28000';
@@ -440,7 +445,14 @@ begin
     -- Não dá para apagar a conta e voltar para escapar da moderação.
     perform private.fail('account_suspended');
   end if;
+  select jsonb_build_object(
+    'photos', coalesce(jsonb_agg(o.name) filter (where o.bucket_id = 'photos'), '[]'),
+    'chat', coalesce(jsonb_agg(o.name) filter (where o.bucket_id = 'chat'), '[]'))
+  into files from storage.objects o
+  where (o.bucket_id = 'photos' and o.name like auth.uid()::text || '/%')
+     or (o.bucket_id = 'chat' and split_part(o.name, '/', 2) = auth.uid()::text);
   delete from auth.users where id = auth.uid();
+  return files;
 end $$;
 
 -- ───────────── Descoberta ─────────────
@@ -762,13 +774,18 @@ begin
   return sent;
 end $$;
 
-create function public.delete_message(message uuid) returns void
+/** Devolve o caminho da imagem, para o aparelho removê-la do Storage. */
+create function public.delete_message(message uuid) returns text
 language plpgsql security definer set search_path = '' as $$
+declare
+  image text;
 begin
+  select m.image_path into image from public.messages m where m.id = message;
   update public.messages set body = '', image_path = null, deleted_at = now()
   where id = message and sender = private.me() and deleted_at is null;
   if not found then perform private.fail('not_available'); end if;
   delete from public.message_reactions where message_id = message;
+  return image;
 end $$;
 
 create function public.react(message uuid, emoji text default null) returns void

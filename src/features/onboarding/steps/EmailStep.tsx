@@ -125,6 +125,10 @@ export function EmailStep({
       valid: /[A-Z]/.test(password),
     },
     {
+      label: 'Uma letra minúscula',
+      valid: /[a-z]/.test(password),
+    },
+    {
       label: 'Um número',
       valid: /[0-9]/.test(password),
     },
@@ -509,7 +513,7 @@ const styles = StyleSheet.create({
 
   button: {
     minHeight: 56,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',

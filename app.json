@@ -15,7 +15,20 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Kokoro usa sua localização aproximada para mostrar a distância entre as pessoas."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Kokoro acessa suas fotos para você escolher as do perfil e das conversas.",
+          "cameraPermission": "O Kokoro usa a câmera para você tirar fotos do perfil."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

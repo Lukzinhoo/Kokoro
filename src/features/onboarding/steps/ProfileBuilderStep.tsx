@@ -31,17 +31,12 @@ import {
 // TIPOS
 // ==========================================
 
-export type Gender =
-  | 'heterosexual'
-  | 'homosexual'
-  | 'bisexual'
-  | 'other';
+export type Gender = 'woman' | 'man' | 'nonbinary' | 'other';
 
 export interface ProfileBasics {
   firstName: string;
   birthDate: string;
   gender: Gender | '';
-  customGender: string;
   showGender: boolean;
 }
 
@@ -57,22 +52,10 @@ const GENDERS: {
   value: Gender;
   label: string;
 }[] = [
-  {
-    value: 'heterosexual',
-    label: 'Heterossexual',
-  },
-  {
-    value: 'homosexual',
-    label: 'Homossexual',
-  },
-  {
-    value: 'bisexual',
-    label: 'Bissexual',
-  },
-  {
-    value: 'other',
-    label: 'Outros',
-  },
+  { value: 'woman', label: 'Mulher' },
+  { value: 'man', label: 'Homem' },
+  { value: 'nonbinary', label: 'Não binário' },
+  { value: 'other', label: 'Outro' },
 ];
 
 // ==========================================
@@ -343,14 +326,7 @@ export function ProfileBuilderStep({
     validName &&
     (step < 7 || validDate) &&
     (
-      step < 8 ||
-      (
-        profile.gender !== '' &&
-        (
-          profile.gender !== 'other' ||
-          profile.customGender.trim().length >= 2
-        )
-      )
+      step < 8 || profile.gender !== ''
     );
 
   function handleName(value: string) {
@@ -382,10 +358,6 @@ export function ProfileBuilderStep({
     onChange({
       ...profile,
       gender,
-      customGender:
-        gender === 'other'
-          ? profile.customGender
-          : '',
     });
   }
 
@@ -564,7 +536,7 @@ export function ProfileBuilderStep({
         </Reveal>
       )}
 
-      {/* ORIENTACAO SEXUAL */}
+      {/* GENERO */}
 
       {step >= 8 && (
         <Reveal>
@@ -618,59 +590,6 @@ export function ProfileBuilderStep({
               })}
             </View>
 
-            {profile.gender === 'other' && (
-              <Reveal>
-                <View style={styles.customSection}>
-                  <Text style={styles.label}>
-                    Qual é a sua orientação sexual?
-                  </Text>
-
-                  <View
-                    style={[
-                      styles.inputContainer,
-                      profile.customGender
-                        .trim().length >= 2 &&
-                        styles.validInput,
-                    ]}
-                  >
-                    <TextInput
-                      value={profile.customGender}
-                      onChangeText={(value) =>
-                        onChange({
-                          ...profile,
-                          customGender: value,
-                        })
-                      }
-                      placeholder="Escreva sua orientação"
-                      placeholderTextColor="#BDA6C9"
-                      maxLength={50}
-                      autoCorrect={false}
-                      autoCapitalize="sentences"
-                      returnKeyType="done"
-                      accessibilityLabel="Orientação sexual personalizada"
-                      onFocus={handleInputFocus}
-                      onSubmitEditing={() =>
-                        Keyboard.dismiss()
-                      }
-                      style={styles.input}
-                    />
-
-                    {profile.customGender
-                      .trim().length >= 2 && (
-                        <Icon
-                          name="check"
-                          color="#FF6FA3"
-                        />
-                      )}
-                  </View>
-
-                  <Text style={styles.counter}>
-                    {profile.customGender.length}/50
-                  </Text>
-                </View>
-              </Reveal>
-            )}
-
             <Pressable
               onPress={() =>
                 onChange({
@@ -701,7 +620,7 @@ export function ProfileBuilderStep({
               </View>
 
               <Text style={styles.visibilityText}>
-                Mostrar minha orientação no perfil
+                Mostrar meu gênero no perfil
               </Text>
             </Pressable>
           </View>
@@ -923,7 +842,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,

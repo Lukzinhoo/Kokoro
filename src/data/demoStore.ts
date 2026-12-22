@@ -60,7 +60,8 @@ const EMPTY: DemoState = {
 };
 
 interface LegacyState {
-  profile: UserProfile | null;
+  /** `gender` guardava a orientação sexual nessa versão. */
+  profile: (Omit<UserProfile, 'gender'> & { gender: string }) | null;
   likes?: string[];
   passes?: string[];
   matches?: DemoState['matches'];
@@ -88,8 +89,7 @@ export function migrateDemoState(saved: unknown): DemoState {
       id: 'me',
       firstName: p.firstName,
       birthDate: p.birthDate,
-      // O campo antigo "gender" guardava a orientação; o gênero nunca foi
-      // perguntado, então fica em branco para a pessoa preencher.
+      // O gênero nunca foi perguntado: fica em branco para preencher.
       gender: '',
       orientation: p.orientation || p.gender,
       intention: p.intention || 'discovering',

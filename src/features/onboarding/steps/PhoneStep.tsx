@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
 
   button: {
     minHeight: 56,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',

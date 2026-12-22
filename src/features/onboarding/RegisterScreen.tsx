@@ -25,7 +25,7 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path, Rect, Circle } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { SakuraBackground } from '../../components/layout/SakuraBackground';
 import { SakuraPetals } from '../../components/animations/SakuraPetals';
@@ -40,12 +40,9 @@ import {
   type ProfileBasics,
 } from './steps/ProfileBuilderStep';
 import {
-  sendEmailCode,
-  sendPhoneCode,
-  verifyEmailCode,
-  verifyPhoneCode,
-} from './services/phoneVerification';
-import { isRealVerificationConfigured } from './services/contactVerification';
+  sendContactCode,
+  verifyContactCode,
+} from './services/contactVerification';
 import {
   PhotosStep,
   ProfileCreatedStep,
@@ -53,8 +50,10 @@ import {
   type ProfileDraft,
 } from './steps/FinalSteps';
 import type { LocalProfilePhoto } from '../../services/photoService';
-import { createLocalAccount } from '../../services/localAuth';
-import { useKokoroStore } from '../../store/useKokoroStore';
+import { api } from '../../data';
+import { messageOf } from '../../data/errors';
+import type { MyProfile } from '../../data/types';
+import { refreshAccount, useAccount } from '../../store/account';
 
 interface RegisterScreenProps {
   onBack: () => void;
@@ -62,234 +61,134 @@ interface RegisterScreenProps {
   onFinish: () => void;
 }
 
-type Method = 'phone' | 'google' | 'apple' | 'facebook';
-
-const METHODS: {
-  id: Method;
-  label: string;
-}[] = [
-  {
-    id: 'phone',
-    label: 'Continuar com celular',
-  },
-  {
-    id: 'google',
-    label: 'Continuar com Google',
-  },
-  {
-    id: 'apple',
-    label: 'Continuar com Apple',
-  },
-  {
-    id: 'facebook',
-    label: 'Continuar com Facebook',
-  },
-];
-
-function MethodIcon({ method }: { method: Method }) {
-  if (method === 'phone') {
-    return (
-      <Svg
-        width={22}
-        height={22}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth={1.8}
-      >
-        <Rect x="6" y="2" width="12" height="20" rx="3" />
-        <Path d="M10 5h4" />
-        <Circle cx="12" cy="18" r="0.7" />
-      </Svg>
-    );
-  }
-
-  if (method === 'google') {
-    return (
-      <Svg width={22} height={22} viewBox="0 0 48 48">
-        <Path
-          fill="#4285F4"
-          d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"
-        />
-        <Path
-          fill="#34A853"
-          d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.2 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"
-        />
-        <Path
-          fill="#FBBC05"
-          d="M12.6 27.5a12 12 0 0 1 0-7.5v-5.3H5.8a20 20 0 0 0 0 18.1z"
-        />
-        <Path
-          fill="#EA4335"
-          d="M24 11.6c3 0 5.6 1 7.7 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 14.7l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4z"
-        />
-      </Svg>
-    );
-  }
-
-  if (method === 'apple') {
-    return (
-      <Svg width={22} height={22} viewBox="0 0 24 24">
-        <Path
-          fill="#FFFFFF"
-          d="M17.1 12.3c0-2 1.7-3 1.8-3.1-1-1.5-2.6-1.7-3.2-1.7-1.4-.2-2.7.8-3.4.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.7 1.1 1.6 2.2 2.8 2.1 1.1 0 1.6-.7 3-.7 1.3 0 1.8.7 3 .7s2-1.1 2.7-2.1c.8-1.2 1.2-2.4 1.2-2.5-.1 0-2.4-.9-2.4-3.8zM15 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.2 1.7-1 2.8 1 .1 2-.5 2.7-1.3z"
-        />
-      </Svg>
-    );
-  }
-
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24">
-      <Circle cx="12" cy="12" r="11" fill="#1877F2" />
-      <Path
-        fill="#FFFFFF"
-        d="M13.5 22v-9h3l.5-3.5h-3.5V7.3c0-1 .3-1.7 1.8-1.7H17V2.5c-.3 0-1.4-.1-2.7-.1-2.7 0-4.5 1.6-4.5 4.6v2.5H7V13h2.8v9z"
-      />
-    </Svg>
-  );
-}
-
 export function RegisterScreen({
   onBack,
   onFinish,
 }: RegisterScreenProps) {
-  const completeRegistration = useKokoroStore(
-    (state) => state.completeRegistration
-  );
+  // Quem já criou a conta e saiu no meio volta direto para o que falta,
+  // com o que já tinha preenchido.
+  const [start] = useState(() => {
+    const { status, email: current, account } = useAccount.getState();
+    const saved = account?.profile ?? null;
+    return {
+      hasAccount: status === 'onboarding',
+      email: current ?? '',
+      saved,
+      showMe: account?.settings.showMe,
+      step: status === 'onboarding' ? (saved ? 19 : 5) : 1,
+    };
+  });
+  const { saved } = start;
+
   const [message, setMessage] = useState('');
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(start.step);
 
   const [favoriteAnimes, setFavoriteAnimes] =
-    useState<Anime[]>([]);
+    useState<Anime[]>(saved?.animes ?? []);
 
   const [universe, setUniverse] =
     useState<UniversePreferences>({
-      interests: [],
+      interests: saved?.interests ?? [],
       customInterest: '',
       favoriteAnimes: [],
-      favoriteGenres: [],
-      exercise: '',
-      drinking: '',
-      smoking: '',
-      pets: [],
-      bio: '',
+      favoriteGenres: saved?.genres ?? [],
+      exercise: saved?.exercise ?? '',
+      drinking: saved?.drinking ?? '',
+      smoking: saved?.smoking ?? '',
+      pets: saved?.pets ?? [],
+      bio: saved?.bio ?? '',
     });
 
   const [connection, setConnection] =
     useState<ConnectionPreferences>({
-      searchPreference: '',
+      searchPreference: saved ? (start.showMe ?? '') : '',
       orientation: '',
       customOrientation: '',
       showOrientation: false,
-      intention: '',
+      intention: (saved?.intention ??
+        '') as ConnectionPreferences['intention'],
     });
 
   const profileScrollRef =
     useRef<ComponentRef<typeof ScrollView>>(null);
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(start.email);
   const [emailCodeSent, setEmailCodeSent] = useState(false);
-  const [password, setPassword] = useState('');
-  const [photos, setPhotos] = useState<LocalProfilePhoto[]>([]);
+  const [accountReady, setAccountReady] = useState(start.hasAccount);
+  const [photos, setPhotos] = useState<LocalProfilePhoto[]>(() =>
+    (saved?.photos ?? []).map(({ key, source }) => ({
+      id: key,
+      uri: (source as { uri: string }).uri,
+      width: 1,
+      height: 1,
+      size: 1,
+      mimeType: 'image/jpeg',
+    })),
+  );
   const [profile, setProfile] = useState<ProfileBasics>({
-    firstName: '',
-    birthDate: '',
-    gender: '',
-    customGender: '',
-    showGender: false,
+    firstName: saved?.firstName ?? '',
+    birthDate: saved?.birthDate ?? '',
+    gender: (saved?.gender ?? '') as ProfileBasics['gender'],
+    showGender: !saved?.hiddenFields.includes('gender'),
   });
 
-  function handleBack() {
-    if (step >= 19 && step <= 21) {
-      Keyboard.dismiss();
-      setMessage('');
-      setStep(step - 1);
-      profileScrollRef.current?.scrollTo({
-        y: 0,
-        animated: false,
-      });
-      return;
-    }
+  /** Antes deste passo não há volta: a conta já existe. */
+  const firstStep = accountReady ? 5 : 1;
 
-    if (step >= 14 && step <= 18) {
-      Keyboard.dismiss();
-      setMessage('');
-      setStep(step - 1);
-
-      profileScrollRef.current?.scrollTo({
-        y: 0,
-        animated: false,
-      });
-
-      return;
-    }
-
-    if (step === 13) {
-      Keyboard.dismiss();
-      setMessage('');
-      setStep(12);
-      return;
-    }
-
-    if (step === 12) {
-      Keyboard.dismiss();
-      setMessage('');
-      setStep(11);
-      return;
-    }
-
-    if (step === 11) {
-      Keyboard.dismiss();
-      setMessage('');
-      setStep(10);
-      return;
-    }
-
+  function goTo(next: number) {
     Keyboard.dismiss();
+    setMessage('');
+    setStep(next);
+    profileScrollRef.current?.scrollTo({ y: 0, animated: false });
+  }
 
-    if (step >= 9 && step <= 10) {
-      setStep(step - 1);
+  function handleBack() {
+    if (step === 21) {
+      onFinish();
+    } else if (step === 4 && emailCodeSent) {
+      setEmailCodeSent(false);
       setMessage('');
-      return;
+    } else if (step === firstStep) {
+      onBack();
+    } else if (step === 4 && api.mode === 'live') {
+      goTo(1);
+    } else {
+      goTo(step - 1);
     }
+  }
 
-    if (step === 8 || step === 7) {
-      setStep(step - 1);
-      setMessage('');
-      return;
-    }
-
-    if (step === 6) {
-      setStep(5);
-      setMessage('');
-      return;
-    }
-
-    if (step === 5) {
-      setStep(4);
-      setMessage('');
-      return;
-    }
-
-    if (step === 4) {
-      setStep(3);
-      setMessage('');
-      return;
-    }
-
-    if (step === 3) {
-      setStep(2);
-      setMessage('');
-      return;
-    }
-
-    if (step === 2) {
-      setStep(1);
-      setMessage('');
-      return;
-    }
-
-    onBack();
+  async function finish() {
+    const { interests, customInterest } = universe;
+    const hidden: MyProfile['hiddenFields'] = [
+      ...(saved?.hiddenFields ?? []).filter((field) => field !== 'gender'),
+      ...(profile.showGender ? [] : (['gender'] as const)),
+    ];
+    await api.saveProfile({
+      firstName: profile.firstName,
+      birthDate: profile.birthDate,
+      gender: profile.gender,
+      intention: connection.intention,
+      showMe: connection.searchPreference || 'everyone',
+      bio: universe.bio.trim(),
+      interests: [
+        ...interests.filter((id) => id !== 'other'),
+        ...(interests.includes('other') && customInterest.trim()
+          ? [customInterest.trim()]
+          : []),
+      ],
+      genres: universe.favoriteGenres,
+      animes: favoriteAnimes,
+      exercise: universe.exercise,
+      drinking: universe.drinking,
+      smoking: universe.smoking,
+      pets: universe.pets,
+      hiddenFields: hidden,
+    });
+    await api.savePhotos(
+      photos.map(({ id, uri }) => ({ key: id, source: { uri } })),
+    );
+    await refreshAccount();
+    goTo(21);
   }
 
   function buildDraft(): ProfileDraft {
@@ -307,18 +206,6 @@ export function RegisterScreen({
       favoriteAnimes,
       photos,
     };
-  }
-
-  function handleMethod(method: Method) {
-    if (method === 'phone') {
-      setMessage('');
-      setStep(2);
-      return;
-    }
-
-    setMessage(
-      'Este provedor ainda precisa ser configurado.'
-    );
   }
 
   return (
@@ -360,7 +247,7 @@ export function RegisterScreen({
               <View style={[styles.progressFill, { width: `${(step / 21) * 100}%` as `${number}%` }]} />
             </View>
 
-            <Text style={styles.step}>{String(step).padStart(2, "0") + "/21"}</Text>
+            <Text style={styles.step}>{`${String(step).padStart(2, '0')}/21`}</Text>
           </View>
 
           <View style={[styles.brand, step >= 2 && { paddingTop: 4, paddingBottom: 12 }]}>
@@ -379,7 +266,7 @@ export function RegisterScreen({
                 onContinue={async (number) => {
                   try {
                     setMessage('');
-                    await sendPhoneCode(number);
+                    await sendContactCode('phone', number);
                     setPhone(number);
                     setStep(3);
                   } catch (error) {
@@ -394,45 +281,42 @@ export function RegisterScreen({
             ) : step === 3 ? (
               <VerificationStep
                 phone={phone}
-                realServiceConfigured={isRealVerificationConfigured()}
+                realServiceConfigured={api.mode === 'live'}
                 onChangePhone={() => {
                   setMessage('');
                   setStep(2);
                 }}
                 onVerify={async (code) => {
-                  await verifyPhoneCode(phone, code);
+                  await verifyContactCode('phone', phone, code);
                   setMessage('');
                   setStep(4);
                 }}
                 onResend={async () => {
-                  await sendPhoneCode(phone);
+                  await sendContactCode('phone', phone);
                 }}
               />
             ) : step === 4 && emailCodeSent ? (
               <VerificationStep
                 phone={email}
                 channel="email"
-                realServiceConfigured={isRealVerificationConfigured()}
+                realServiceConfigured={api.mode === 'live'}
                 onChangePhone={() => {
                   setMessage('');
                   setEmailCodeSent(false);
                 }}
                 onVerify={async (code) => {
-                  await verifyEmailCode(email, code);
-                  setMessage('');
+                  await api.confirmSignUp(email, code);
+                  setAccountReady(true);
                   setEmailCodeSent(false);
-                  setStep(5);
+                  goTo(5);
                 }}
-                onResend={async () => {
-                  await sendEmailCode(email);
-                }}
+                onResend={() => api.resendCode(email)}
               />
             ) : step === 4 ? (
               <EmailStep
                 onContinue={async (nextEmail, nextPassword) => {
-                  await sendEmailCode(nextEmail);
+                  await api.signUp(nextEmail, nextPassword);
                   setEmail(nextEmail);
-                  setPassword(nextPassword);
                   setMessage('');
                   setEmailCodeSent(true);
                 }}
@@ -440,8 +324,10 @@ export function RegisterScreen({
             ) : step === 5 ? (
               <TermsStep
                 onContinue={() => {
-                  setMessage('');
-                  setStep(6);
+                  api
+                    .acceptTerms()
+                    .then(() => goTo(saved ? 19 : 6))
+                    .catch((error) => setMessage(messageOf(error)));
                 }}
               />
             ) : step >= 6 && step <= 8 ? (
@@ -588,25 +474,7 @@ export function RegisterScreen({
               <ReviewStep
                 draft={buildDraft()}
                 email={email}
-                onConfirm={async () => {
-                  const now = new Date().toISOString();
-                  await createLocalAccount(email, phone, password);
-                  completeRegistration(
-                    {
-                      ...buildDraft(),
-                      createdAt: now,
-                      updatedAt: now,
-                    },
-                    email.trim().toLowerCase()
-                  );
-                  setPassword('');
-                  setMessage('');
-                  setStep(21);
-                  profileScrollRef.current?.scrollTo({
-                    y: 0,
-                    animated: false,
-                  });
-                }}
+                onConfirm={finish}
               />
             ) : step === 21 ? (
               <ProfileCreatedStep
@@ -624,49 +492,21 @@ export function RegisterScreen({
               {'Toda hist\u00f3ria come\u00e7a com uma conex\u00e3o.'}
             </Text>
 
-            {METHODS.map((method, index) => (
-              <View key={method.id}>
-                {index === 1 && (
-                  <View style={styles.divider}>
-                    <View style={styles.line} />
-                    <Text style={styles.dividerText}>
-                      ou
-                    </Text>
-                    <View style={styles.line} />
-                  </View>
-                )}
-
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: method.id !== 'phone' }}
-                  disabled={method.id !== 'phone'}
-                  onPress={() => handleMethod(method.id)}
-                  style={({ pressed }) => [
-                    styles.methodButton,
-                    method.id === 'phone'
-                      ? styles.primaryButton
-                      : styles.methodSoon,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <View style={styles.icon}>
-                    <MethodIcon method={method.id} />
-                  </View>
-
-                  <Text
-                    style={[
-                      styles.methodText,
-                      method.id === 'phone' &&
-                        styles.primaryText,
-                    ]}
-                  >
-                    {method.id === 'phone'
-                      ? method.label
-                      : `${method.label.replace('Continuar com ', '')} (em breve)`}
-                  </Text>
-                </Pressable>
-              </View>
-            ))}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setStep(api.mode === 'demo' ? 2 : 4)}
+              style={({ pressed }) => [
+                styles.methodButton,
+                styles.primaryButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={[styles.methodText, styles.primaryText]}>
+                {api.mode === 'demo'
+                  ? 'Continuar com celular'
+                  : 'Continuar com e-mail'}
+              </Text>
+            </Pressable>
 
               </>
             )}
@@ -696,9 +536,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  methodSoon: {
-    opacity: 0.55,
-  },
 
   container: {
     flexGrow: 1,
@@ -800,14 +637,10 @@ const styles = StyleSheet.create({
   },
 
   primaryButton: {
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     borderColor: '#FF6FA3',
   },
 
-  icon: {
-    position: 'absolute',
-    left: 20,
-  },
 
   methodText: {
     color: '#FFF3F8',
@@ -821,23 +654,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    marginVertical: 14,
-  },
 
-  line: {
-    flex: 1,
-    height: 1,
-    backgroundColor: 'rgba(229,220,235,0.35)',
-  },
 
-  dividerText: {
-    color: '#E5DCEB',
-    fontSize: 12,
-  },
 
   pressed: {
     opacity: 0.75,

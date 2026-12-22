@@ -68,14 +68,15 @@ function Bubble({
   const colors = useColors();
   // Imagens recebidas só abrem quando a pessoa quer.
   const [revealed, setRevealed] = useState(message.mine);
+  const hidden = message.image !== null && !revealed;
 
   return (
     <View style={message.mine ? styles.mineWrap : styles.otherWrap}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${message.mine ? 'Você' : 'Recebida'}: ${preview(message)}. Abrir opções`}
+        accessibilityLabel={`${message.mine ? 'Você' : 'Recebida'}: ${preview(message)}. ${hidden ? 'Ver imagem' : 'Abrir opções'}`}
         disabled={message.deleted}
-        onPress={onPress}
+        onPress={hidden ? () => setRevealed(true) : onPress}
         style={({ pressed }) => [
           styles.bubble,
           message.mine ? styles.mine : styles.other,
@@ -100,14 +101,10 @@ function Bubble({
               accessibilityLabel="Imagem da conversa"
             />
           ) : (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setRevealed(true)}
-              style={styles.hiddenImage}
-            >
+            <View style={styles.hiddenImage}>
               <Icon name="eye" size={24} color={colors.text} />
               <Text style={styles.text}>Toque para ver a imagem</Text>
-            </Pressable>
+            </View>
           ))}
         {message.deleted ? (
           <Text style={styles.deletedText}>Mensagem apagada</Text>
@@ -126,7 +123,7 @@ function Bubble({
               : clockTime(message.at)}
         </Text>
       </Pressable>
-      {message.reactions.length > 0 && (
+      {message.reactions.length > 0 && !message.deleted && (
         <View style={styles.reactions}>
           <Text style={styles.reactionText}>
             {message.reactions.map((reaction) => reaction.emoji).join(' ')}
@@ -220,13 +217,15 @@ export function ChatScreen({ matchId }: { matchId: string }) {
     };
   }, [load, matchId]);
 
-  // Marca como lida ao ver mensagens novas da outra pessoa.
+  // Abrir a conversa já limpa o aviso do match; depois, cada mensagem nova
+  // da outra pessoa é marcada como lida ao aparecer.
   const newest = messages?.filter((item) => !item.mine).at(-1);
+  const seenKey = messages && (newest?.id ?? 'aberta');
   useEffect(() => {
-    if (!isFocused || !newest || lastSeen.current === newest.id) {
+    if (!isFocused || !seenKey || lastSeen.current === seenKey) {
       return;
     }
-    lastSeen.current = newest.id;
+    lastSeen.current = seenKey;
     setTyping(false);
     api
       .markRead(matchId)
@@ -240,7 +239,7 @@ export function ChatScreen({ matchId }: { matchId: string }) {
         // Sem conexão: tenta de novo na próxima atualização.
         lastSeen.current = '';
       });
-  }, [isFocused, newest, matchId, readReceipts]);
+  }, [isFocused, seenKey, matchId, readReceipts]);
 
   const all = useMemo<Message[]>(
     () => [...(messages ?? []), ...outbox],

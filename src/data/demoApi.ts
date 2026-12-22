@@ -32,7 +32,9 @@ import type { KokoroApi, MyProfile, Person } from './types';
 const REPLY_MS = 1400;
 
 const get = () => useDemoStore.getState();
-const set = (patch: Partial<DemoState>) => useDemoStore.setState(patch);
+const set = (patch: Partial<DemoState>): void => {
+  useDemoStore.setState(patch);
+};
 const now = () => new Date().toISOString();
 
 const EMPTY_PROFILE: MyProfile = {

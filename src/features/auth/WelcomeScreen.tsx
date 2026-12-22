@@ -23,24 +23,28 @@ import { SakuraPetals } from '../../components/animations/SakuraPetals';
 import { KokoroSymbol } from '../../components/branding/KokoroLogo';
 
 import { LoginForm } from './LoginForm';
-import { useKokoroStore } from '../../store/useKokoroStore';
+import { useAccount } from '../../store/account';
 
 const LETTERS = ['k', 'o', 'k', 'o', 'r', 'o'];
 
 export function WelcomeScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
-  const hydrated = useKokoroStore((state) => state.hydrated);
-  const sessionEmail = useKokoroStore((state) => state.sessionEmail);
-  const hasProfile = useKokoroStore((state) => state.profile !== null);
+  const status = useAccount((state) => state.status);
 
-  // Sessão local salva: entra direto na área logada. Só em foco, senão
+  // Sessão ativa: entra direto, ou termina o cadastro. Só em foco, senão
   // atropela a tela “Perfil criado” no fim do cadastro.
   useEffect(() => {
-    if (isFocused && hydrated && sessionEmail && hasProfile) {
-      router.replace('/(app)/discover');
+    if (!isFocused) {
+      return;
     }
-  }, [isFocused, hydrated, sessionEmail, hasProfile, router]);
+    if (status === 'ready' || status === 'suspended') {
+      router.replace('/discover');
+    } else if (status === 'onboarding') {
+      router.push('/register');
+    }
+  }, [isFocused, status, router]);
+
   const { width, height } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
 
@@ -291,7 +295,6 @@ export function WelcomeScreen() {
               {showLogin ? (
                 <LoginForm
                     onBack={() => switchPanel(false)}
-                    onSuccess={() => router.replace('/(app)/discover')}
                   />
               ) : (
                 <>
@@ -470,7 +473,7 @@ const styles = StyleSheet.create({
 
   primaryButton: {
     minHeight: 56,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',

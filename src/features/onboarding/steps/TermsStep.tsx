@@ -7,6 +7,10 @@ import {
   StyleSheet,
 } from 'react-native';
 
+import { useRouter } from 'expo-router';
+
+import { LEGAL } from '../../../domain/legal';
+
 import Svg, { Path, Circle } from 'react-native-svg';
 
 interface TermsStepProps {
@@ -143,6 +147,7 @@ function Acceptance({
 export function TermsStep({
   onContinue,
 }: TermsStepProps) {
+  const router = useRouter();
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [community, setCommunity] = useState(false);
@@ -184,12 +189,23 @@ export function TermsStep({
 
       <View style={styles.divider} />
 
-      {true && (
-        <Text style={styles.testNotice}>
-          MODO DE TESTE: documentos legais
-          definitivos ainda em elaboração.
-        </Text>
-      )}
+      <View style={styles.links}>
+        {(['terms', 'privacy', 'community'] as const).map((id) => (
+          <Pressable
+            key={id}
+            accessibilityRole="link"
+            onPress={() =>
+              router.push({
+                pathname: '/legal/[document]',
+                params: { document: id },
+              })
+            }
+            style={styles.link}
+          >
+            <Text style={styles.linkText}>Ler {LEGAL[id].title}</Text>
+          </Pressable>
+        ))}
+      </View>
 
       <View style={styles.acceptances}>
         <Acceptance
@@ -313,12 +329,21 @@ const styles = StyleSheet.create({
     marginVertical: 24,
   },
 
-  testNotice: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    lineHeight: 17,
-    textAlign: 'center',
-    marginBottom: 16,
+  links: {
+    gap: 2,
+    marginBottom: 10,
+  },
+
+  link: {
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+
+  linkText: {
+    color: '#FF9DBF',
+    fontSize: 14,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
 
   acceptances: {
@@ -358,7 +383,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,

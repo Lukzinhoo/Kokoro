@@ -1,9 +1,9 @@
 (function () {
-  var saved = null;
+  let saved = null;
   try {
     saved = localStorage.getItem('kokoro-theme');
-  } catch (error) {}
-  var light =
+  } catch {}
+  const light =
     saved === 'light' ||
     (saved !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
   if (light) document.documentElement.className = 'light';

@@ -227,14 +227,14 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
     },
     async deleteAccount(password) {
       await reauthenticate(password);
-      const id = await userId();
-      const mine = await db.storage.from('photos').list(id);
-      const paths = (mine.data ?? []).map((file) => `${id}/${file.name}`);
-      await rpc('delete_account');
-      // Depois da conta: se algo falhar antes, as fotos continuam lá.
-      // O token ainda vale por minutos, o bastante para limpar os arquivos.
-      if (paths.length > 0) {
-        await db.storage.from('photos').remove(paths);
+      const files =
+        await rpc<Record<'photos' | 'chat', string[]>>('delete_account');
+      // Só depois da conta: se ela falhar, as fotos continuam lá. O token
+      // ainda vale por minutos, o bastante para limpar os arquivos.
+      for (const bucket of ['photos', 'chat'] as const) {
+        if (files[bucket].length > 0) {
+          await db.storage.from(bucket).remove(files[bucket]);
+        }
       }
       signed.clear();
       await db.auth.signOut({ scope: 'local' });
@@ -464,7 +464,14 @@ export function createSupabaseApi(db: SupabaseClient): KokoroApi {
         reply_to: message.replyTo ?? null,
       });
     },
-    deleteMessage: (id) => rpc('delete_message', { message: id }),
+    async deleteMessage(id) {
+      const image = await rpc<string | null>('delete_message', {
+        message: id,
+      });
+      if (image) {
+        await db.storage.from('chat').remove([image]);
+      }
+    },
     react: (id, emoji) => rpc('react', { message: id, emoji }),
     markRead: (matchId) => rpc('mark_read', { match: matchId }),
 

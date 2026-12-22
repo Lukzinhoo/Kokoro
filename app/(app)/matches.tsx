@@ -1,5 +1,6 @@
-import { MatchesScreen } from '../../src/features/app/MatchesScreen';
+import { Redirect } from 'expo-router';
 
+/** Endereço antigo: os matches agora ficam em Curtidas. */
 export default function MatchesRoute() {
-  return <MatchesScreen />;
+  return <Redirect href={{ pathname: '/likes', params: { tab: 'matches' } }} />;
 }

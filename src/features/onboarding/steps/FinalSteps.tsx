@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 
+import { api } from '../../../data';
 import {
   GENRE_LABELS,
   INTENTION_LABELS,
@@ -351,10 +352,12 @@ export function ReviewStep({ draft, email, onConfirm }: ReviewStepProps) {
         />
       </View>
 
-      <Text style={styles.hint}>
-        Nesta fase, sua conta fica salva apenas neste aparelho — sem
-        servidor. Você entra com este e-mail e senha aqui mesmo.
-      </Text>
+      {api.mode === 'demo' && (
+        <Text style={styles.hint}>
+          Esta é uma demonstração: sua conta fica salva apenas neste
+          aparelho.
+        </Text>
+      )}
 
       {message !== '' && (
         <Text accessibilityLiveRegion="polite" style={styles.message}>
@@ -401,11 +404,12 @@ export function ProfileCreatedStep({
         />
       )}
 
-      <Text style={styles.hint}>
-        Na área de descoberta você verá perfis fictícios de demonstração,
-        claramente identificados, enquanto o Kokoro ainda não tem
-        servidor.
-      </Text>
+      {api.mode === 'demo' && (
+        <Text style={styles.hint}>
+          Em Descobrir você verá perfis fictícios de demonstração,
+          claramente identificados.
+        </Text>
+      )}
 
       <ContinueButton label="Entrar no Kokoro" onPress={onEnter} />
     </View>
@@ -542,7 +546,7 @@ const styles = StyleSheet.create({
   continueButton: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 24,

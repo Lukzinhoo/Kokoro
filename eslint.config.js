@@ -6,7 +6,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   // Sozinho no objeto: junto com `rules`, `ignores` não vale para o
   // restante da configuração e o lint analisa o build em dist/.
-  { ignores: ['dist/**', '.expo/**'] },
+  { ignores: ['dist/**', 'dist-live/**', '.expo/**'] },
   expoConfig,
   {
     files: ['scripts/**/*.js'],

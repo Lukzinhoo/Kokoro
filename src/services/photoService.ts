@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 
+import { isSupabaseConfigured } from './supabase';
 import * as ImagePicker from 'expo-image-picker';
 
 import {
@@ -15,11 +16,11 @@ import {
 export const MIN_PHOTOS = 2;
 export const MAX_PHOTOS = 6;
 
-// Na web as fotos ficam no localStorage (cerca de 5 MB no total, em
-// base64), então precisam ser bem menores do que no aparelho.
-const IS_WEB = Platform.OS === 'web';
-const MAX_FILE_SIZE = IS_WEB ? 450 * 1024 : 5 * 1024 * 1024;
-const MAX_DIMENSION = IS_WEB ? 900 : 1600;
+// Na demonstração web as fotos ficam no localStorage (cerca de 5 MB no
+// total, em base64), então precisam ser menores do que no servidor.
+const IN_LOCAL_STORAGE = Platform.OS === 'web' && !isSupabaseConfigured;
+const MAX_FILE_SIZE = IN_LOCAL_STORAGE ? 450 * 1024 : 3 * 1024 * 1024;
+const MAX_DIMENSION = IN_LOCAL_STORAGE ? 900 : 1440;
 
 export type PhotoSource = 'gallery' | 'camera';
 

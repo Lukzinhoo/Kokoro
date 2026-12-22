@@ -7,7 +7,7 @@ export default function RegisterRoute() {
 
   return (
     <RegisterScreen
-      onFinish={() => router.replace('/(app)/discover')}
+      onFinish={() => router.replace('/discover')}
       onBack={() => {
         if (router.canGoBack()) {
           router.back();

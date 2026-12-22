@@ -5,12 +5,15 @@
  *   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY  →  npm run test:backend
  */
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 
 import { createClient } from '@supabase/supabase-js';
 
-const { SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY } = process.env;
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_KEY) {
   throw new Error('Defina SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_KEY.');
 }
@@ -443,7 +446,8 @@ describe('abuso e dados pessoais', () => {
     assert.equal(data.email, ana.email);
     assert.equal(data.consents.length, 3);
     assert.ok(!JSON.stringify(data).includes('dela'));
-    await call(ana, 'delete_account');
+    const files = await call(ana, 'delete_account');
+    assert.deepEqual(files.photos.sort(), [...ana.paths].sort());
     assert.equal((await call(bia, 'connections')).length, 0);
     assert.ok((await service.auth.admin.getUserById(ana.id)).error);
     assert.ok((await ana.db.auth.signInWithPassword({ email: ana.email, password: PASSWORD })).error);

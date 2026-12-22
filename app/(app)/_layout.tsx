@@ -1,80 +1,97 @@
-import { Redirect, Tabs } from 'expo-router';
-import { useWindowDimensions } from 'react-native';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { Redirect, Stack } from 'expo-router';
 
-import { Icon } from '../../src/components/icons/Icon';
-import { palette } from '../../src/features/app/components';
-import { useKokoroStore } from '../../src/store/useKokoroStore';
+import { KokoroSymbol } from '../../src/components/branding/KokoroLogo';
+import { api } from '../../src/data';
+import {
+  AppScreen,
+  EmptyState,
+  ErrorState,
+  useIsDesktop,
+} from '../../src/features/app/components';
+import { Sidebar } from '../../src/features/app/Sidebar';
+import { refreshAccount, useAccount } from '../../src/store/account';
+import { startInbox } from '../../src/store/inbox';
+import { useColors } from '../../src/theme';
 
+export const unstable_settings = { anchor: '(tabs)' };
+
+/** Só passa daqui quem entrou e concluiu o perfil. */
 export default function AppLayout() {
-  const { width } = useWindowDimensions();
-  const hydrated = useKokoroStore((state) => state.hydrated);
-  const sessionEmail = useKokoroStore((state) => state.sessionEmail);
-  const hasProfile = useKokoroStore((state) => state.profile !== null);
+  const colors = useColors();
+  const isDesktop = useIsDesktop();
+  const status = useAccount((state) => state.status);
+  const errorMessage = useAccount((state) => state.errorMessage);
+  const ready = status === 'ready';
 
-  if (hydrated && (!sessionEmail || !hasProfile)) {
+  useEffect(() => (ready ? startInbox() : undefined), [ready]);
+
+  if (status === 'loading') {
+    return (
+      <View
+        accessibilityLabel="Carregando o Kokoro"
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.background,
+        }}
+      >
+        <KokoroSymbol size={120} />
+      </View>
+    );
+  }
+  if (status === 'out') {
     return <Redirect href="/" />;
+  }
+  if (status === 'onboarding') {
+    return <Redirect href="/register" />;
+  }
+  if (status === 'suspended') {
+    return (
+      <AppScreen>
+        <EmptyState
+          icon="ban"
+          title="Conta suspensa"
+          description="Sua conta foi suspensa por descumprir as diretrizes da comunidade."
+          actionLabel="Sair"
+          onAction={() => void api.signOut('local')}
+        />
+      </AppScreen>
+    );
+  }
+  if (status === 'error') {
+    return (
+      <AppScreen>
+        <ErrorState
+          message={errorMessage}
+          onRetry={() => {
+            useAccount.setState({ status: 'loading' });
+            void refreshAccount().catch(() => {});
+          }}
+        />
+      </AppScreen>
+    );
   }
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: palette.background,
-          borderTopColor: palette.border,
-          height: 70,
-          // Em telas largas, mantém as abas juntas no centro.
-          paddingHorizontal: Math.max(0, (width - 640) / 2),
-          paddingTop: 8,
-          paddingBottom: 10,
-        },
-        tabBarActiveTintColor: palette.accent,
-        tabBarInactiveTintColor: palette.muted,
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-        },
-        sceneStyle: {
-          backgroundColor: palette.background,
-        },
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        backgroundColor: colors.background,
       }}
     >
-      <Tabs.Screen
-        name="discover"
-        options={{
-          title: 'Descobrir',
-          tabBarIcon: ({ focused }) => (
-            <Icon name="cards" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="matches"
-        options={{
-          title: 'Matches',
-          tabBarIcon: ({ focused }) => (
-            <Icon name="heart" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="chats"
-        options={{
-          title: 'Conversas',
-          tabBarIcon: ({ focused }) => (
-            <Icon name="chat" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Perfil',
-          tabBarIcon: ({ focused }) => (
-            <Icon name="user" size={25} color={focused ? palette.accent : palette.muted} filled={focused} />
-          ),
-        }}
-      />
-    </Tabs>
+      {isDesktop && <Sidebar />}
+      <View style={{ flex: 1 }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        />
+      </View>
+    </View>
   );
 }

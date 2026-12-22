@@ -15,14 +15,14 @@ import Svg, {
   Circle,
 } from 'react-native-svg';
 
-import { loginLocal } from '../../services/localAuth';
-import { useKokoroStore } from '../../store/useKokoroStore';
+import { api } from '../../data';
+import { messageOf } from '../../data/errors';
+import { ResetPassword } from './ResetPassword';
 
 type IconName = 'mail' | 'lock' | 'eye' | 'eye-off' | 'back';
 
 interface LoginFormProps {
   onBack: () => void;
-  onSuccess: () => void;
 }
 
 function FormIcon({ name }: { name: IconName }) {
@@ -69,16 +69,13 @@ function FormIcon({ name }: { name: IconName }) {
   );
 }
 
-export function LoginForm({ onBack, onSuccess }: LoginFormProps) {
-  const setSessionEmail = useKokoroStore(
-    (state) => state.setSessionEmail
-  );
-  const hasProfile = useKokoroStore((state) => state.profile !== null);
+export function LoginForm({ onBack }: LoginFormProps) {
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState('');
+  const [recovering, setRecovering] = useState(false);
 
   async function handleLogin() {
     if (busy) {
@@ -100,32 +97,21 @@ export function LoginForm({ onBack, onSuccess }: LoginFormProps) {
     setBusy(true);
 
     try {
-      const result = await loginLocal(email, password);
-
-      if (!result.ok) {
-        setMessage(result.message);
-        return;
-      }
-
-      if (!hasProfile) {
-        setMessage(
-          'Conta encontrada, mas o perfil n\u00e3o foi conclu\u00eddo neste aparelho. Crie a conta novamente para terminar o cadastro.'
-        );
-        return;
-      }
-
-      setSessionEmail(result.email);
-      onSuccess();
-    } catch {
-      setMessage('N\u00e3o foi poss\u00edvel entrar. Tente novamente.');
+      // A tela muda sozinha quando a sessão começa.
+      await api.signIn(email.trim().toLowerCase(), password);
+    } catch (error) {
+      setMessage(messageOf(error));
     } finally {
       setBusy(false);
     }
   }
 
-  function handleRecovery() {
-    setMessage(
-      'Nesta fase a conta fica s\u00f3 neste aparelho, sem servidor: n\u00e3o h\u00e1 recupera\u00e7\u00e3o de senha por e-mail.'
+  if (recovering) {
+    return (
+      <ResetPassword
+        initialEmail={email}
+        onClose={() => setRecovering(false)}
+      />
     );
   }
 
@@ -202,7 +188,7 @@ export function LoginForm({ onBack, onSuccess }: LoginFormProps) {
         </View>
 
         <Pressable
-          onPress={handleRecovery}
+          onPress={() => setRecovering(true)}
           accessibilityRole="button"
           style={styles.forgotButton}
         >
@@ -236,10 +222,12 @@ export function LoginForm({ onBack, onSuccess }: LoginFormProps) {
           </Text>
         </Pressable>
 
-        <Text style={styles.localNotice}>
-          Conta local: entre com o e-mail e a senha criados neste
-          aparelho.
-        </Text>
+        {api.mode === 'demo' && (
+          <Text style={styles.localNotice}>
+            Demonstração: entre com o e-mail e a senha criados neste
+            aparelho.
+          </Text>
+        )}
       </View>
     </View>
   );
@@ -273,9 +261,6 @@ const styles = StyleSheet.create({
     lineHeight: 44,
     fontStyle: 'italic',
     textAlign: 'center',
-    textShadowColor: 'rgba(221, 181, 74, 0.25)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 8,
   },
 
   form: {
@@ -325,7 +310,7 @@ const styles = StyleSheet.create({
   loginButton: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,

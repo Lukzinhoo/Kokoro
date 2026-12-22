@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
   },
 
   checked: {
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
   },
 
   visibilityText: {
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 56,
     borderRadius: 30,
-    backgroundColor: '#E02B6B',
+    backgroundColor: '#D6245F',
     alignItems: 'center',
     justifyContent: 'center',
   },
