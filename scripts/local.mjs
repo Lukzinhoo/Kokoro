@@ -5,11 +5,12 @@
  *   npm run local -- --moderador=voce@exemplo.com
  *   npm run local -- --rede         outros aparelhos do mesmo Wi-Fi
  *   npm run local -- --porta=5000
+ *   npm run local -- --abrir        abre o navegador sozinho
  *   npm run local -- --sem-build    reaproveita a última versão gerada
  *
  * Só para testes: o código de confirmação é sempre 123456.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -130,6 +131,17 @@ server.on('error', (error) => {
   process.exit(1);
 });
 
+function openBrowser(address) {
+  const [command, ...args] = {
+    win32: ['cmd', '/c', 'start', '""', address],
+    darwin: ['open', address],
+  }[process.platform] ?? ['xdg-open', address];
+  // Sem navegador para abrir, o endereço já está na tela.
+  spawn(command, args, { stdio: 'ignore', detached: true })
+    .on('error', () => {})
+    .unref();
+}
+
 const open = Boolean(option('rede'));
 server.listen(port, open ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`\n  Kokoro pronto em  http://localhost:${port}`);
@@ -144,6 +156,9 @@ server.listen(port, open ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`  Código de confirmação: 123456`);
   console.log(`  Dados salvos em ${path.relative(process.cwd(), data) || data}`);
   console.log('  Para parar: Ctrl + C\n');
+  if (option('abrir')) {
+    openBrowser(`http://localhost:${port}`);
+  }
 });
 
 let closing = false;

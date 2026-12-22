@@ -28,6 +28,9 @@ npm install
 npm run local
 ```
 
+No Windows, dá para só abrir o arquivo **`iniciar-kokoro.bat`** com dois
+cliques: ele instala, inicia e abre o navegador.
+
 Abra `http://localhost:4190`. Crie duas contas, uma em janela normal e outra
 em janela anônima, para testar match e conversa em tempo real. O código de
 confirmação é sempre `123456` e nenhum e-mail é enviado.
