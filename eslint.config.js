@@ -4,9 +4,11 @@ const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
+  // Sozinho no objeto: junto com `rules`, `ignores` não vale para o
+  // restante da configuração e o lint analisa o build em dist/.
+  { ignores: ['dist/**', '.expo/**'] },
   expoConfig,
   {
-    ignores: ['dist/*', '.expo/*'],
     rules: {
       // As animações legadas (boas-vindas e etapas do cadastro) leem
       // Animated.Value guardados em refs durante o render. O padrão

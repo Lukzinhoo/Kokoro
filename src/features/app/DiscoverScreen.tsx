@@ -300,7 +300,7 @@ export function DiscoverScreen() {
                 const id = matchDemo.id;
                 setMatchDemo(null);
                 router.push({
-                  pathname: '/(app)/chat/[matchId]',
+                  pathname: '/chat/[matchId]',
                   params: { matchId: id },
                 });
               }}

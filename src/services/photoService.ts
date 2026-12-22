@@ -15,8 +15,11 @@ import {
 export const MIN_PHOTOS = 2;
 export const MAX_PHOTOS = 6;
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const MAX_DIMENSION = 1600;
+// Na web as fotos ficam no localStorage (cerca de 5 MB no total, em
+// base64), então precisam ser bem menores do que no aparelho.
+const IS_WEB = Platform.OS === 'web';
+const MAX_FILE_SIZE = IS_WEB ? 450 * 1024 : 5 * 1024 * 1024;
+const MAX_DIMENSION = IS_WEB ? 900 : 1600;
 
 export type PhotoSource = 'gallery' | 'camera';
 
@@ -96,17 +99,12 @@ async function processPhoto(
     asset.height
   );
 
+  // Só uma dimensão: na web, passar `null` na outra vira tamanho zero.
   if (largestDimension > MAX_DIMENSION) {
     if (asset.width >= asset.height) {
-      context.resize({
-        width: MAX_DIMENSION,
-        height: null,
-      });
+      context.resize({ width: MAX_DIMENSION });
     } else {
-      context.resize({
-        width: null,
-        height: MAX_DIMENSION,
-      });
+      context.resize({ height: MAX_DIMENSION });
     }
   }
 
@@ -138,7 +136,7 @@ async function processPhoto(
   }
 
   throw new Error(
-    'Não foi possível reduzir a imagem para menos de 5 MB.'
+    'Não foi possível reduzir o tamanho da imagem. Tente outra foto.'
   );
 }
 
@@ -296,6 +294,16 @@ export async function releaseLocalPhoto(
   }
 }
 
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () =>
+      reject(new Error('Não foi possível ler a imagem.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 // ==========================================
 // PERSISTIR FOTO NO APARELHO
 // ==========================================
@@ -303,13 +311,18 @@ export async function releaseLocalPhoto(
 /**
  * Copia a foto processada (que nasce em cache temporário) para a pasta
  * de documentos do app, para ela sobreviver ao fechar o aplicativo na
- * Fase 1. Na web não há pasta de documentos: mantém a URI original.
+ * Fase 1. Na web não há pasta de documentos, e a URI `blob:` deixa de
+ * valer ao recarregar a página: a foto vira uma data URL, que é salva
+ * junto com o perfil.
  */
 export async function persistProfilePhoto(
   photo: LocalProfilePhoto
 ): Promise<LocalProfilePhoto> {
   if (Platform.OS === 'web') {
-    return photo;
+    const response = await fetch(photo.uri);
+    const uri = await blobToDataUrl(await response.blob());
+    await releaseLocalPhoto(photo.uri);
+    return { ...photo, uri };
   }
 
   const directory = new Directory(Paths.document, 'profile-photos');

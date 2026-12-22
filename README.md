@@ -64,6 +64,23 @@ npm run lint       # ESLint com a configuração oficial do Expo
 npm test           # testes da lógica pura (runner nativo do Node 22+)
 ```
 
+## Publicar na web (Vercel)
+
+O arquivo `vercel.json` já traz a configuração (build, pasta `dist` e
+rotas). No Vercel: **Add New → Project**, importe este repositório e
+toque em **Deploy**, sem mudar nada. Para gerar a mesma versão localmente:
+
+```bash
+npx expo export -p web
+```
+
+Na web, a conta, o perfil e as fotos ficam salvos **só naquele
+navegador**. Para o envio real de códigos, cadastre as variáveis do
+`.env.example` em *Settings → Environment Variables* e publique de novo.
+
+Os retratos dos perfis fictícios vão em `assets/images/demo-avatars/`
+(ex.: `demo-yuki.jpg`); sem o arquivo, aparece o avatar em gradiente.
+
 ## Estrutura
 
 ```
@@ -71,6 +88,7 @@ app/                  Rotas do Expo Router
   index.tsx           Boas-vindas + login
   (onboarding)/       Cadastro
   (app)/              Área logada (abas Descobrir/Matches/Chat/Perfil)
+  chat/[matchId].tsx  Conversa em tela cheia
 src/
   components/         Marca, fundo sakura e animações
   domain/             Tipos do perfil, rótulos e compatibilidade

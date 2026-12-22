@@ -75,7 +75,7 @@ export function MatchesScreen() {
                     accessibilityLabel={`Conversar com ${demo.name}`}
                     onPress={() =>
                       router.push({
-                        pathname: '/(app)/chat/[matchId]',
+                        pathname: '/chat/[matchId]',
                         params: { matchId: demo.id },
                       })
                     }

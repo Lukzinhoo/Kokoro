@@ -38,7 +38,7 @@ export default function AppLayout() {
         tabBarStyle: {
           backgroundColor: '#1B1029',
           borderTopColor: 'rgba(234,162,200,0.35)',
-          height: 68,
+          height: 76,
           paddingTop: 8,
           paddingBottom: 10,
         },
@@ -54,7 +54,7 @@ export default function AppLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
+        name="discover"
         options={{
           title: 'Descobrir',
           tabBarIcon: ({ focused }) => (
@@ -87,13 +87,6 @@ export default function AppLayout() {
           tabBarIcon: ({ focused }) => (
             <TabIcon symbol="☺" focused={focused} />
           ),
-        }}
-      />
-      <Tabs.Screen
-        name="chat/[matchId]"
-        options={{
-          href: null,
-          tabBarStyle: { display: 'none' },
         }}
       />
     </Tabs>

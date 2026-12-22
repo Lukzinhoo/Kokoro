@@ -1,5 +1,15 @@
 # Changelog
 
+## Correções da versão web e publicação no Vercel
+
+- Build: retratos de demonstração ausentes não quebram mais o app.
+- Cadastro na web: adicionar foto funciona e as fotos sobrevivem ao
+  recarregar a página.
+- Sair, apagar a conta ou abrir uma aba deslogado não deixa mais a tela
+  em branco (Descobrir passou a ser `/discover`).
+- Conversa em tela própria: recarregar `/chat/<id>` mantém a conversa.
+- `vercel.json` com build e rotas.
+
 ## Fase 1 — protótipo jogável
 
 - Cadastro fechado: fotos (2–6, com foto principal), revisão do

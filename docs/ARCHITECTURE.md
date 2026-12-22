@@ -4,7 +4,7 @@ Expo / React Native + TypeScript, navegação com Expo Router.
 
 - `app/` — rotas: boas-vindas/login (`index`), cadastro
   (`(onboarding)/register`) e área logada (`(app)/` com abas
-  Descobrir, Matches, Chat e Perfil; conversa em `(app)/chat/[matchId]`).
+  Descobrir, Matches, Chat e Perfil; conversa em `chat/[matchId]`, fora das abas).
 - `src/features/` — telas por funcionalidade (auth, onboarding, app).
 - `src/domain/` — tipos do perfil, rótulos em pt-BR e a regra de
   compatibilidade (animes/gêneros/interesses em comum).

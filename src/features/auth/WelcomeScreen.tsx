@@ -36,7 +36,7 @@ export function WelcomeScreen() {
   // Sessão local salva: entra direto na área logada.
   useEffect(() => {
     if (hydrated && sessionEmail && hasProfile) {
-      router.replace('/(app)');
+      router.replace('/(app)/discover');
     }
   }, [hydrated, sessionEmail, hasProfile, router]);
   const { width, height } = useWindowDimensions();
@@ -289,7 +289,7 @@ export function WelcomeScreen() {
               {showLogin ? (
                 <LoginForm
                     onBack={() => switchPanel(false)}
-                    onSuccess={() => router.replace('/(app)')}
+                    onSuccess={() => router.replace('/(app)/discover')}
                   />
               ) : (
                 <>
