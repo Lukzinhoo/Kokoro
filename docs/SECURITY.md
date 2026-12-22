@@ -8,6 +8,7 @@
 | XSS | React trata tudo como texto; CSP só aceita scripts do próprio site |
 | CSRF | Login por cabeçalho `Authorization`, sem cookies |
 | Força bruta e enumeração | Limites do Supabase Auth; mensagens que não revelam se o e-mail existe |
+| Servidor próprio na internet | Código de 6 dígitos por 15 minutos e 5 tentativas; limites por visitante e por e-mail; sessões guardadas só como resumo; HTTPS obrigatório |
 | Spam e robôs | Limites por pessoa em curtidas, mensagens, denúncias e consultas |
 | Rastreamento de localização | Posição arredondada no aparelho, distância em faixas de 5 km e 6 mudanças por dia |
 | Uploads maliciosos | Só JPEG até 5 MB, na própria pasta; a foto é recriada no aparelho, sem metadados |
@@ -24,6 +25,8 @@ aparece e exclusão completa, com arquivos incluídos.
 
 ## Limites conhecidos
 
+- O servidor próprio não tem CAPTCHA; os limites seguram abuso simples, não um
+  ataque distribuído.
 - A idade é declarada; não há conferência de documento.
 - Não existe selo de verificação, porque não existe verificação.
 - Fotos aparecem antes da revisão da equipe. Não há análise automática.

@@ -55,10 +55,13 @@ confirmação é sempre `123456` e nenhum e-mail é enviado.
 Contas, conversas e fotos ficam na pasta `.kokoro-local`, que não vai para o
 GitHub. Para recomeçar do zero, pare o servidor e apague essa pasta.
 
-É só para testes: com o código fixo, não use `--rede` em redes públicas. O
-Vercel não guarda arquivos entre acessos, então este banco não funciona no
-site publicado. Para isso, ligue o Supabase: as tabelas e regras são as
-mesmas (`supabase/migrations`).
+É só para testes: com o código fixo, não use `--rede` em redes públicas.
+
+## Abrir ao público com este mesmo banco
+
+O Vercel não guarda arquivos entre acessos, então este banco precisa de uma
+hospedagem com disco permanente. O `Dockerfile` já traz tudo, com códigos por
+e-mail, limites e cópias diárias: veja [docs/HOSPEDAGEM.md](docs/HOSPEDAGEM.md).
 
 ## Outras formas de rodar
 

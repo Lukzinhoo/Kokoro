@@ -89,7 +89,8 @@ export function attachRealtime(server, { database, tokens }) {
         const name = topic.replace('realtime:', '');
         const claims = tokens.read(payload.access_token);
         const { config = {} } = payload;
-        if (config.private && !(await allowed(claims, name))) {
+        // Todo canal exige login, até os públicos.
+        if (!claims || (config.private && !(await allowed(claims, name)))) {
           reply('error', { reason: 'Unauthorized' });
           return;
         }
@@ -168,7 +169,8 @@ export function attachRealtime(server, { database, tokens }) {
       const ids = channel.watching
         .filter((item) => matches(item, change))
         .map((item) => item.id);
-      if (ids.length === 0 || !channel.claims) {
+      // Sessão vencida para de receber até o app renovar.
+      if (ids.length === 0 || channel.claims.exp < Date.now() / 1000) {
         continue;
       }
       // Lê a linha como a pessoa: se ela não pode ver, não recebe nada.

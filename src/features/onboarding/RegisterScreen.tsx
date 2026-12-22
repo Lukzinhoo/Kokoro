@@ -20,7 +20,7 @@ import { messageOf } from '../../data/errors';
 import type { MyProfile } from '../../data/types';
 import type { LocalProfilePhoto } from '../../services/photoService';
 import { clearDraft, saveDraft } from '../../services/registrationDraft';
-import { isLocalServer } from '../../services/supabase';
+import { emailHasLink, isLocalServer } from '../../services/supabase';
 import { refreshAccount, useAccount } from '../../store/account';
 import { ConfirmDialog } from '../app/components';
 import type { Anime } from './services/anilist';
@@ -293,7 +293,7 @@ export function RegisterScreen({
               startProfile();
             }}
             onLinkOpened={
-              api.mode === 'live' && !isLocalServer
+              emailHasLink
                 ? async () => {
                     await api.signIn(email, password.current);
                     startProfile();

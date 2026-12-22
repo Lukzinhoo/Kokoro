@@ -4,12 +4,16 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const configured = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 
-/** `npm run local`: servidor e banco no próprio computador. */
+/** `npm run local`: servidor e banco no próprio computador, sem e-mails. */
 export const isLocalServer = configured === 'local';
 
-// O servidor local fica no mesmo endereço do app, seja qual for.
-const url = isLocalServer ? window.location.origin : configured;
+// O servidor do Kokoro (local ou na internet) atende no endereço do app.
+const sameAddress = isLocalServer || configured === 'mesmo-endereco';
+const url = sameAddress ? window.location.origin : configured;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+/** Só o Supabase manda um link além do código. */
+export const emailHasLink = Boolean(configured) && !sameAddress;
 
 export const isSupabaseConfigured = Boolean(url && anonKey);
 

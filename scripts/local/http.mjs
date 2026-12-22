@@ -3,11 +3,17 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { clientOf, createLimiter } from './online.mjs';
+
 /** Sem servidor de e-mail, o código de confirmação é sempre este. */
 const CODE = '123456';
 const TOKEN_SECONDS = 3600;
 const MAX_BODY = 6 * 1024 * 1024;
 const MAX_FAILURES = 10;
+const MINUTE = 60 * 1000;
+/** Guardado em vez do token: uma cópia do banco não abre sessões. */
+const sealed = (token) =>
+  `sha256:${crypto.createHash('sha256').update(token).digest('hex')}`;
 
 class HttpError extends Error {
   constructor(status, code, message = code) {
@@ -65,9 +71,11 @@ function readBody(request) {
   });
 }
 
-export function createApi({ database, tokens, files }) {
+/** `online` e `codes` só existem no servidor aberto na internet. */
+export function createApi({ database, tokens, files, online, codes, send: mail }) {
   const db = database.raw;
   const failures = new Map();
+  const within = createLimiter();
   let signatures = null;
 
   // ── Login ──
@@ -116,7 +124,7 @@ export function createApi({ database, tokens, files }) {
     const { rows } = await db.query(
       `insert into auth.sessions (user_id, refresh_token)
        values ($1, $2) returning id`,
-      [user.id, refresh],
+      [user.id, sealed(refresh)],
     );
     return sessionFor(user, rows[0].id, refresh);
   }
@@ -154,8 +162,36 @@ export function createApi({ database, tokens, files }) {
 
   const passwordHash = `crypt($2, gen_salt('bf', 10))`;
 
-  async function auth(method, route, query, body, claims) {
+  /**
+   * Redes de celular juntam muita gente no mesmo endereço, então o limite por
+   * endereço é folgado e o por e-mail, apertado.
+   */
+  function limitAuth(route, client, email) {
+    if (!online) {
+      return;
+    }
+    const sends = ['signup', 'resend', 'recover'].includes(route);
+    const allowed = sends
+      ? within(`send:${client}`, 40, 60 * MINUTE) &&
+        within(`mail:${email}`, 5, 60 * MINUTE)
+      : within(`auth:${client}`, 200, 10 * MINUTE);
+    if (!allowed) {
+      throw new HttpError(429, 'over_request_rate_limit');
+    }
+  }
+
+  async function sendCode(user, kind) {
+    try {
+      await codes.issue(user, kind);
+    } catch (error) {
+      console.error('Kokoro: não foi possível enviar o e-mail:', error.message);
+      throw new HttpError(502, 'email_send_failed');
+    }
+  }
+
+  async function auth(method, route, query, body, claims, client) {
     const email = String(body?.email ?? '').trim().toLowerCase();
+    limitAuth(route, client, email);
 
     if (route === 'signup') {
       checkStrength(body.password);
@@ -171,12 +207,29 @@ export function createApi({ database, tokens, files }) {
          returning *`,
         [email, body.password],
       );
+      if (codes && rows[0]) {
+        await sendCode(rows[0], 'email');
+      } else if (codes) {
+        // Mesma espera e mesma resposta; só quem lê o e-mail fica sabendo.
+        await mail(email, 'Você já tem conta no Kokoro', [
+          'Alguém tentou criar uma conta com este e-mail, mas você já tem uma.',
+          'Para entrar, use sua senha ou toque em “Esqueci minha senha”.',
+          'Se não foi você, ignore este e-mail.',
+        ]).catch((error) => {
+          console.error('Kokoro: não foi possível enviar o e-mail:', error.message);
+          throw new HttpError(502, 'email_send_failed');
+        });
+      }
       // Conta que já existe recebe a mesma resposta, sem revelar isso.
       return publicUser(
         rows[0] ?? { id: crypto.randomUUID(), email, created_at: new Date() },
       );
     }
     if (route === 'resend') {
+      const user = codes && (await findUser('email', email));
+      if (user && !user.email_confirmed_at) {
+        await sendCode(user, 'email');
+      }
       return {};
     }
     if (route === 'recover') {
@@ -184,6 +237,12 @@ export function createApi({ database, tokens, files }) {
         'update auth.users set recovery_sent_at = now() where email = $1',
         [email],
       );
+      const user = codes && (await findUser('email', email));
+      if (user) {
+        // Sem esperar: a demora não pode revelar quem tem conta. A falha fica
+        // no registro do servidor.
+        void sendCode(user, 'recovery').catch(() => {});
+      }
       return {};
     }
     if (route === 'verify') {
@@ -193,7 +252,13 @@ export function createApi({ database, tokens, files }) {
           body.type === 'recovery'
             ? user?.recovery_sent_at
             : user && !user.email_confirmed_at;
-        if (!waiting || body.token !== CODE) {
+        const kind = body.type === 'recovery' ? 'recovery' : 'email';
+        const right =
+          waiting &&
+          (codes
+            ? await codes.check(user, kind, body.token)
+            : body.token === CODE);
+        if (!right) {
           throw new HttpError(403, 'otp_expired');
         }
         await db.query(
@@ -222,10 +287,15 @@ export function createApi({ database, tokens, files }) {
       });
     }
     if (route === 'token' && query.get('grant_type') === 'refresh_token') {
+      const refresh = String(body.refresh_token ?? '');
+      // O segundo formato é o das sessões abertas antes desta versão.
       const { rows } = await db.query(
-        `select u.*, s.id as session_id from auth.sessions s
-         join auth.users u on u.id = s.user_id where s.refresh_token = $1`,
-        [String(body.refresh_token ?? '')],
+        `update auth.sessions s set used_at = now(), refresh_token = $1
+         from auth.users u
+         where u.id = s.user_id and (s.refresh_token = $1
+           or (s.refresh_token = $2 and $2 not like 'sha256:%'))
+         returning u.*, s.id as session_id`,
+        [sealed(refresh), refresh],
       );
       if (!rows[0]) {
         throw new HttpError(400, 'refresh_token_not_found');
@@ -376,6 +446,9 @@ export function createApi({ database, tokens, files }) {
       if (type !== 'image/jpeg' || !isJpeg || raw.length > 5 * 1024 * 1024) {
         throw new HttpError(415, 'invalid_mime_type');
       }
+      if (!within(`upload:${claims.sub}`, 60, 60 * MINUTE)) {
+        throw new HttpError(429, 'rate_limited');
+      }
       const name = [bucket, ...rest].join('/');
       const id = crypto.randomUUID();
       fs.writeFileSync(fileOf(id), raw);
@@ -407,15 +480,26 @@ export function createApi({ database, tokens, files }) {
 
   /** Devolve false se o endereço não é da API. */
   return async function handle(request, response) {
-    const url = new URL(request.url, 'http://local');
-    const [service, version, ...parts] = url.pathname
-      .slice(1)
-      .split('/')
-      .map(decodeURIComponent);
+    let url;
+    let service, version, parts;
+    try {
+      url = new URL(request.url, 'http://local');
+      [service, version, ...parts] = url.pathname
+        .slice(1)
+        .split('/')
+        .map(decodeURIComponent);
+    } catch {
+      send(response, 400, { code: 'bad_request', message: 'bad_request' });
+      return true;
+    }
     if (version !== 'v1' || !['auth', 'rest', 'storage'].includes(service)) {
       return false;
     }
     try {
+      const client = clientOf(request, online);
+      if (online && !within(`all:${client}`, 1500, MINUTE)) {
+        throw new HttpError(429, 'rate_limited');
+      }
       if (service === 'storage' && request.method === 'GET') {
         const claims = tokens.read(url.searchParams.get('token'));
         const file = claims?.file && fileOf(claims.file);
@@ -433,7 +517,14 @@ export function createApi({ database, tokens, files }) {
 
       const raw = await readBody(request);
       const type = request.headers['content-type'] ?? '';
-      const body = type.includes('json') && raw.length ? JSON.parse(raw) : {};
+      let body = {};
+      if (type.includes('json') && raw.length) {
+        try {
+          body = JSON.parse(raw) ?? {};
+        } catch {
+          throw new HttpError(400, 'bad_json');
+        }
+      }
       const claims = tokens.read(
         request.headers.authorization?.replace('Bearer ', ''),
       );
@@ -445,6 +536,7 @@ export function createApi({ database, tokens, files }) {
           url.searchParams,
           body,
           claims,
+          client,
         );
       } else if (service === 'rest' && parts[0] === 'rpc') {
         result = await rpc(parts[1], body, claims);

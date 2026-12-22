@@ -8,6 +8,7 @@ node_modules/
 dist/
 dist-live/
 dist-local/
+dist-online/
 
 # Banco e fotos dos testes locais
 .kokoro-local/

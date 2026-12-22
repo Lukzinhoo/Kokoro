@@ -1,5 +1,13 @@
 # Changelog
 
+## Pronto para hospedar
+
+- O servidor com banco próprio pode ser aberto na internet: códigos sorteados
+  e enviados por e-mail, limites por visitante e por e-mail, cópias diárias e
+  restauração (docs/HOSPEDAGEM.md).
+- Correções: um endereço malformado derrubava o servidor local; o tempo real
+  aceitava conexões sem login; a chave de sessão era guardada sem proteção.
+
 ## Planos (sem cobrança)
 
 - Tela de planos: Otaku, Senpai e Sensei, com preço “em breve” e opção de

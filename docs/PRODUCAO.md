@@ -1,5 +1,8 @@
 # Antes de abrir ao público
 
+Com o banco do próprio código, siga [HOSPEDAGEM.md](HOSPEDAGEM.md); os itens de
+Supabase, SMTP e CAPTCHA abaixo são só para quem usar o Supabase.
+
 - [ ] Banco criado pelo Vercel e *Site URL* preenchida (README)
 - [ ] SMTP próprio (sem ele, só a equipe recebe e-mails), com SPF, DKIM e DMARC no domínio
 - [ ] CAPTCHA em *Authentication → Attack Protection* (exige adicionar o

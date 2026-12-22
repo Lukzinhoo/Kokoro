@@ -25,6 +25,8 @@ const MESSAGES: Record<string, string> = {
   weak_password:
     'Use 8 ou mais caracteres, com maiúscula, minúscula, número e símbolo.',
   same_password: 'A nova senha precisa ser diferente da atual.',
+  email_send_failed:
+    'Não foi possível enviar o e-mail agora. Tente de novo em instantes.',
   over_email_send_rate_limit:
     'Muitos e-mails em pouco tempo. Aguarde alguns minutos.',
   over_request_rate_limit: 'Muitas tentativas. Aguarde alguns minutos.',

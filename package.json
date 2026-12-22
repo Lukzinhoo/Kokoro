@@ -58,7 +58,8 @@
     "test:e2e:live": "node tests/e2e/live.mjs",
     "test:e2e:links": "node tests/e2e/links.mjs",
     "local": "node scripts/local.mjs",
-    "test:e2e:local": "node tests/e2e/local.mjs"
+    "test:e2e:local": "node tests/e2e/local.mjs",
+    "test:e2e:online": "node tests/e2e/online.mjs"
   },
   "private": true
 }

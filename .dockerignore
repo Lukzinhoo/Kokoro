@@ -1,0 +1,10 @@
+.git
+.expo
+.kokoro-local
+dist*
+node_modules
+.env
+.env.*
+*.pem
+tests
+docs

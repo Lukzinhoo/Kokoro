@@ -14,14 +14,22 @@ export const WATCHED = {
   notifications: ['id'],
 };
 
-export async function openDatabase(folder) {
-  const db = await PGlite.create({ dataDir: folder, extensions: { pgcrypto } });
+/** `copy`: cópia de segurança que substitui um banco novo. */
+export async function openDatabase(folder, copy) {
+  const db = await PGlite.create({
+    dataDir: folder,
+    extensions: { pgcrypto },
+    ...(copy && { loadDataDir: new Blob([fs.readFileSync(copy)]) }),
+  });
   const { rows } = await db.query("select to_regclass('auth.users') as found");
   if (!rows[0].found) {
     await db.exec(
       fs.readFileSync(path.join(import.meta.dirname, 'bootstrap.sql'), 'utf8'),
     );
   }
+  await db.exec(
+    fs.readFileSync(path.join(import.meta.dirname, 'server.sql'), 'utf8'),
+  );
   await applyMigrations(db);
 
   // No Supabase as mudanças vêm da replicação; aqui, de gatilhos.
