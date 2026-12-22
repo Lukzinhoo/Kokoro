@@ -65,8 +65,9 @@ Antes de abrir ao público, veja [`docs/PRODUCAO.md`](docs/PRODUCAO.md).
 
 ## Publicar na web (Vercel)
 
-O `vercel.json` já traz build, rotas, cache e cabeçalhos de segurança. Cada
-envio para a `main` publica uma versão nova.
+O `vercel.json` já traz build, rotas, cache e cabeçalhos de segurança. A
+publicação automática da `main` está **desligada** até o banco estar
+confirmado: para ligar, apague o bloco `git` do `vercel.json`.
 
 ## Qualidade
 
