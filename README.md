@@ -57,7 +57,10 @@ npm run web        # demonstração com perfis fictícios
 npm start          # Expo, para abrir no celular
 ```
 
-## Ligar o servidor (Supabase pelo Vercel)
+## Opcional, para o futuro: servidor na internet (Supabase pelo Vercel)
+
+O Kokoro não depende disto. Serve para quando quiser que pessoas de fora usem
+o site publicado.
 
 1. No projeto do Vercel, abra **Storage → Create Database → Supabase**,
    escolha o plano **Free** e ligue ao projeto, em *Production* e *Preview*.
@@ -95,9 +98,9 @@ Antes de abrir ao público, veja [`docs/PRODUCAO.md`](docs/PRODUCAO.md).
 
 ## Publicar na web (Vercel)
 
-O `vercel.json` já traz build, rotas, cache e cabeçalhos de segurança. A
-publicação automática da `main` está **desligada** até o banco estar
-confirmado: para ligar, apague o bloco `git` do `vercel.json`.
+O `vercel.json` já traz build, rotas, cache e cabeçalhos de segurança. Sem
+banco ligado, o site publicado é a demonstração. A publicação automática da
+`main` está **desligada**: para ligar, apague o bloco `git` do `vercel.json`.
 
 ## Qualidade
 
